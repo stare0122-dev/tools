@@ -43,9 +43,9 @@ iframe{display:block;width:100%;height:calc(100vh - 78px);min-height:680px;borde
 </head>
 <body>
 <main id="homeView" class="shell">
-  <div class="brand"><div class="brand-icon">👁️</div></div>
-  <h1>눈감아</h1>
-  <p class="subtitle">눈 아픈 건 여기 맡기고, 넌 어려운 것만 해.</p>
+  <div class="brand"><div class="brand-icon">🌷</div></div>
+  <h1>출장여비 정산 시스템</h1>
+  <p class="subtitle">오늘의 출장 정산 업무를 선택해 주세요</p>
 <section class="chooser">
     <button class="choice in" onclick="openApp('in')">
       <span class="emoji">🏡</span>
@@ -64,6 +64,12 @@ iframe{display:block;width:100%;height:calc(100vh - 78px);min-height:680px;borde
       <strong>초과근무수당 정산</strong>
       <small>인사랑 자료 업로드 · 직원정보 관리<br>초과근무 지급조서 및 이체자료 생성</small>
       <span class="pill">초과근무 정산 열기 →</span>
+    </button>
+    <button class="choice promo" onclick="openApp('review')">
+      <span class="emoji">📑</span>
+      <strong>행정문서 자동검토</strong>
+      <small>검토규칙 생성 · 문서 검토 및 결과 확인<br>한글·엑셀 문서 수정 기능 확장</small>
+      <span class="pill">행정문서 검토 열기 →</span>
     </button>
     <button class="choice promo" onclick="openApp('promo')">
       <span class="emoji">🎨</span>
@@ -106,9 +112,13 @@ function openApp(which) {
   currentApp = which;
   document.getElementById("homeView").style.display = "none";
   document.getElementById("appView").style.display = "block";
-  document.getElementById("appName").textContent = ({in:"🏡 근무지 내 출장여비 정산",out:"✈️ 근무지 외 출장여비 정산",ot:"⏱️ 초과근무수당 정산",promo:"🎨 홍보물 프롬프트 생성기"})[which] || "업무 도구";
+  document.getElementById("appName").textContent = ({in:"🏡 근무지 내 출장여비 정산",out:"✈️ 근무지 외 출장여비 정산",ot:"⏱️ 초과근무수당 정산",promo:"🎨 홍보물 프롬프트 생성기",review:"📑 행정문서 자동검토"})[which] || "업무 도구";
   const frame = document.getElementById("appFrame");
-  if (frame.dataset.loaded !== which) {
+  if (which === "review") {
+    frame.onload = null;
+    frame.src = "document_review.html";
+    frame.dataset.loaded = which;
+  } else if (frame.dataset.loaded !== which) {
     frame.onload = applyUnifiedDesign;
     frame.srcdoc = decodeDoc(DOCS[which]);
     frame.dataset.loaded = which;
