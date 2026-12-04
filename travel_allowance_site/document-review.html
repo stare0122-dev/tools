@@ -68,6 +68,7 @@ background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c7
 @media(max-width:780px){.layout{grid-template-columns:1fr}.shell{padding:18px 14px 32px}.panel{padding:18px}.brand{margin-bottom:20px}}
 
 .formats{justify-content:center}.rule-options{background:#f8f5fa;border-radius:14px;padding:12px;margin-top:14px;font-size:12px}.rule-options label{display:block;padding:5px 0}.preview{min-height:650px;position:sticky;top:12px}.paper{background:white;border:1px solid #eee5ef;padding:clamp(18px,4vw,48px);min-height:520px;max-height:78vh;overflow:auto;color:#333;line-height:1.85}.unit{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px;scroll-margin:20px}.unit.hit{background:#fff4d9;border-left:3px solid #c99bb8;padding-left:8px}.unit.active{outline:2px solid #a99bd0}.issue{cursor:pointer}.issue:focus{outline:2px solid #a99bd0}.result-list{max-height:55vh;overflow:auto}.sheet{border-collapse:collapse;width:100%;font-size:12px}.sheet td,.sheet th{border:1px solid #ddd;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere}.sheet .hit{background:#fff4d9}.sheet .active{outline:2px solid #a99bd0}.sheet-title{margin:18px 0 8px;font-weight:bold}@media(max-width:780px){.preview{position:static}.paper{max-height:70vh}}
+.paper:has(.hwpx-document){background:#e8e5eb;padding:16px;overflow:auto}.hwpx-page{box-sizing:border-box;background:white;color:#000;margin:0 auto 16px;box-shadow:0 2px 8px #0002;font-family:Batang,serif;font-size:10pt;line-height:1.6}.hwpx-paragraph.unit{white-space:pre-wrap;overflow-wrap:break-word;margin:0;min-height:1em}.hwpx-paragraph.unit.hit{border:0;padding:0;background:#fff4d9}.hwpx-table{border-collapse:collapse;table-layout:fixed;max-width:100%;margin:0}.hwpx-table td{border:1px solid #888;padding:2pt;overflow-wrap:anywhere}.hwpx-unsupported{color:#888;font-size:10pt}
 </style>
 </head>
 <body>
@@ -118,7 +119,7 @@ background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c7
       </div>
     </section>
 
-    <aside class="panel preview"><h2>문서 미리보기</h2><p class="desc">추출한 원문을 순서대로 표시합니다. 실제 인쇄 레이아웃과 다를 수 있습니다.</p><div id="paper" class="paper">파일을 선택하면 여기에 문서 내용이 표시됩니다.</div></aside>
+    <aside class="panel preview"><h2>문서 미리보기</h2><p class="desc">HWPX는 표와 문단 서식을 재구성합니다. 실제 인쇄 레이아웃과 다를 수 있습니다.</p><div id="paper" class="paper">파일을 선택하면 여기에 문서 내용이 표시됩니다.</div></aside>
   </div>
 
   <section class="panel admin-panel" id="adminPanel">
