@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>문서 자동 검토 | 눈감아</title>
+<style>
+:root{
+  --ink:#65566b;--muted:#95839a;--line:#eee5ef;--pink:#f9eff5;
+  --purple:#f1efff;--mint:#eff8f2;--blue:#eef5fb;--white:#fff;
+  --shadow:0 12px 30px rgba(183,155,190,.14)
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);
+background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.back{color:#8b7890;text-decoration:none;font-size:13px}
+.back:hover{text-decoration:underline}
+.admin{border:1px solid #eadfeb;background:#ffffffb8;color:#8b7890;border-radius:999px;padding:8px 12px;font-size:12px}
+.brand{text-align:center;margin:8px 0 26px}
+.brand-icon{width:52px;height:52px;border-radius:18px;margin:0 auto 10px;display:grid;place-items:center;font-size:26px;
+background:linear-gradient(135deg,#f8dbe8,#e5dcf8,#d9f0e6);box-shadow:0 8px 22px #cdb7b733}
+h1{font-size:clamp(24px,4vw,32px);margin:0;color:#725b78;letter-spacing:-1px}
+.subtitle{margin:8px 0 0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns: minmax(0,1.55fr) minmax(270px,.8fr);gap:18px;align-items:start}
+.panel{background:#ffffffc9;border:1px solid #fff;border-radius:26px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.panel h2{font-size:17px;margin:0 0 7px;color:#705d77}
+.desc{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 18px}
+.field-label{display:block;font-size:12px;font-weight:700;color:#806d86;margin:0 0 8px}
+select{width:100%;padding:12px 14px;border:1px solid #eadfeb;border-radius:14px;background:#fff;color:var(--ink);outline:none}
+.drop{margin-top:16px;border:1.5px dashed #d9c9df;border-radius:20px;background:linear-gradient(145deg,#fff8fb,#f8f5ff);
+padding:30px 18px;text-align:center;transition:.2s}
+.drop.drag{background:#f4efff;border-color:#bba6c8}
+.file-icon{font-size:32px;margin-bottom:8px}
+.drop strong{display:block;font-size:14px;color:#75617d}
+.drop p{font-size:12px;color:var(--muted);line-height:1.7;margin:7px 0 14px}
+.primary{border:0;border-radius:999px;padding:11px 20px;color:white;font-weight:700;font-size:13px;
+background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c744}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{border:1px solid #e9deec;background:#fff;color:#806d86;border-radius:999px;padding:9px 14px;font-size:12px}
+.file-meta{display:none;margin-top:12px;padding:11px 13px;border-radius:13px;background:#f6f1f8;font-size:12px;color:#806d86;overflow-wrap:anywhere}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.notice{font-size:11px;color:#9a899e;line-height:1.7;margin:14px 0 0}
+.side-stack{display:grid;gap:14px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0e9f1;font-size:12px}
+.stat:last-child{border:0;padding-bottom:0}
+.stat span{color:var(--muted)}
+.stat b{color:#78647e}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;background:#f5f0f8;color:#8d7894;font-size:10px}
+.formats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.result{margin-top:18px;display:none}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.result-head h2{margin:0}
+.result-list{display:grid;gap:9px}
+.issue{border:1px solid #eee5ef;border-radius:15px;padding:13px;background:#fff}
+.issue-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.issue-title{font-size:13px;font-weight:700;color:#75617d}
+.severity{font-size:10px;border-radius:999px;padding:4px 8px;background:#fff4df;color:#a27c45;white-space:nowrap}
+.issue p{font-size:12px;line-height:1.65;color:#89798e;margin:7px 0 0;overflow-wrap:anywhere}
+.empty{padding:20px;text-align:center;border:1px dashed #e4d9e7;border-radius:15px;color:#9a899e;font-size:12px}
+.admin-panel{display:none;margin-top:16px}
+.admin-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8f5f9;border-radius:12px;padding:12px;font-size:11px;color:#75677b}
+.footer{text-align:center;font-size:11px;color:#a191a5;margin-top:22px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.shell{padding:18px 14px 32px}.panel{padding:18px}.brand{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="topbar">
+    <a class="back" href="index.html">← 눈감아 메인으로</a>
+    <button class="admin" id="adminToggle" type="button">⚙ 관리자</button>
+  </div>
+
+  <header class="brand">
+    <div class="brand-icon">📑</div>
+    <h1>문서 자동 검토</h1>
+    <p class="subtitle">정해둔 기준으로 꼼꼼하게, 애매한 내용은 확인 필요로.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>검토할 문서</h2>
+      <p class="desc">업무 종류를 선택하고 문서를 올려주세요. 등록된 규칙에 해당하는 항목만 찾아냅니다.</p>
+
+      <label class="field-label" for="workSelect">업무 종류</label>
+      <select id="workSelect">
+        <option value="">업무 종류를 선택하세요</option>
+      </select>
+
+      <div class="drop" id="dropZone">
+        <div class="file-icon">📂</div>
+        <strong>문서를 여기에 놓거나 파일을 선택하세요</strong>
+        <p>HWPX · DOCX · XLSX · TXT 문서를 검사합니다.<br>PDF 판독은 아직 지원하지 않습니다.</p>
+        <input id="fileInput" type="file" accept=".hwpx,.docx,.xlsx,.txt" hidden>
+        <button class="secondary" id="chooseFile" type="button">파일 선택하기</button>
+        <div class="file-meta" id="fileMeta"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="reviewBtn" type="button" disabled>검토 시작</button>
+        <button class="secondary" id="resetBtn" type="button">초기화</button>
+      </div>
+      <p class="notice">🔒 문서는 브라우저에서만 판독하며 서버로 전송하지 않습니다. 원본은 수정하지 않습니다.</p>
+
+      <div class="result" id="result">
+        <div class="result-head">
+          <h2>검토 결과</h2>
+          <span class="tag" id="resultCount">0건</span>
+        </div>
+        <div class="empty" id="resultMessage">검토 결과가 여기에 표시됩니다.</div>
+        <div class="result-list" id="resultList"></div>
+      </div>
+    </section>
+
+    <aside class="side-stack">
+      <section class="panel">
+        <h2>검토 범위</h2>
+        <p class="desc">공통 규칙을 기본 적용합니다. 개별 규칙은 지원되는 검사 방식만 실행합니다.</p>
+        <div class="stat"><span>검토 방식</span><b>규칙 기반</b></div>
+        <div class="stat"><span>AI 사용</span><b>사용하지 않음</b></div>
+        <div class="stat"><span>판단이 애매한 항목</span><b>확인 필요</b></div>
+        <div class="stat"><span>문서 저장</span><b>저장하지 않음</b></div>
+      </section>
+      <section class="panel">
+        <h2>지원 파일</h2>
+        <p class="desc">현재 텍스트 판독을 지원하는 형식입니다.</p>
+        <div class="formats">
+          <span class="tag">HWPX</span><span class="tag">DOCX</span><span class="tag">XLSX</span><span class="tag">TXT</span>
+        </div>
+        <p class="notice">HWP·XLS 및 PDF는 지원 대상에서 제외합니다.</p>
+      </section>
+      <section class="panel">
+        <h2>검토 결과 구분</h2>
+        <div class="stat"><span>규칙 위반</span><b>수정 권고</b></div>
+        <div class="stat"><span>필수 정보 누락</span><b>누락 확인</b></div>
+        <div class="stat"><span>문맥 확인이 필요한 항목</span><b>확인 필요</b></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel admin-panel" id="adminPanel">
+    <h2>관리자 설정</h2>
+    <p class="desc">업무 목록은 <b>config/index.json</b>, 업무별 검토 규칙은 해당 JSON 파일에서 관리하는 방식입니다. 이 화면에서는 설정 파일의 연결 상태만 확인합니다.</p>
+    <div class="stat"><span>업무 목록 설정</span><b id="configStatus">확인 중</b></div>
+    <pre id="configPreview">config/index.json을 불러오는 중입니다.</pre>
+    <p class="notice">브라우저 화면에서 규칙을 직접 저장하지 않습니다. 규칙 파일은 호스팅에 직접 올려 관리하도록 구성합니다.</p>
+  </section>
+
+  <p class="footer">눈감아 · 문서 자동 검토</p>
+</main>
+
+<script type="module" src="review.mjs"></script>
+</body></html>
