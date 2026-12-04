@@ -1,0 +1,1648 @@
+{
+  "schemaVersion": "1.0",
+  "id": "council-work-plan",
+  "name": "의회 주요업무 계획",
+  "version": "1.0.0",
+  "source": {
+    "file": "2027년도 의회 주요업무 계획(부서명).hwpx",
+    "url": null,
+    "sample": "2027년도 의회 주요업무 계획(평생복지국) -(시립도서관_94~) (1).hwpx"
+  },
+  "autoFix": false,
+  "scope": {
+    "documentType": "의회 주요업무 계획",
+    "planYear": {
+      "mode": "documentOrUser",
+      "reference": 2027
+    },
+    "missingHeading": "NOT_CHECKED"
+  },
+  "policy": {
+    "unknown": "NOT_CHECKED",
+    "unclassified": "REVIEW",
+    "unsupported": "NOT_CHECKED",
+    "autoFix": false,
+    "excerptMissingSections": "NOT_CHECKED",
+    "engineIntegration": "pending",
+    "testCasesExecuted": false
+  },
+  "rules": [
+    {
+      "id": "CW-001",
+      "name": "필수 구성 항목 누락",
+      "category": "sectionPresence",
+      "scope": "document",
+      "detection": {
+        "type": "sectionPresence",
+        "role": "document",
+        "condition": "Ⅰ~Ⅳ 네 구역 존재"
+      },
+      "examples": {
+        "normal": "Ⅰ,Ⅱ,Ⅲ,Ⅳ",
+        "candidate": "Ⅰ,Ⅲ,Ⅳ"
+      },
+      "exceptions": [
+        "발췌 문서 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "Ⅰ~Ⅳ 네 구역 존재 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "Ⅰ,Ⅱ,Ⅲ,Ⅳ",
+          "expected": "PASS"
+        },
+        {
+          "input": "Ⅰ,Ⅲ,Ⅳ",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-002",
+      "name": "구성 항목 순서",
+      "category": "sectionOrder",
+      "scope": "document",
+      "detection": {
+        "type": "sectionOrder",
+        "role": "document",
+        "condition": "Ⅰ→Ⅱ→Ⅲ→Ⅳ"
+      },
+      "examples": {
+        "normal": "Ⅰ,Ⅱ,Ⅲ,Ⅳ",
+        "candidate": "Ⅱ,Ⅰ,Ⅲ,Ⅳ"
+      },
+      "exceptions": [
+        "발췌 문서 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "Ⅰ→Ⅱ→Ⅲ→Ⅳ 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "Ⅰ,Ⅱ,Ⅲ,Ⅳ",
+          "expected": "PASS"
+        },
+        {
+          "input": "Ⅱ,Ⅰ,Ⅲ,Ⅳ",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-003",
+      "name": "성과 및 평가 연도",
+      "category": "relativeYear",
+      "scope": "II",
+      "detection": {
+        "type": "relativeYear",
+        "role": "II",
+        "condition": "계획연도-1",
+        "offset": -1
+      },
+      "examples": {
+        "normal": "2026",
+        "candidate": "2025"
+      },
+      "exceptions": [
+        "개별 사업 날짜 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "계획연도-1 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "2026",
+          "expected": "PASS"
+        },
+        {
+          "input": "2025",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-004",
+      "name": "업무방향 및 주요업무 연도",
+      "category": "relativeYear",
+      "scope": "III",
+      "detection": {
+        "type": "relativeYear",
+        "role": "III",
+        "condition": "계획연도",
+        "offset": 0
+      },
+      "examples": {
+        "normal": "2027",
+        "candidate": "2026"
+      },
+      "exceptions": [
+        "개별 사업 날짜 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "계획연도 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "2027",
+          "expected": "PASS"
+        },
+        {
+          "input": "2026",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-005",
+      "name": "주요성과 작성 기준일",
+      "category": "asOfDate",
+      "scope": "II.performance",
+      "detection": {
+        "type": "asOfDate",
+        "role": "II.performance",
+        "condition": "계획연도 전년 10월 31일(2027 기준)"
+      },
+      "examples": {
+        "normal": "2026.10.31.",
+        "candidate": "2026.9.30."
+      },
+      "exceptions": [
+        "개별 실적 날짜 제외; 다른 계획연도 지침 확인"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "계획연도 전년 10월 31일(2027 기준) 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "2026.10.31.",
+          "expected": "PASS"
+        },
+        {
+          "input": "2026.9.30.",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-006",
+      "name": "과별 담당업무 개수",
+      "category": "itemCount",
+      "scope": "I.bureau",
+      "detection": {
+        "type": "itemCount",
+        "role": "I.bureau",
+        "condition": "과별 6개 이하",
+        "max": 6
+      },
+      "examples": {
+        "normal": "6",
+        "candidate": "7"
+      },
+      "exceptions": [
+        "국 단위 과별 조직표만; 팀별 표 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "과별 6개 이하 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "6",
+          "expected": "PASS"
+        },
+        {
+          "input": "7",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-007",
+      "name": "성과 총평 누락",
+      "category": "rolePresence",
+      "scope": "II.performance",
+      "detection": {
+        "type": "rolePresence",
+        "role": "II.performance",
+        "condition": "성과 총평 존재"
+      },
+      "examples": {
+        "normal": "성과 총평 있음",
+        "candidate": "성과 총평 없음"
+      },
+      "exceptions": [
+        "영역 식별 불확실 시 확인 필요"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "성과 총평 존재 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "성과 총평 있음",
+          "expected": "PASS"
+        },
+        {
+          "input": "성과 총평 없음",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-008",
+      "name": "성과 총평 분량",
+      "category": "renderedLines",
+      "scope": "II.summary",
+      "detection": {
+        "type": "renderedLines",
+        "role": "II.summary",
+        "condition": "2줄 이하",
+        "max": 2
+      },
+      "examples": {
+        "normal": "2",
+        "candidate": "3"
+      },
+      "exceptions": [
+        "실제 렌더링 줄 수 미확보 시 검사 불가"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "2줄 이하 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "2",
+          "expected": "PASS"
+        },
+        {
+          "input": "3",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-009",
+      "name": "주요성과 글꼴",
+      "category": "font",
+      "scope": "II.performance.body",
+      "detection": {
+        "type": "font",
+        "role": "II.performance.body",
+        "condition": "휴먼명조",
+        "fonts": [
+          "휴먼명조"
+        ]
+      },
+      "examples": {
+        "normal": "휴먼명조",
+        "candidate": "맑은 고딕"
+      },
+      "exceptions": [
+        "공백 및 별도 표 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "휴먼명조 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "휴먼명조",
+          "expected": "PASS"
+        },
+        {
+          "input": "맑은 고딕",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-010",
+      "name": "주요성과 글자 크기",
+      "category": "fontSize",
+      "scope": "II.performance.body",
+      "detection": {
+        "type": "fontSize",
+        "role": "II.performance.body",
+        "condition": "15pt",
+        "sizePt": 15
+      },
+      "examples": {
+        "normal": "15",
+        "candidate": "14"
+      },
+      "exceptions": [
+        "공백 및 별도 표 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "15pt 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "15",
+          "expected": "PASS"
+        },
+        {
+          "input": "14",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-011",
+      "name": "수상 및 공모실적 표 단위",
+      "category": "tableUnit",
+      "scope": "II.awards",
+      "detection": {
+        "type": "tableUnit",
+        "role": "II.awards",
+        "condition": "억원",
+        "acceptedUnits": [
+          "억원",
+          "억 원"
+        ]
+      },
+      "examples": {
+        "normal": "억원",
+        "candidate": "백만원"
+      },
+      "exceptions": [
+        "표 상단 단위 상속 허용"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "억원 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "억원",
+          "expected": "PASS"
+        },
+        {
+          "input": "백만원",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-012",
+      "name": "수상 및 공모실적 표 구성",
+      "category": "tableColumns",
+      "scope": "II.awards",
+      "detection": {
+        "type": "tableColumns",
+        "role": "II.awards",
+        "condition": "연번,선정일,건명,총사업비,주최/주관",
+        "columns": [
+          "연번",
+          "선정일",
+          "건명",
+          "총사업비",
+          "주최/주관"
+        ]
+      },
+      "examples": {
+        "normal": "연번,선정일,건명,총사업비,주최/주관",
+        "candidate": "연번,건명,총사업비"
+      },
+      "exceptions": [
+        "셀 병합 및 표제 공백 허용"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "연번,선정일,건명,총사업비,주최/주관 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "연번,선정일,건명,총사업비,주최/주관",
+          "expected": "PASS"
+        },
+        {
+          "input": "연번,건명,총사업비",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-013",
+      "name": "평가 본문 글꼴",
+      "category": "font",
+      "scope": "II.evaluation.body",
+      "detection": {
+        "type": "font",
+        "role": "II.evaluation.body",
+        "condition": "휴먼명조",
+        "fonts": [
+          "휴먼명조"
+        ]
+      },
+      "examples": {
+        "normal": "휴먼명조",
+        "candidate": "맑은 고딕"
+      },
+      "exceptions": [
+        "공백 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "휴먼명조 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "휴먼명조",
+          "expected": "PASS"
+        },
+        {
+          "input": "맑은 고딕",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-014",
+      "name": "평가 본문 글자 크기",
+      "category": "fontSize",
+      "scope": "II.evaluation.body",
+      "detection": {
+        "type": "fontSize",
+        "role": "II.evaluation.body",
+        "condition": "15pt",
+        "sizePt": 15
+      },
+      "examples": {
+        "normal": "15",
+        "candidate": "14"
+      },
+      "exceptions": [
+        "공백 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "15pt 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "15",
+          "expected": "PASS"
+        },
+        {
+          "input": "14",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-015",
+      "name": "신규사업 배치 순서",
+      "category": "newFirst",
+      "scope": "III.list",
+      "detection": {
+        "type": "newFirst",
+        "role": "III.list",
+        "condition": "신규사업 먼저"
+      },
+      "examples": {
+        "normal": "신규,주요",
+        "candidate": "주요,신규"
+      },
+      "exceptions": [
+        "신규사업 없는 경우 정상"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "신규사업 먼저 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "신규,주요",
+          "expected": "PASS"
+        },
+        {
+          "input": "주요,신규",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-016",
+      "name": "신규사업 표시 기호",
+      "category": "marker",
+      "scope": "III.list",
+      "detection": {
+        "type": "marker",
+        "role": "III.list",
+        "condition": "【신규】"
+      },
+      "examples": {
+        "normal": "【신규】 사업",
+        "candidate": "(신규) 사업"
+      },
+      "exceptions": [
+        "신규 여부 확인된 목록 항목만"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "【신규】 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "【신규】 사업",
+          "expected": "PASS"
+        },
+        {
+          "input": "(신규) 사업",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-017",
+      "name": "목록과 상세 사업명 일치",
+      "category": "crossTitle",
+      "scope": "III",
+      "detection": {
+        "type": "crossTitle",
+        "role": "III",
+        "condition": "목록과 상세 제목 일치"
+      },
+      "examples": {
+        "normal": "사업 A / 사업 A",
+        "candidate": "사업 A / 사업 B"
+      },
+      "exceptions": [
+        "공백 정규화; 약칭 확인 필요"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "목록·상세 일관성 제안 기준(사용자 채택)",
+      "recommendation": "목록과 상세 제목 일치 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "사업 A / 사업 A",
+          "expected": "PASS"
+        },
+        {
+          "input": "사업 A / 사업 B",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-018",
+      "name": "목록과 상세 사업 누락",
+      "category": "crossPresence",
+      "scope": "III",
+      "detection": {
+        "type": "crossPresence",
+        "role": "III",
+        "condition": "목록과 상세 사업 대응"
+      },
+      "examples": {
+        "normal": "A,B / A,B",
+        "candidate": "A,B / A"
+      },
+      "exceptions": [
+        "발췌 문서 제외"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "목록·상세 일관성 제안 기준(사용자 채택)",
+      "recommendation": "목록과 상세 사업 대응 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "A,B / A,B",
+          "expected": "PASS"
+        },
+        {
+          "input": "A,B / A",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-019",
+      "name": "목록과 상세 사업 순서",
+      "category": "crossOrder",
+      "scope": "III",
+      "detection": {
+        "type": "crossOrder",
+        "role": "III",
+        "condition": "목록과 상세 순서 일치"
+      },
+      "examples": {
+        "normal": "A,B / A,B",
+        "candidate": "A,B / B,A"
+      },
+      "exceptions": [
+        "발췌 문서 제외"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "목록·상세 일관성 제안 기준(사용자 채택)",
+      "recommendation": "목록과 상세 순서 일치 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "A,B / A,B",
+          "expected": "PASS"
+        },
+        {
+          "input": "A,B / B,A",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-020",
+      "name": "사업별 페이지 분량",
+      "category": "pageCount",
+      "scope": "III.detail",
+      "detection": {
+        "type": "pageCount",
+        "role": "III.detail",
+        "condition": "가급적 1페이지 이하",
+        "max": 1
+      },
+      "examples": {
+        "normal": "1",
+        "candidate": "2"
+      },
+      "exceptions": [
+        "사업 특성상 초과 가능; 페이지 경계 미확보 시 검사 불가"
+      ],
+      "severity": "SUGGESTION",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "가급적 1페이지 이하 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "1",
+          "expected": "PASS"
+        },
+        {
+          "input": "2",
+          "expected": "SUGGESTION"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-021",
+      "name": "사업 제목 글꼴",
+      "category": "font",
+      "scope": "III.detail.title",
+      "detection": {
+        "type": "font",
+        "role": "III.detail.title",
+        "condition": "HY헤드라인M",
+        "fonts": [
+          "HY헤드라인M"
+        ]
+      },
+      "examples": {
+        "normal": "HY헤드라인M",
+        "candidate": "휴먼명조"
+      },
+      "exceptions": [
+        "번호 및 별도 표식 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "HY헤드라인M 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "HY헤드라인M",
+          "expected": "PASS"
+        },
+        {
+          "input": "휴먼명조",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-022",
+      "name": "사업 제목 글자 크기",
+      "category": "fontSize",
+      "scope": "III.detail.title",
+      "detection": {
+        "type": "fontSize",
+        "role": "III.detail.title",
+        "condition": "24pt",
+        "sizePt": 24
+      },
+      "examples": {
+        "normal": "24",
+        "candidate": "22"
+      },
+      "exceptions": [
+        "번호 및 별도 표식 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "24pt 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "24",
+          "expected": "PASS"
+        },
+        {
+          "input": "22",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-023",
+      "name": "담당 부서명 누락",
+      "category": "departmentPresence",
+      "scope": "III.detail.contact",
+      "detection": {
+        "type": "departmentPresence",
+        "role": "III.detail.contact",
+        "condition": "팀 앞 과명 존재"
+      },
+      "examples": {
+        "normal": "00과 00팀",
+        "candidate": "00팀"
+      },
+      "exceptions": [
+        "과가 없는 기관은 확인 필요"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "팀 앞 과명 존재 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "00과 00팀",
+          "expected": "PASS"
+        },
+        {
+          "input": "00팀",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-024",
+      "name": "담당 과·팀 순서",
+      "category": "departmentOrder",
+      "scope": "III.detail.contact",
+      "detection": {
+        "type": "departmentOrder",
+        "role": "III.detail.contact",
+        "condition": "과→팀"
+      },
+      "examples": {
+        "normal": "00과 00팀",
+        "candidate": "00팀 00과"
+      },
+      "exceptions": [
+        "과가 없는 기관 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "과→팀 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "00과 00팀",
+          "expected": "PASS"
+        },
+        {
+          "input": "00팀 00과",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-025",
+      "name": "사업목표 분량",
+      "category": "renderedLines",
+      "scope": "III.detail.goal",
+      "detection": {
+        "type": "renderedLines",
+        "role": "III.detail.goal",
+        "condition": "2~3줄 권장",
+        "min": 2,
+        "max": 3
+      },
+      "examples": {
+        "normal": "3",
+        "candidate": "4"
+      },
+      "exceptions": [
+        "1줄 자동 오류 금지; 실제 줄 수 미확보 시 검사 불가"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "2~3줄 권장 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "3",
+          "expected": "PASS"
+        },
+        {
+          "input": "4",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-026",
+      "name": "사업목표 글꼴",
+      "category": "font",
+      "scope": "III.detail.goal",
+      "detection": {
+        "type": "font",
+        "role": "III.detail.goal",
+        "condition": "휴먼명조",
+        "fonts": [
+          "휴먼명조"
+        ]
+      },
+      "examples": {
+        "normal": "휴먼명조",
+        "candidate": "맑은 고딕"
+      },
+      "exceptions": [
+        "공백 및 목표 라벨 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "휴먼명조 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "휴먼명조",
+          "expected": "PASS"
+        },
+        {
+          "input": "맑은 고딕",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-027",
+      "name": "사업목표 글자 크기",
+      "category": "fontSize",
+      "scope": "III.detail.goal",
+      "detection": {
+        "type": "fontSize",
+        "role": "III.detail.goal",
+        "condition": "15pt",
+        "sizePt": 15
+      },
+      "examples": {
+        "normal": "15",
+        "candidate": "14"
+      },
+      "exceptions": [
+        "공백 및 목표 라벨 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "15pt 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "15",
+          "expected": "PASS"
+        },
+        {
+          "input": "14",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-028",
+      "name": "소제목 글꼴",
+      "category": "font",
+      "scope": "III.detail.subheading",
+      "detection": {
+        "type": "font",
+        "role": "III.detail.subheading",
+        "condition": "HY헤드라인M",
+        "fonts": [
+          "HY헤드라인M"
+        ]
+      },
+      "examples": {
+        "normal": "HY헤드라인M",
+        "candidate": "휴먼명조"
+      },
+      "exceptions": [
+        "소제목 명칭 자유"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "HY헤드라인M 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "HY헤드라인M",
+          "expected": "PASS"
+        },
+        {
+          "input": "휴먼명조",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-029",
+      "name": "소제목 글자 크기",
+      "category": "fontSize",
+      "scope": "III.detail.subheading",
+      "detection": {
+        "type": "fontSize",
+        "role": "III.detail.subheading",
+        "condition": "18pt",
+        "sizePt": 18
+      },
+      "examples": {
+        "normal": "18",
+        "candidate": "17"
+      },
+      "exceptions": [
+        "소제목 명칭 자유"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "18pt 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "18",
+          "expected": "PASS"
+        },
+        {
+          "input": "17",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-030",
+      "name": "소제목 연하게 설정",
+      "category": "fontWeight",
+      "scope": "III.detail.subheading",
+      "detection": {
+        "type": "fontWeight",
+        "role": "III.detail.subheading",
+        "condition": "추가 굵게 미적용 여부 확인"
+      },
+      "examples": {
+        "normal": "굵게 미적용",
+        "candidate": "굵게 적용"
+      },
+      "exceptions": [
+        "연하게의 XML 의미 확인 전 확정 금지"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "추가 굵게 미적용 여부 확인 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "굵게 미적용",
+          "expected": "PASS"
+        },
+        {
+          "input": "굵게 적용",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-031",
+      "name": "사업 본문 글꼴",
+      "category": "font",
+      "scope": "III.detail.body",
+      "detection": {
+        "type": "font",
+        "role": "III.detail.body",
+        "condition": "휴먼명조",
+        "fonts": [
+          "휴먼명조"
+        ]
+      },
+      "examples": {
+        "normal": "휴먼명조",
+        "candidate": "맑은 고딕"
+      },
+      "exceptions": [
+        "❍ ∙ - 본문만; 표·이미지 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "휴먼명조 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "휴먼명조",
+          "expected": "PASS"
+        },
+        {
+          "input": "맑은 고딕",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-032",
+      "name": "사업 본문 글자 크기",
+      "category": "fontSize",
+      "scope": "III.detail.body",
+      "detection": {
+        "type": "fontSize",
+        "role": "III.detail.body",
+        "condition": "15pt",
+        "sizePt": 15
+      },
+      "examples": {
+        "normal": "15",
+        "candidate": "14"
+      },
+      "exceptions": [
+        "❍ ∙ - 본문만; 표·이미지 제외"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "15pt 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "15",
+          "expected": "PASS"
+        },
+        {
+          "input": "14",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-033",
+      "name": "공약 표시 삭제 여부",
+      "category": "pledgeReview",
+      "scope": "III.detail",
+      "detection": {
+        "type": "pledgeReview",
+        "role": "III.detail",
+        "condition": "상세 서식의 공약 삭제 지시 대상 확인"
+      },
+      "examples": {
+        "normal": "삭제 대상 없음",
+        "candidate": "공약 표시 남음"
+      },
+      "exceptions": [
+        "삭제 범위 불명확; 예산표 공약 허용; 자동 삭제 금지"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "상세 서식의 공약 삭제 지시 대상 확인 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "삭제 대상 없음",
+          "expected": "PASS"
+        },
+        {
+          "input": "공약 표시 남음",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-034",
+      "name": "예산편성 현황 표 구성",
+      "category": "tableColumns",
+      "scope": "IV",
+      "detection": {
+        "type": "tableColumns",
+        "role": "IV",
+        "condition": "연번,사업명,사업개요,사업비,비고",
+        "columns": [
+          "연번",
+          "사업명",
+          "사업개요",
+          "사업비",
+          "비고"
+        ]
+      },
+      "examples": {
+        "normal": "연번,사업명,사업개요,사업비,비고",
+        "candidate": "연번,사업명,사업비"
+      },
+      "exceptions": [
+        "셀 병합 및 표제 공백 허용"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "연번,사업명,사업개요,사업비,비고 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "연번,사업명,사업개요,사업비,비고",
+          "expected": "PASS"
+        },
+        {
+          "input": "연번,사업명,사업비",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-035",
+      "name": "예산편성 현황 금액 단위",
+      "category": "tableUnit",
+      "scope": "IV",
+      "detection": {
+        "type": "tableUnit",
+        "role": "IV",
+        "condition": "백만원",
+        "acceptedUnits": [
+          "백만원",
+          "백만 원"
+        ]
+      },
+      "examples": {
+        "normal": "백만원",
+        "candidate": "억원"
+      },
+      "exceptions": [
+        "표 상단 단위 상속 허용"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "백만원 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "백만원",
+          "expected": "PASS"
+        },
+        {
+          "input": "억원",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-036",
+      "name": "전년도 예산 열 연도",
+      "category": "relativeYear",
+      "scope": "IV.budget.previous",
+      "detection": {
+        "type": "relativeYear",
+        "role": "IV.budget.previous",
+        "condition": "계획연도-1",
+        "offset": -1
+      },
+      "examples": {
+        "normal": "2026",
+        "candidate": "2025"
+      },
+      "exceptions": [
+        "금액 0 및 - 허용; 빈칸 별도 판단"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "계획연도-1 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "2026",
+          "expected": "PASS"
+        },
+        {
+          "input": "2025",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-037",
+      "name": "당해 계획 예산 열 연도",
+      "category": "relativeYear",
+      "scope": "IV.budget.current",
+      "detection": {
+        "type": "relativeYear",
+        "role": "IV.budget.current",
+        "condition": "계획연도",
+        "offset": 0
+      },
+      "examples": {
+        "normal": "2027",
+        "candidate": "2026"
+      },
+      "exceptions": [
+        "금액 자체는 검사하지 않음"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "계획연도 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "2027",
+          "expected": "PASS"
+        },
+        {
+          "input": "2026",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-038",
+      "name": "예산편성 현황 기재 대상",
+      "category": "eligibility",
+      "scope": "IV",
+      "detection": {
+        "type": "eligibility",
+        "role": "IV",
+        "condition": "신규·공약·예산 필수 반영 사업"
+      },
+      "examples": {
+        "normal": "신규사업",
+        "candidate": "대상 여부 불명"
+      },
+      "exceptions": [
+        "담당자 판단 필요; 자동 오류 금지"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "신규·공약·예산 필수 반영 사업 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "신규사업",
+          "expected": "PASS"
+        },
+        {
+          "input": "대상 여부 불명",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-039",
+      "name": "예산편성 현황 페이지 분량",
+      "category": "pageCount",
+      "scope": "IV",
+      "detection": {
+        "type": "pageCount",
+        "role": "IV",
+        "condition": "1페이지 이하",
+        "max": 1
+      },
+      "examples": {
+        "normal": "1",
+        "candidate": "2"
+      },
+      "exceptions": [
+        "실제 페이지 경계 미확보 시 검사 불가"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "1페이지 이하 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "1",
+          "expected": "PASS"
+        },
+        {
+          "input": "2",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "partial",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-040",
+      "name": "용지 규격",
+      "category": "pageSize",
+      "scope": "document",
+      "detection": {
+        "type": "pageSize",
+        "role": "document",
+        "condition": "서식 원본 width 59528 height 84188 HWPUNIT",
+        "width": 59528,
+        "height": 84188,
+        "unit": "HWPUNIT"
+      },
+      "examples": {
+        "normal": "59528×84188",
+        "candidate": "기타 크기"
+      },
+      "exceptions": [
+        "원본 XML 단위 유지"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "서식 원본 width 59528 height 84188 HWPUNIT 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "59528×84188",
+          "expected": "PASS"
+        },
+        {
+          "input": "기타 크기",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-041",
+      "name": "상하좌우 여백",
+      "category": "pageMargins",
+      "scope": "document",
+      "detection": {
+        "type": "pageMargins",
+        "role": "document",
+        "condition": "각 15mm (원본 4251 HWPUNIT)",
+        "value": 4251,
+        "unit": "HWPUNIT",
+        "sides": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
+      },
+      "examples": {
+        "normal": "15,15,15,15",
+        "candidate": "20,15,15,15"
+      },
+      "exceptions": [
+        "원본 단위 및 반올림 고려"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "각 15mm (원본 4251 HWPUNIT) 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "15,15,15,15",
+          "expected": "PASS"
+        },
+        {
+          "input": "20,15,15,15",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-042",
+      "name": "머리말 여백",
+      "category": "pageMargin",
+      "scope": "document",
+      "detection": {
+        "type": "pageMargin",
+        "role": "document",
+        "condition": "10mm (원본 2834 HWPUNIT)",
+        "value": 2834,
+        "unit": "HWPUNIT",
+        "sides": [
+          "header"
+        ]
+      },
+      "examples": {
+        "normal": "10",
+        "candidate": "15"
+      },
+      "exceptions": [
+        "원본 단위 및 반올림 고려"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "10mm (원본 2834 HWPUNIT) 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "10",
+          "expected": "PASS"
+        },
+        {
+          "input": "15",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-043",
+      "name": "꼬리말 여백",
+      "category": "pageMargin",
+      "scope": "document",
+      "detection": {
+        "type": "pageMargin",
+        "role": "document",
+        "condition": "10mm (원본 2834 HWPUNIT)",
+        "value": 2834,
+        "unit": "HWPUNIT",
+        "sides": [
+          "footer"
+        ]
+      },
+      "examples": {
+        "normal": "10",
+        "candidate": "15"
+      },
+      "exceptions": [
+        "원본 단위 및 반올림 고려"
+      ],
+      "severity": "ERROR",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "10mm (원본 2834 HWPUNIT) 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "10",
+          "expected": "PASS"
+        },
+        {
+          "input": "15",
+          "expected": "ERROR"
+        }
+      ],
+      "automaticCheck": "high",
+      "engineSupport": false,
+      "version": "1.0.0"
+    },
+    {
+      "id": "CW-044",
+      "name": "흑백 출력 가독성",
+      "category": "manualReview",
+      "scope": "document.images",
+      "detection": {
+        "type": "manualReview",
+        "role": "document.images",
+        "condition": "흑백 출력 시 구분 가능"
+      },
+      "examples": {
+        "normal": "명암으로 구분",
+        "candidate": "색상만으로 구분"
+      },
+      "exceptions": [
+        "사진·도면 없는 경우 해당 없음; 사람 확인"
+      ],
+      "severity": "REVIEW",
+      "autoFix": false,
+      "basis": "2027년도 의회 주요업무 계획(부서명).hwpx",
+      "recommendation": "흑백 출력 시 구분 가능 기준을 확인해 주세요.",
+      "tests": [
+        {
+          "input": "명암으로 구분",
+          "expected": "PASS"
+        },
+        {
+          "input": "색상만으로 구분",
+          "expected": "REVIEW"
+        }
+      ],
+      "automaticCheck": "manual",
+      "engineSupport": false,
+      "version": "1.0.0"
+    }
+  ]
+}
