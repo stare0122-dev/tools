@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);let file=null,works=[],reviewer=null,bus
 const sync=()=>{$('reviewBtn').disabled=!file||!reviewer||!unitsCache||busy; $('resetBtn').disabled=busy; $('workSelect').disabled=busy;};
 async function json(path){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path+' 불러오기 실패');return r.json()}
 async function select(f){const token=++selectionToken;unitsCache=null;$("originalMode").hidden=$("reconstructedMode").hidden=true;$("paper").textContent=f?"문서 판독 중…":"파일을 선택하면 여기에 문서 내용이 표시됩니다.";file=f||null;$('fileMeta').style.display=file?'block':'none';$('fileMeta').textContent=file?`${file.name} · ${(file.size/1024).toFixed(1)} KB`:'';$('result').style.display='none';sync();if(f){try{const units=await extract(f);if(token!==selectionToken)return;unitsCache=units;renderPreview(units)}catch(e){if(token===selectionToken)$('paper').textContent=e.message}sync()}}
-async function init(){try{const c=await json('./config/common-rules.json');reviewer=createReviewer(c);const names={spelling:'맞춤법·표준어·외래어',spacing:'띄어쓰기',public:'공공언어·행정 표현',notation:'날짜·표기',punctuation:'문장 부호',readability:'가독성',xlsx:'엑셀 오류 값',refined:'다듬은 말'};for(const [key,name] of Object.entries(names)){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=key;input.className='excludeCategory';label.append(input,' '+name+' 제외');$('ruleOptions').append(label)}$('configStatus').textContent=`공통 ${c.rules.length}개 / 다듬은 말 ${c.refinedTerms.length}건`;try{const d=await json('./config/index.json');works=Array.isArray(d.works)?d.works:[];}catch(e){$('configStatus').textContent+=' · 개별 목록 없음';} $('workSelect').replaceChildren(new Option('공통 규칙만 검사',''));for(const w of works)$('workSelect').add(new Option(w.name,w.id));$('configPreview').textContent=JSON.stringify({commonRules:c.rules.length,refinedTerms:c.refinedTerms.length,works},null,2);}catch(e){$('configStatus').textContent='공통 규칙 연결 실패';$('configPreview').textContent=e.message;$('result').style.display='block';$('resultMessage').textContent=e.message;}sync()}
+async function init(){try{const c=await json('./config/common-rules.json');reviewer=createReviewer(c);const names={spelling:'맞춤법·표준어·외래어',spacing:'띄어쓰기',public:'공공언어·행정 표현',notation:'날짜·표기',punctuation:'문장 부호',readability:'가독성',xlsx:'엑셀 오류 값',refined:'다듬은 말'};for(const [key,name] of Object.entries(names)){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=key;input.className='excludeCategory';input.checked = (key === 'refined');label.append(input,' '+name+' 제외');$('ruleOptions').append(label)}$('configStatus').textContent=`공통 ${c.rules.length}개 / 다듬은 말 ${c.refinedTerms.length}건`;try{const d=await json('./config/index.json');works=Array.isArray(d.works)?d.works:[];}catch(e){$('configStatus').textContent+=' · 개별 목록 없음';} $('workSelect').replaceChildren(new Option('공통 규칙만 검사',''));for(const w of works)$('workSelect').add(new Option(w.name,w.id));$('configPreview').textContent=JSON.stringify({commonRules:c.rules.length,refinedTerms:c.refinedTerms.length,works},null,2);}catch(e){$('configStatus').textContent='공통 규칙 연결 실패';$('configPreview').textContent=e.message;$('result').style.display='block';$('resultMessage').textContent=e.message;}sync()}
 const local=(e,n)=>Array.from(e.getElementsByTagNameNS('*',n));
 function xml(s){const d=new DOMParser().parseFromString(s,'application/xml');if(local(d,'parsererror').length)throw Error('XML 판독 실패');return d;}
 // ZIP central directory; browser-native raw DEFLATE, no external requests.
@@ -19,3 +19,29 @@ $('chooseFile').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{i
 let zoom=1;function applyZoom(v){zoom=Math.max(.25,Math.min(2,v));for(const d of $('paper').querySelectorAll('.hwpx-document'))d.style.zoom=String(zoom);$('zoomLabel').textContent=Math.round(zoom*100)+'%';}function fitPaper(){const pages=[...$('paper').querySelectorAll('.hwpx-document:not([hidden]) .hwpx-page')];if(pages.length)applyZoom(Math.min(1,($('paper').clientWidth-26)/Math.max(...pages.map(p=>Number(p.dataset.paperWidth)||794))));else applyZoom(1)}$('zoomOut').onclick=()=>applyZoom(zoom-.1);$('zoomIn').onclick=()=>applyZoom(zoom+.1);$('zoomFit').onclick=fitPaper;new MutationObserver(()=>{if($('paper').querySelector('.hwpx-document'))fitPaper();else applyZoom(1)}).observe($('paper'),{childList:true});
 
 $("originalMode").onclick=()=>setPreviewMode(true);$("reconstructedMode").onclick=()=>setPreviewMode(false);
+
+let autoReviewTimer;
+
+document.addEventListener('change', (e) => {
+    if (
+        e.target.id !== 'excludeAll' &&
+        !e.target.classList.contains('excludeCategory')
+    ) return;
+
+    clearTimeout(autoReviewTimer);
+
+    if (!file || !reviewer || !unitsCache) return;
+
+    function refreshReview() {
+        if (!file || !unitsCache) return;
+
+        if (busy) {
+            autoReviewTimer = setTimeout(refreshReview, 150);
+            return;
+        }
+
+        $('reviewBtn').click();
+    }
+
+    autoReviewTimer = setTimeout(refreshReview, 200);
+});
