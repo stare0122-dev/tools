@@ -1,0 +1,9 @@
+{
+  "works": [
+    {
+      "id": "weekly-work",
+      "name": "주간업무",
+      "rules": "config/rules/weekly-work.json"
+    }
+  ]
+}
