@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>눈감아 - 근무지 내 출장여비 정산</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172536;font-family:"Malgun Gothic",Arial,sans-serif}header{background:#173b63;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}h1{font-size:21px;margin:0}.sub{font-size:12px;opacity:.85;margin-top:5px}.wrap{max-width:1450px;margin:18px auto;padding:0 16px}.tabs,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.tabs{margin-bottom:12px}.tab,button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600}.tab{background:#e5ebf2;color:#23374d}.tab.active,button.primary{background:#245486;color:#fff}button.secondary{background:#e8eef5;color:#23374d}button.warn{background:#a43e3e;color:white}.panel{display:none;background:white;border:1px solid #dce4ed;border-radius:12px;padding:17px}.panel.active{display:block}.field{display:flex;flex-direction:column;gap:5px;font-size:13px}.field input,.field select{padding:9px;border:1px solid #cbd5e1;border-radius:7px;min-width:130px}.note{font-size:13px;color:#526579;line-height:1.6;margin:10px 0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#eef3f8;padding:12px 16px;border-radius:9px;min-width:150px}.stat b{display:block;font-size:20px;margin-top:5px}.tablewrap{overflow:auto;max-height:55vh;border:1px solid #e1e7ef;border-radius:8px;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{padding:8px 9px;border-bottom:1px solid #e8edf3;text-align:left}th{background:#edf3f8;position:sticky;top:0}tr.unpaid{background:#fcecec;color:#7a4b4b}tr.sel{background:#fff4d8;color:inherit}.hidden{display:none}.foot{font-size:12px;color:#607184;margin:18px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:end}a{color:#164f84}
+h4{margin:18px 0 8px;color:#173b63}.guide{font-size:14px;line-height:1.8}.guide h4{border-left:4px solid #245486;padding-left:8px}.guide ol,.guide ul{margin:4px 0 8px;padding-left:22px}.guide .tip{background:#eef3f8;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:13px;color:#3a5068}
+</style>
+<style id="pastel-theme-override">
+body{background:linear-gradient(135deg,#fff7fb 0%,#f7f2ff 52%,#f1fbf7 100%)!important;color:#5d5266!important}
+header{background:linear-gradient(120deg,#f3dce8,#e7e0f7 58%,#dff2eb)!important;color:#5c4d67!important;border-bottom:1px solid #eaddec}
+header .sub{color:#75657f!important;opacity:1}
+.tab{background:#f6eaf1!important;color:#70566b!important;border-radius:14px!important}
+.tab.active,button.primary{background:#d99fbd!important;color:#fff!important}
+button.secondary{background:#eee8f5!important;color:#665873!important}
+button.warn{background:#c77f92!important}
+.panel{border:1px solid #eedeea!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(190,157,190,.10)}
+.field input,.field select{border:1px solid #e6d5e4!important;border-radius:10px!important;background:#fffdfd}
+.stat{background:#fbf0f6!important;border:1px solid #f1dfeb;border-radius:14px!important}
+th{background:#f6edf5!important;color:#68536c}
+.guide h4{border-left-color:#d99fbd!important;color:#76576e!important}
+.tablewrap{border-color:#eee0eb!important;border-radius:12px}
+a{color:#a65e86}
+</style>
+
+<style id="shared-pastel-design">body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)!important;color:#5d5266!important}header{border-radius:0 0 22px 22px!important}button,input,select,textarea,.panel,.card{border-radius:14px!important}button{transition:transform .15s,box-shadow .15s}button:hover{box-shadow:0 5px 14px #c9b4cf33}input,select,textarea{border-color:#e6d5e4!important;background:#fffdfd!important}th{background:#f6edf5!important;color:#68536c!important}</style><style id="shared-shell-design">
+ body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)!important;color:#5d5266!important}
+ button,input,select,textarea{border-radius:12px!important}button{transition:transform .15s,box-shadow .15s}button:hover{box-shadow:0 5px 14px #c9b4cf33}
+ .panel,.card,.pastel-card,.modal-box,.box,.section{border-radius:18px!important;box-shadow:0 8px 22px #c9b4cf22!important}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#e6d5e4!important;background:#fffdfd!important}
+ th{background:#f6edf5!important;color:#68536c!important}
+ #home-link{position:fixed;left:14px;bottom:14px;z-index:9999;background:#fff;border:1px solid #eaddeb;border-radius:14px;padding:10px 15px;color:#785f79;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #c9b4cf44;font-family:'Noto Sans KR',sans-serif;font-size:14px}
+ @media print{#home-link{display:none!important}}
+</style></head><body><a id="home-link" href="index.html">← 처음 화면</a>
+<header><div><h1>근무지 내 출장여비 정산</h1><div class="sub">설치·Python·인터넷 없이 브라우저에서 실행 · 설정은 이 브라우저에 저장 · 출장 원본은 탭을 닫으면 삭제</div></div>
+<div class="row"><label class="field">출장자료 엑셀(.xlsx)<input id="file" type="file" accept=".xlsx"></label><button class="secondary" id="clearSource">불러온 출장자료 지우기</button></div></header>
+<div class="wrap">
+<nav class="tabs"><button class="tab active" data-tab="review">출장 검토</button><button class="tab" data-tab="employees">직원정보</button><button class="tab" data-tab="budgets">예산 관리</button><button class="tab" data-tab="officer">엑셀파일 생성</button><button class="tab" data-tab="annual">연간 누계</button><button class="tab" data-tab="backupPanel">백업</button><button class="tab" data-tab="guide">사용방법</button></nav>
+<section id="review" class="panel active">
+<div class="stats"><div class="stat">원본 출장 건수<b id="count">0</b></div><div class="stat">지급 대상 건수<b id="paycount">0</b></div><div class="stat">지급 합계<b id="total">0원</b></div></div>
+<p class="note">출장 행을 선택한 뒤 지급 제외/복원 또는 예산목 변경을 할 수 있습니다. 같은 직원·같은 날짜의 일일 한도 20,000원을 적용합니다. 연한 붉은색 행은 미지급 건입니다.</p>
+<div class="actions"><button class="secondary" id="exclude">선택 건 지급 제외/복원</button><label class="field">예산목 변경<select id="override"></select></label><button class="secondary" id="applyBudget">선택 건에 적용</button></div>
+<div class="tablewrap"><table><thead><tr><th>선택</th><th>일자</th><th>성명</th><th>직급</th><th>출장기간</th><th>출장시간</th><th>차량</th><th>예산목</th><th>계산액</th><th>지급액</th><th>처리 결과</th></tr></thead><tbody id="records"></tbody></table></div>
+</section>
+<section id="employees" class="panel"><h3>직원정보 관리</h3>
+<div class="actions"><label class="field">직원정보 엑셀 일괄등록(.xlsx)<input id="employeeFile" type="file" accept=".xlsx"></label><button class="secondary" id="employeeTemplate">직원정보 양식 다운로드</button><button class="secondary" id="employeeExport">직원정보 내보내기</button></div>
+<p class="note">출장자료를 업로드하면 <b>성명·사번·직급이 자동 등록</b>됩니다. <b>직원정보 내보내기</b>로 받은 파일에 계좌번호·예산목 빈칸만 채워 위 일괄등록으로 올리면 됩니다.<br>예산목에는 예산 관리에 등록한 세부사업명을 그대로 입력하세요(내보내기 파일 두 번째 시트에 목록 포함). 직급은 지급조서에 그대로 표시됩니다(예: 사서5급). <b>사번은 동명이인만 입력해도 됩니다(동명이인은 두 사람 모두 입력).</b></p><div class="row"><label class="field">성명<input id="ename"></label><label class="field">사번<input id="ecode" placeholder="동명이인만"></label><label class="field">직급<input id="epos"></label><label class="field">계좌번호<input id="eaccount"></label><label class="field">기본 예산목<select id="ebudget"></select></label><button id="saveEmployee">등록/수정</button></div><div class="tablewrap"><table><thead><tr><th>성명</th><th>사번</th><th>직급</th><th>계좌번호</th><th>기본 예산목</th><th></th></tr></thead><tbody id="emplist"></tbody></table></div></section>
+<section id="budgets" class="panel"><h3>세부사업별 예산</h3><div class="row"><label class="field">연도<input id="byear" type="number" value="2026"></label><label class="field">세부사업명<input id="bname"></label><label class="field">편성액(원)<input id="bamount" type="number"></label><button id="saveBudget">예산 등록/수정</button></div><div class="tablewrap"><table><thead><tr><th>연도</th><th>세부사업</th><th>편성액</th><th>연간 누계</th><th>잔액</th></tr></thead><tbody id="budgetlist"></tbody></table></div></section>
+<section id="officer" class="panel"><h3>엑셀파일 생성</h3>
+<div class="row"><label class="field">연도<input id="year" type="number" value="2026"></label><label class="field">월<input id="month" type="number" min="1" max="12" value="1"></label><button class="secondary" id="recalc">계산/새로고침</button></div>
+<h4>업무담당자</h4><div class="row"><label class="field">직급/직책<input id="otitle"></label><label class="field">성명<input id="oname"></label><button class="secondary" id="saveOfficer">저장</button></div>
+<div class="actions" style="margin-top:16px"><button class="primary" id="export">Excel 생성</button></div>
+<p class="note">연도·월은 출장자료 업로드 시 자동 입력됩니다. Excel 생성 시 입력한 업무담당자가 함께 저장되며, 해당 월 지급액이 연간 누계에 반영됩니다(같은 월을 다시 생성하면 덮어씀).</p></section>
+<section id="annual" class="panel"><h3>연간 예산 누계</h3><div class="row"><label class="field">연도<input id="ayear" type="number" value="2026"></label><button class="secondary" id="refreshAnnual">조회</button></div><div class="tablewrap"><table><thead><tr><th>예산목</th><th>편성액</th><th>누적 지급액</th><th>잔액</th></tr></thead><tbody id="annualist"></tbody></table></div></section>
+<section id="backupPanel" class="panel"><h3>백업</h3>
+<div class="actions"><button class="primary" id="backup">백업하기</button><button class="secondary" id="restoreBtn">백업 가져오기</button><input id="restoreFile" type="file" accept=".json" class="hidden"><button class="warn" id="resetAll">초기화</button></div>
+<p class="note">직원정보·세부사업별 예산·업무담당자·연간 누계를 JSON 파일로 백업/복원합니다. 불러온 출장 원본은 저장하지 않습니다.<br>초기화는 위 설정과 연간 누계를 모두 지우며 되돌릴 수 없습니다.</p></section>
+<section id="guide" class="panel guide"><h3>사용방법</h3>
+<h4>1. 출장자료 엑셀 내려받기 (인사랑)</h4>
+<ol><li>인사랑 → <b>출장관리 → 출장내역조회 → 출장월별집계출력</b></li>
+<li>출장기간을 선택하고 <b>결재완료</b>만 조회</li>
+<li><b>저장</b> 클릭 → 파일 형식 <b>Microsoft Excel File(*.xlsx)</b> 선택</li>
+<li>옵션에서 <b>한 페이지로 저장</b> 체크 → 확인</li>
+<li>이 화면 오른쪽 위 <b>출장자료 엑셀(.xlsx)</b>에서 저장한 파일 선택</li></ol>
+<h4>2. 직원정보 입력</h4>
+<ul><li>출장자료를 올리면 <b>성명·사번·직급이 자동 등록</b>됩니다. <b>계좌번호</b>와 <b>기본 예산목</b>만 직원별로 입력하면 됩니다.</li>
+<li><b>화면에서 입력:</b> 직원 목록의 [불러오기] → 계좌번호·기본 예산목 입력 → [등록/수정]</li>
+<li><b>엑셀로 한 번에 입력(추천):</b> [직원정보 내보내기] → 받은 파일의 빈칸(계좌번호·예산목) 채우기 → [직원정보 엑셀 일괄등록]으로 업로드</li>
+<li>기본 예산목 선택 목록은 3단계 예산 관리에 등록한 세부사업명에서 나옵니다. 처음 사용한다면 예산 관리를 먼저 등록하세요.</li>
+<li>기본 예산목은 직원별 기본값입니다. <b>출장 검토</b> 탭에서 출장 건을 선택해 건별로 바꿀 수 있습니다.</li></ul>
+<div class="tip">한 번 등록하면 이 브라우저에 저장되어 다음 달에도 그대로 쓸 수 있습니다. 다른 PC나 브라우저에서는 백업 파일을 불러오거나 직원정보 엑셀을 업로드하면 됩니다.</div>
+<h4>3. 예산 관리</h4>
+<ul><li>연도, 세부사업명, 편성액을 입력하고 [예산 등록/수정]을 누릅니다.</li>
+<li>연초에 한 번 입력하고 <b>백업</b>해 두면 이후에는 따로 입력할 필요가 없습니다.</li></ul>
+<h4>4. 엑셀파일 생성</h4>
+<ul><li>필요하면 <b>출장 검토</b> 탭에서 지급 제외/복원이나 건별 예산목 변경을 합니다.</li>
+<li><b>엑셀파일 생성</b> 탭에서 연도·월을 확인하고, 업무담당자 직급과 성명을 입력한 뒤 [Excel 생성]을 누릅니다.</li>
+<li>'전체' 시트와 세부사업(예산목)별 지급조서·지급내역 시트가 한 파일로 만들어집니다.</li></ul>
+<h4>5. 백업 및 불러오기</h4>
+<ul><li><b>백업하기:</b> 직원정보, 세부사업별 예산, 업무담당자, 연간 누계가 JSON 파일 하나로 저장됩니다. 출장 원본은 저장되지 않습니다.</li>
+<li><b>백업 가져오기:</b> 저장해 둔 JSON 파일을 선택하면 현재 설정이 백업 내용으로 바뀝니다.</li>
+<li>브라우저 기록을 삭제하면 설정이 지워질 수 있으니 매월 Excel을 생성한 뒤 백업하세요.</li></ul>
+</section>
+<p class="foot">출장자료와 직원정보는 .xlsx만 지원합니다(.xls는 Excel에서 .xlsx로 변환). Excel 생성 시 '전체' 시트와 예산목별 지급조서·지급내역 시트가 한 통합문서로 만들어집니다. 출장 원본은 서버로 전송하지 않으며 탭을 닫으면 메모리에서 사라집니다.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
+let rawRows=[],records=[],selected=-1;
+let db=JSON.parse(localStorage.getItem('travelAllowanceDB')||'{"employees":{},"budgets":{},"officer":{},"annual":{}}');
+function persist(){localStorage.setItem('travelAllowanceDB',JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+function clean(v){return String(v??'').trim()}
+function parseDuration(v){let s=clean(v),h=s.match(/(\d+)\s*시간/),m=s.match(/(\d+)\s*분/);if(h||m)return +(h?.[1]||0)*60+ +(m?.[1]||0);let t=s.match(/^(\d{1,2}):(\d{2})$/);return t?+t[1]*60 + +t[2]:null}
+function parseDate(v){if(typeof v==='number'&&v>20000&&v<80000){let d=new Date(Date.UTC(1899,11,30)+v*86400000);return d.toISOString().slice(0,10)}let s=clean(v),m=s.match(/(20\d{2})[-./](\d{1,2})[-./](\d{1,2})/);return m?`${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`:''}
+function getv(row,...keys){for(let k of keys){let key=Object.keys(row).find(x=>x.includes(k));if(key)return row[key]}return ''}
+function durationPeriod(s){let m=clean(s).match(/(\d{1,2}):(\d{2})\s*[-~]\s*(\d{1,2}):(\d{2})/);return m?(+m[3]*60 + +m[4])-(+m[1]*60 + +m[2]):null}
+
+/* ===== 직원 매칭 (사번 우선 → 성명 → 동일 성명 1명) ===== */
+let editKey=null;
+function splitKey(k){const m=String(k).match(/^(.*?)\s*\(([^)]+)\)\s*$/);return m?{name:m[1].trim(),code:m[2].trim()}:{name:String(k).trim(),code:''}}
+function findEmp(rawName,name){
+ if(db.employees[rawName])return db.employees[rawName];
+ const all=Object.entries(db.employees).map(([k,e])=>{const s=splitKey(k);return{e,name:s.name,code:e.code||s.code}});
+ const code=splitKey(rawName).code;
+ if(code){const hit=all.find(a=>a.code===code);if(hit)return hit.e}
+ if(db.employees[name])return db.employees[name];
+ const same=all.filter(a=>a.name===name);return same.length===1?same[0].e:{};
+}
+const empOf=x=>findEmp(x.rawName,x.name);
+
+/* ===== 출장자료에서 직원정보 자동 등록 (성명·사번·직급) ===== */
+function autoRegisterEmployees(){
+ let added=0,updated=0;
+ rawRows.forEach(r=>{
+  const rawName=clean(getv(r,'성명'));if(!rawName)return;
+  const s=splitKey(rawName),name=s.name;if(!name)return;
+  const code=s.code||clean(getv(r,'사번','직원번호'));
+  const lines=String(getv(r,'소속/직급','직급')??'').replace(/_x000D_/g,'\n').replace(/\r\n?/g,'\n').split('\n').map(t=>t.trim()).filter(Boolean);
+  const position=lines[lines.length-1]||'';
+  const e=findEmp(rawName,name);
+  if(Object.keys(e).length){let ch=false;if(!e.position&&position){e.position=position;ch=true}if(!e.code&&code){e.code=code;ch=true}if(ch)updated++;return}
+  const k=code?`${name}(${code})`:name;
+  if(!db.employees[k]){db.employees[k]={code,position,account:'',budget:'미지정'};added++}
+ });
+ if(added||updated)persist();
+ return {added,updated};
+}
+
+function calculate(){
+ const manual=new Set(records.filter(x=>x.manual).map(x=>x.id)), overrides=new Map(records.map(x=>[x.id,x.budgetOverride]));
+ let out=rawRows.map((r,i)=>{let rawName=clean(getv(r,'성명')),name=rawName.replace(/\s*\([^)]*\)\s*$/,''),posFull=String(getv(r,'소속/직급','직급')??'').replace(/_x000D_/g,'\n').replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean).join('\n'),position=posFull.replace(/\n/g,' '),period=clean(getv(r,'출장기간')),date=parseDate(period),mins=parseDuration(getv(r,'총출장시간'));if(mins===null)mins=parseDuration(period);if(mins===null)mins=durationPeriod(period);let category=clean(getv(r,'구분')),vehicle=clean(getv(r,'공무용차량')),reason='',calc=0;
+ if(category.includes('근무지외'))reason='근무지외 출장';else if(!category.includes('근무지내'))reason='출장구분 확인 필요';else if(mins===null)reason='출장시간 확인 필요';else if(vehicle.includes('사용')&&!vehicle.includes('미사용'))calc=mins>=240?10000:0;else calc=mins>=240?20000:(mins>=60?10000:0);
+ if(calc===0&&!reason)reason='지급 기준 미달';
+ let emp=findEmp(rawName,name);return{id:i,rawName,name,position,posFull,date,period,minutes:mins,category,vehicle,grade:clean(getv(r,'등급')),place:clean(getv(r,'출장지')),purpose:clean(getv(r,'출장목적')),budget:overrides.get(i)||emp.budget||'미지정',budgetOverride:overrides.get(i)||'',calc,pay:0,included:false,reason,manual:manual.has(i)}});
+ let groups={};out.forEach(x=>{if(x.calc>=10000&&x.category.includes('근무지내')&&!x.category.includes('근무지외')&&x.date)(groups[x.rawName+'|'+x.date]??=[]).push(x)});
+ Object.values(groups).forEach(items=>{items.sort((a,b)=>b.calc-a.calc||a.period.localeCompare(b.period));let remaining=20000;items.forEach(x=>{if(x.manual){x.reason='담당자 수동 제외';return}if(x.calc<=remaining){x.pay=x.calc;x.included=true;x.reason='지급 대상';remaining-=x.calc}else x.reason='일일 지급 한도 초과'})});
+ out.forEach(x=>{if(x.manual){x.pay=0;x.included=false;x.reason='담당자 수동 제외'}if(!x.name){x.pay=0;x.included=false;x.reason='성명 누락'}});records=out;render();persist()
+}
+function render(){
+ $('count').textContent=records.length;$('paycount').textContent=records.filter(x=>x.included).length;$('total').textContent=money(records.reduce((a,x)=>a+x.pay,0));
+ $('records').innerHTML=records.map(x=>`<tr data-id="${x.id}" class="${x.included?'':'unpaid'} ${selected===x.id?'sel':''}"><td><input type="radio" name="sel" ${selected===x.id?'checked':''}></td><td>${esc(x.date)}</td><td>${esc(x.rawName)}</td><td>${esc(x.position)}</td><td>${esc(x.period)}</td><td>${x.minutes===null?'':Math.floor(x.minutes/60)+'시간'+x.minutes%60+'분'}</td><td>${esc(x.vehicle)}</td><td>${esc(x.budget)}</td><td>${money(x.calc)}</td><td>${money(x.pay)}</td><td>${esc(x.reason)}</td></tr>`).join('');
+ $('records').querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{selected=+tr.dataset.id;render()});fillBudgetSelects();renderEmployees();renderBudgets();renderAnnual()
+}
+function fillBudgetSelects(){let list=Object.keys(db.budgets[$('year').value]||{});['override','ebudget'].forEach(id=>$(id).innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join(''))}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{rawRows=(await readXlsx(f)).filter(r=>clean(getv(r,'성명'))&&clean(getv(r,'출장기간')));if(!rawRows.length)throw Error('첫 번째 시트에서 출장 데이터 행을 찾지 못했습니다.');const reg=autoRegisterEmployees();let dt=parseDate(getv(rawRows[0],'출장기간'));if(dt){$('year').value=+dt.slice(0,4);$('month').value=+dt.slice(5,7)}selected=-1;records=[];calculate();alert(`${f.name} 업로드 완료: ${rawRows.length}건`+(reg.added?`\n직원정보 ${reg.added}명 자동 등록 (계좌번호·예산목은 직원정보 탭에서 입력하세요)`:'')+(reg.updated?`\n기존 직원 ${reg.updated}명 직급/사번 보완`:''))}catch(err){alert('엑셀 읽기 실패: '+err.message)}};
+async function readXlsx(file, mode='travel'){
+ const buf=await file.arrayBuffer(),dv=new DataView(buf);let eocd=-1;for(let p=buf.byteLength-22;p>=Math.max(0,buf.byteLength-65558);p--){if(dv.getUint32(p,true)===0x06054b50){eocd=p;break}}if(eocd<0)throw Error('올바른 .xlsx 파일이 아닙니다.');
+ let count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),files={};for(let i=0;i<count;i++){if(dv.getUint32(off,true)!==0x02014b50)break;let method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true),name=new TextDecoder().decode(new Uint8Array(buf,off+46,nlen));let ln=dv.getUint16(lo+26,true),le=dv.getUint16(lo+28,true),start=lo+30+ln+le,comp=new Uint8Array(buf,start,csize),data;if(method===0)data=comp;else if(method===8){let ds=new DecompressionStream('deflate-raw');data=new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer())}else throw Error('지원하지 않는 압축 방식입니다.');files[name]=new TextDecoder().decode(data);off+=46+nlen+elen+clen}
+ const xml=(n)=>{if(!files[n])return null;return new DOMParser().parseFromString(files[n],'application/xml')};let wb=xml('xl/workbook.xml'),rels=xml('xl/_rels/workbook.xml.rels');if(!wb||!rels)throw Error('통합문서 구조를 읽을 수 없습니다.');
+ let relmap={};[...rels.getElementsByTagName('Relationship')].forEach(x=>relmap[x.getAttribute('Id')]=x.getAttribute('Target'));let sh=wb.getElementsByTagName('sheet')[0];if(!sh)throw Error('시트가 없습니다.');let target=relmap[sh.getAttribute('r:id')].replace(/^\//,'');if(!target.startsWith('xl/'))target='xl/'+target;let sheet=xml(target);if(!sheet)throw Error('시트 데이터를 찾지 못했습니다.');
+ let ss=xml('xl/sharedStrings.xml'),strings=ss?[...ss.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];let rows=[...sheet.getElementsByTagName('sheetData')[0].getElementsByTagName('row')];let grid=rows.map(row=>{let vals=[];[...row.getElementsByTagName('c')].forEach(c=>{let ref=c.getAttribute('r'),col=0;for(let ch of ref.match(/[A-Z]+/)[0])col=col*26+ch.charCodeAt(0)-64;col--;let v=c.getElementsByTagName('v')[0]?.textContent??'';if(c.getAttribute('t')==='s')v=strings[+v]??'';else if(c.getAttribute('t')==='inlineStr')v=[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');else if(v!==''&&!isNaN(v))v=Number(v);vals[col]=v});return vals});
+ let headerIndex=grid.findIndex(r=>r.some(v=>String(v||'').includes('성명'))&&(mode==='employees'?(r.some(v=>String(v||'').includes('직급'))||r.some(v=>String(v||'').includes('계좌'))):r.some(v=>String(v||'').includes('출장'))));if(headerIndex<0)throw Error('성명·출장 관련 제목 행을 찾지 못했습니다.');let headers=grid[headerIndex].map(x=>clean(x));return grid.slice(headerIndex+1).filter(r=>r.some(v=>v!==undefined&&v!=='')).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??''])))
+}
+$('recalc').onclick=()=>{if(!rawRows.length)return alert('먼저 원본 .xlsx 파일을 업로드하세요.');calculate()};
+$('exclude').onclick=()=>{if(selected<0)return alert('출장 행을 선택하세요.');let x=records.find(x=>x.id===selected);x.manual=!x.manual;calculate()};
+$('applyBudget').onclick=()=>{if(selected<0)return alert('출장 행을 선택하세요.');let x=records.find(x=>x.id===selected);x.budgetOverride=$('override').value;calculate()};
+$('saveEmployee').onclick=()=>{let n=clean($('ename').value),c=clean($('ecode').value);if(!n)return alert('성명을 입력하세요.');const k=c?`${n}(${c})`:n;if(editKey&&editKey!==k)delete db.employees[editKey];editKey=null;db.employees[k]={code:c,position:$('epos').value,account:$('eaccount').value,budget:$('ebudget').value||'미지정'};['ename','ecode','epos','eaccount'].forEach(id=>$(id).value='');persist();calculate()};
+function renderEmployees(){$('emplist').innerHTML=Object.entries(db.employees).map(([k,e])=>{const s=splitKey(k);return `<tr><td>${esc(s.name)}</td><td>${esc(e.code||s.code)}</td><td>${esc(e.position)}</td><td>${esc(e.account)}</td><td>${esc(e.budget)}</td><td><button class="secondary" data-key="${esc(k)}">불러오기</button></td></tr>`}).join('');$('emplist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.key,e=db.employees[k],s=splitKey(k);editKey=k;$('ename').value=s.name;$('ecode').value=e.code||s.code;$('epos').value=e.position||'';$('eaccount').value=e.account||'';$('ebudget').value=e.budget})}
+$('saveBudget').onclick=()=>{let y=$('byear').value,n=clean($('bname').value),a=+$('bamount').value;if(!n||a<0)return alert('세부사업명과 편성액을 확인하세요.');(db.budgets[y]??={})[n]=a;persist();render()};
+$('byear').onchange=renderBudgets;
+function renderBudgets(){let y=$('byear').value,spent=spentByYear(y);$('budgetlist').innerHTML=Object.entries(db.budgets[y]||{}).map(([n,a])=>`<tr><td>${y}</td><td>${esc(n)}</td><td>${money(a)}</td><td>${money(spent[n]||0)}</td><td>${money(a-(spent[n]||0))}</td></tr>`).join('')}
+function spentByYear(y){return Object.values(db.annual[y]||{}).reduce((acc,m)=>{Object.entries(m).forEach(([k,v])=>acc[k]=(acc[k]||0)+v);return acc},{})}
+$('saveOfficer').onclick=()=>{db.officer={title:$('otitle').value,name:$('oname').value};persist();alert('저장했습니다.')};
+function renderAnnual(){let y=$('ayear').value,spent=spentByYear(y);$('annualist').innerHTML=Object.entries(db.budgets[y]||{}).map(([n,a])=>`<tr><td>${esc(n)}</td><td>${money(a)}</td><td>${money(spent[n]||0)}</td><td>${money(a-(spent[n]||0))}</td></tr>`).join('')}
+$('refreshAnnual').onclick=renderAnnual;
+
+/* ===== XLSX 작성 ===== */
+function xmlEsc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function colName(n){let s='';while(n){let r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
+function crc32(bytes){let c=-1;for(let b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xEDB88320:0)}return (c^-1)>>>0}
+function makeZip(files){
+ const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+ for(const [name,content] of Object.entries(files)){const nb=enc.encode(name),data=enc.encode(content),crc=crc32(data);
+  const lh=new Uint8Array(30+nb.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,nb.length,true);lh.set(nb,30);locals.push(lh,data);
+  const ch=new Uint8Array(46+nb.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,offset,true);ch.set(nb,46);centrals.push(ch);offset+=lh.length+data.length;
+ }
+ const csize=centrals.reduce((a,b)=>a+b.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,centrals.length,true);ev.setUint16(10,centrals.length,true);ev.setUint32(12,csize,true);ev.setUint32(16,offset,true);
+ return new Blob([...locals,...centrals,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+/* 스타일 번호: yc/yl/yn=연노랑, rc/rl/rn=연빨강, cs=한줄(자동축소), small=8pt 2줄, bc/bn=굵게(색 없음) */
+const ST={title:1,head:2,c:3,l:4,n:5,sc:6,sn:7,plain:8,right:9,center:11,yc:12,yl:13,yn:14,rc:15,rl:16,rn:17,cs:18,small:19,bc:20,bn:21};
+const cell=(v,s)=>({v,s});
+const B='borderId="1" xfId="0" applyBorder="1" applyAlignment="1"';
+const STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
++'<fonts count="4"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="16"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><sz val="8"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts>'
++'<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE7EEF6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4E4"/><bgColor indexed="64"/></patternFill></fill></fills>'
++'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>'
++'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="22">'
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
++'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
++`<xf numFmtId="0" fontId="2" fillId="2" ${B} applyFont="1" applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="0" ${B}><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="0" ${B}><alignment horizontal="left" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="3" fontId="0" fillId="0" ${B} applyNumberFormat="1"><alignment horizontal="right" vertical="center"/></xf>`
++`<xf numFmtId="0" fontId="2" fillId="2" ${B} applyFont="1" applyFill="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="3" fontId="2" fillId="2" ${B} applyNumberFormat="1" applyFont="1" applyFill="1"><alignment horizontal="right" vertical="center"/></xf>`
++'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
++`<xf numFmtId="0" fontId="0" fillId="3" ${B} applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
++`<xf numFmtId="0" fontId="0" fillId="4" ${B} applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="4" ${B} applyFill="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="3" fontId="0" fillId="4" ${B} applyNumberFormat="1" applyFill="1"><alignment horizontal="right" vertical="center"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="5" ${B} applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="5" ${B} applyFill="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="3" fontId="0" fillId="5" ${B} applyNumberFormat="1" applyFill="1"><alignment horizontal="right" vertical="center"/></xf>`
++`<xf numFmtId="0" fontId="0" fillId="0" ${B}><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>`
++`<xf numFmtId="0" fontId="3" fillId="0" ${B} applyFont="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
++`<xf numFmtId="0" fontId="2" fillId="0" ${B} applyFont="1"><alignment horizontal="center" vertical="center"/></xf>`
++`<xf numFmtId="3" fontId="2" fillId="0" ${B} applyNumberFormat="1" applyFont="1"><alignment horizontal="right" vertical="center"/></xf>`
++'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function sheetXml(sh){
+ const cols=sh.cols?'<cols>'+sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols>':'';
+ const body=sh.rows.map((r,ri)=>{const h=sh.heights?.[ri];return `<row r="${ri+1}"${h?` ht="${h}" customHeight="1"`:''}>`+(r||[]).map((x,ci)=>{if(x==null)return '';let v=x,s=0;if(typeof x==='object'){v=x.v;s=x.s||0}const ref=colName(ci+1)+(ri+1),sa=s?` s="${s}"`:'';if(v===''||v==null)return s?`<c r="${ref}"${sa}/>`:'';if(typeof v==='number'&&isFinite(v))return `<c r="${ref}"${sa}><v>${v}</v></c>`;return `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`}).join('')+'</row>'}).join('');
+ const merges=sh.merges?.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'';
+ const filter=sh.filter?`<autoFilter ref="${sh.filter}"/>`:'';
+ const p=sh.page||{},fit=p.fitW!=null;
+ const view=sh.freeze?`<sheetView workbookViewId="0"><pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze+1}" activePane="bottomLeft" state="frozen"/></sheetView>`:'<sheetView workbookViewId="0"/>';
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+ +(fit?'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>':'')+`<sheetViews>${view}</sheetViews><sheetFormatPr defaultRowHeight="16.5"/>${cols}<sheetData>${body}</sheetData>${filter}${merges}`
+ +'<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>'
+ +`<pageSetup paperSize="9" orientation="${p.orientation||'portrait'}"${fit?` fitToWidth="${p.fitW}" fitToHeight="${p.fitH}"`:''}/></worksheet>`;
+}
+function makeWorkbook(sheets){
+ const q=s=>"'"+s.name.replace(/'/g,"''")+"'!";
+ const dn=sheets.map((s,i)=>(s.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">${xmlEsc(q(s)+s.filter.replace(/([A-Z]+)(\d+)/g,'$$$1$$$2'))}</definedName>`:'')+(s.printTitles?`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">${xmlEsc(q(s)+s.printTitles)}</definedName>`:'')).join('');
+ const files={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
+ '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+ 'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets>'+(dn?'<definedNames>'+dn+'</definedNames>':'')+'</workbook>',
+ 'xl/styles.xml':STYLES};
+ sheets.forEach((s,i)=>files['xl/worksheets/sheet'+(i+1)+'.xml']=sheetXml(s));
+ return makeZip(files);
+}
+
+/* ===== 출력 시트 구성 ===== */
+const sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0);
+const dur=m=>m==null?'':(m>=60?Math.floor(m/60)+'시간':'')+(m%60||m<60?m%60+'분':'');
+const fmtPeriod=s=>{s=String(s||'').replace(/_x000D_/g,'').replace(/\r/g,'');return s.includes('\n')?s:s.replace(/\s*~\s*/,' ~\n')};
+function subRow(n,vals,cs=ST.sc,ns=ST.sn){return Array.from({length:n},(_,i)=>cell(vals[i]??'',typeof vals[i]==='number'?ns:cs))}
+function groupPeople(list){const m=new Map();list.forEach(x=>{const k=x.rawName||x.name;if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m.values()]}
+function sheetName(base,used){const s=base.replace(/[\\/*?:\[\]]/g,'_');let n=s.slice(0,31),i=2;while(used.has(n)){const suf='_'+i++;n=s.slice(0,31-suf.length)+suf}used.add(n);return n}
+function shortPos(x){const e=empOf(x);if(e.position)return e.position;const p=(x.posFull||x.position||'').split('\n');return p[p.length-1].trim()}
+
+/* 전체: 미지급=연빨강(우선), 4시간 이상=연노랑 */
+function buildAll(y,m){
+ const rows=[],merges=['A1:N1'];
+ rows.push([cell(`${y}년${m}월 관내출장여비 지급내역(전체)`,ST.title)]);rows.push([]);
+ rows.push(['순번','소속/직급','성명','출장기간','총출장시간','구분','공무용차량','출장지','출장목적','여비등급','청구액','지급액','예산목','처리 결과'].map(h=>cell(h,ST.head)));
+ let no=0,tc=0,tp=0,tn=0;
+ groupPeople(records).forEach(g=>{
+  g.forEach(x=>{const t=!x.included?'r':(x.minutes>=240?'y':''),C=t?ST[t+'c']:ST.c,L=t?ST[t+'l']:ST.l,N=t?ST[t+'n']:ST.n;
+   rows.push([cell(++no,C),cell(x.position,L),cell(x.rawName,C),cell(x.period,C),cell(dur(x.minutes),C),cell(x.category,C),cell(x.vehicle,C),cell(x.place,L),cell(x.purpose,L),cell(x.grade,C),cell(x.calc,N),cell(x.pay,N),cell(x.budget,C),cell(x.reason,C)])});
+  const cg=g.filter(x=>x.calc>0),sc=sum(g,'calc'),sp=sum(g,'pay'),r=rows.length+1;tc+=sc;tp+=sp;tn+=cg.length;
+  rows.push(subRow(14,{0:'소            계',7:`${cg.length} 건  ( ${new Set(cg.map(x=>x.date)).size}일 )`,10:sc,11:sp}));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
+ });
+ const r=rows.length+1;rows.push(subRow(14,{0:'총            계',7:`${tn} 건`,10:tc,11:tp}));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
+ return {name:'전체',rows,merges,heights:{0:32},cols:[6,22,17,18,10,9,9,22,32,8,10,10,12,16],freeze:3,printTitles:'$3:$3',page:{orientation:'landscape',fitW:1,fitH:0}};
+}
+
+/* 지급조서: A4 세로 1장, 모든 칸 한 줄 */
+function buildPay(name,cat,group,y,m){
+ const rows=[],merges=['A1:F1','A3:A4','B3:C3','D3:D4','E3:E4','F3:F4'],heights={0:40,1:10,2:22,3:22};
+ rows.push([cell(`${y}년 ${m}월분 관내출장여비 지급조서(${cat})`,ST.title)]);
+ rows.push([]);
+ rows.push(['연번','지급대상자','','지급액(원)','계좌번호','비고'].map(h=>cell(h,ST.cs)));
+ rows.push(['','직급','성명','','',''].map(h=>cell(h,ST.cs)));
+ groupPeople(group).forEach((g,i)=>{rows.push([cell(i+1,ST.cs),cell(shortPos(g[0]),ST.cs),cell(g[0].name,ST.cs),cell(sum(g,'pay'),ST.n),cell(empOf(g[0]).account||'',ST.cs),cell('',ST.cs)]);heights[rows.length-1]=22});
+ let r=rows.length+1;rows.push([cell('',ST.cs),cell('계',ST.cs),cell('',ST.cs),cell(sum(group,'pay'),ST.n),cell('',ST.cs),cell('',ST.cs)]);merges.push(`B${r}:C${r}`);heights[r-1]=22;
+ rows.push([]);
+ const line=t=>{const r=rows.length+1;rows.push([cell(t,ST.center)]);merges.push(`A${r}:F${r}`);heights[r-1]=22};
+ line('상기와 같이 이상없음을 확인 함.');
+ line(`${y}년      월      일`);
+ rows.push([]);
+ line(`업무담당자 : ${[db.officer.title,db.officer.name].filter(Boolean).join(' ')} (인)`);
+ return {name,rows,merges,heights,cols:[7,15,12,15,32,12],page:{orientation:'portrait',fitW:1,fitH:1}};
+}
+
+/* 지급내역: A4 가로, 머리글만 색, 출장기간 8pt 2줄, 총출장시간 1줄 */
+function buildDetail(name,cat,group,y,m){
+ const H=['순번','소속/직급','성명','출장기간','총출장시간','구분','공무용\n차량','출장지','출장목적','여비\n등급','청구액'];
+ const rows=[[cell(`${y}년${m}월 관내출장여비 지급내역(${cat})`,ST.title)],[],[],[]],merges=['A1:K4'],heights={0:12,1:12,2:12,3:12,4:30};
+ rows.push(H.map(h=>cell(h,ST.head)));
+ let no=0;
+ groupPeople(group).forEach(g=>{
+  g.forEach(x=>{rows.push([cell(++no,ST.c),cell(x.posFull||x.position,ST.c),cell(x.rawName,ST.c),cell(fmtPeriod(x.period),ST.small),cell(dur(x.minutes),ST.cs),cell(x.category,ST.c),cell(x.vehicle,ST.c),cell(x.place,ST.c),cell(x.purpose,ST.c),cell(x.grade,ST.c),cell(x.pay,ST.n)]);heights[rows.length-1]=30});
+  const r=rows.length+1;rows.push(subRow(11,{0:'소            계',7:`${g.length} 건  ( ${new Set(g.map(x=>x.date)).size}일 )`,10:sum(g,'pay')},ST.bc,ST.bn));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
+ });
+ const r=rows.length+1;rows.push(subRow(11,{0:'합            계',7:`${group.length} 건`,10:sum(group,'pay')},ST.bc,ST.bn));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
+ return {name,rows,merges,heights,cols:[5,14,11,16,11,7,7,22,28,6,10],freeze:5,printTitles:'$5:$5',filter:'A5:K5',page:{orientation:'landscape',fitW:1,fitH:0}};
+}
+function exportWorkbook(eligible,y,m){
+ const used=new Set(['전체']),sheets=[buildAll(y,m)];
+ [...new Set(eligible.map(x=>x.budget||'미지정'))].forEach(cat=>{
+  const g=eligible.filter(x=>(x.budget||'미지정')===cat);
+  sheets.push(buildPay(sheetName(`지급조서(${cat})`,used),cat,g,y,m));
+  sheets.push(buildDetail(sheetName(`지급내역(${cat})`,used),cat,g,y,m));
+ });
+ return makeWorkbook(sheets);
+}
+$('export').onclick=()=>{
+ if(!records.length)return alert('먼저 출장자료를 업로드하세요.');
+ let y=+$('year').value,m=+$('month').value,eligible=records.filter(x=>x.included&&x.pay>0);
+ if(!eligible.length)return alert('지급 대상이 없습니다.');
+ db.officer={title:clean($('otitle').value),name:clean($('oname').value)};
+ try{
+  const blob=exportWorkbook(eligible,y,m);
+  let monthly={};eligible.forEach(x=>monthly[x.budget]=(monthly[x.budget]||0)+x.pay);
+  (db.annual[y]??={})[`${y}-${String(m).padStart(2,'0')}`]=monthly;persist();
+  download(blob,`${y}년${m}월_관내출장여비.xlsx`);render();
+ }catch(err){alert('Excel 생성 실패: '+err.message)}
+};
+
+/* ===== 직원정보 일괄등록 / 양식 / 내보내기 ===== */
+$('employeeFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const rows=await readXlsx(f,'employees');let added=0,skipped=0;
+  rows.forEach(r=>{let name=clean(getv(r,'성명'));if(!name){skipped++;return}
+   const s=splitKey(name),code=clean(getv(r,'사번','직원코드'))||s.code;name=s.name;
+   const k=code?`${name}(${code})`:name,old=db.employees[k]||{};
+   const position=clean(getv(r,'직급','직책')),account=clean(getv(r,'계좌번호','계좌')),budget=clean(getv(r,'예산목','기본예산목'));
+   db.employees[k]={...old,code,position:position||old.position||'',account:account||old.account||'',budget:budget||old.budget||'미지정'};added++;
+  });
+  persist();calculate();alert(`직원정보 ${added}명 등록/갱신 완료${skipped?`, 성명 누락 ${skipped}행 제외`:''}`);
+ }catch(err){alert('직원정보 엑셀을 읽지 못했습니다: '+err.message)}e.target.value='';
+};
+$('employeeTemplate').onclick=()=>download(makeWorkbook([{name:'직원정보',cols:[14,14,16,24,16],rows:[
+ ['성명','사번','직급','계좌번호','예산목'].map(h=>cell(h,ST.head)),
+ ['홍길동','','행정7급','000-00-000000(농협)','기본경비'].map(v=>cell(v,ST.c)),
+ ['김민영','B2309075','사서5급','000-0000-0000(국민)','기본경비'].map(v=>cell(v,ST.c))
+]}]),'직원정보_일괄등록양식.xlsx');
+$('employeeExport').onclick=()=>{
+ const list=Object.entries(db.employees).sort((a,b)=>a[0].localeCompare(b[0],'ko'));
+ if(!list.length)return alert('내보낼 직원정보가 없습니다. 먼저 출장자료를 업로드하거나 직원을 등록하세요.');
+ const rows=[['성명','사번','직급','계좌번호','예산목'].map(h=>cell(h,ST.head))];
+ list.forEach(([k,e])=>{const s=splitKey(k);rows.push([s.name,e.code||s.code,e.position||'',e.account||'',e.budget&&e.budget!=='미지정'?e.budget:''].map(v=>cell(v,ST.c)))});
+ const y=$('year').value,bl=Object.keys(db.budgets[y]||{});
+ const ref={name:'세부사업 목록',cols:[40],rows:[[cell(`${y}년 세부사업명 (예산목 칸에 그대로 입력)`,ST.head)],...(bl.length?bl:['(예산 관리에 등록된 세부사업이 없습니다)']).map(n=>[cell(n,ST.l)])]};
+ download(makeWorkbook([{name:'직원정보',cols:[14,14,16,26,22],rows,freeze:1},ref]),'직원정보_내보내기.xlsx');
+};
+
+/* ===== 백업 ===== */
+$('backup').onclick=()=>download(new Blob([JSON.stringify({app:'관내출장여비',version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json;charset=utf-8'}),'관내출장여비_설정백업.json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),d=obj.data||obj;if(!d||!d.employees||!d.budgets)throw Error('백업 파일 형식이 올바르지 않습니다.');if(!confirm('현재 설정을 백업 파일 내용으로 바꿀까요?'))return;db={employees:d.employees||{},budgets:d.budgets||{},officer:d.officer||{},annual:d.annual||{}};persist();calculate();$('otitle').value=db.officer.title||'';$('oname').value=db.officer.name||'';alert('설정을 복원했습니다.')}catch(err){alert('백업 복원 실패: '+err.message)}finally{e.target.value=''}};
+$('resetAll').onclick=()=>{if(!confirm('직원정보, 세부사업별 예산, 담당자, 연간 누계를 모두 초기화할까요? 되돌릴 수 없습니다.'))return;db={employees:{},budgets:{},officer:{},annual:{}};persist();calculate();$('otitle').value='';$('oname').value='';alert('설정을 초기화했습니다.')};
+$('clearSource').onclick=()=>{rawRows=[];records=[];selected=-1;$('file').value='';render();alert('불러온 출장자료를 화면 메모리에서 지웠습니다.')};
+window.addEventListener('pagehide',()=>{rawRows=[];records=[];});
+
+$('otitle').value=db.officer.title||'';$('oname').value=db.officer.name||'';
+render();
+</script></body></html>

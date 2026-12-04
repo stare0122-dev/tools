@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>눈감아 - 홍보물 프롬프트 생성기</title>
+<style>
+:root{--ink:#3d3552;--muted:#8a819c;--line:#f1e7f5;--bg:#fff8fb;--pink:#ffd6e3;--pink2:#ff8fb1;--lav:#ece4ff;--lav2:#8b6ff0;--mint:#d6f5ea;--mint2:#2fae86;--sky:#dff0ff;--yel:#fff3c4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,-apple-system,sans-serif;line-height:1.55;background:radial-gradient(circle at 0 0,#ffe6f0 0,transparent 35%),radial-gradient(circle at 100% 30%,#e3f1ff 0,transparent 35%),radial-gradient(circle at 20% 100%,#e9fff5 0,transparent 35%),var(--bg);background-attachment:fixed}
+.wrap{max-width:1120px;margin:auto;padding:0 18px}
+.hero{margin-top:22px;padding:28px 32px;border-radius:30px;background:linear-gradient(120deg,#ffe0ec,#efe6ff 55%,#dff1ff);display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 10px 30px #d9b8e033}
+.hero h1{font-size:30px;margin:0 0 6px;font-weight:900;letter-spacing:-.5px}
+.hero p{margin:0;color:#6c6382}
+.tag{display:inline-block;margin-top:12px;background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--lav2)}
+.mascot{width:130px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+main{padding:20px 0 60px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.step{border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;color:#5c5470}
+.step:nth-child(1){background:var(--pink)}.step:nth-child(2){background:var(--yel)}.step:nth-child(3){background:var(--mint)}.step:nth-child(4){background:var(--sky)}.step:nth-child(5){background:var(--lav)}
+.panel{background:#fff;border:2px solid var(--line);border-radius:26px;padding:24px;margin:16px 0;box-shadow:0 8px 24px #c9a7d614}
+.panel h2{display:flex;align-items:center;gap:10px;font-size:19px;margin:0 0 4px}
+.badge{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.desc{font-size:13px;color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
+label.lb{display:block;font-size:13.5px;font-weight:800;margin:0 0 6px}.opt-tag{font-weight:600;color:var(--muted);font-size:12px}
+input,textarea,select{width:100%;border:2px solid #efe3f4;border-radius:14px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none;transition:.15s}
+input:focus,textarea:focus,select:focus{border-color:#c9b6ff;box-shadow:0 0 0 4px #8b6ff01a}
+textarea{min-height:170px;resize:vertical}input[type=file]{padding:9px;background:#fdfaff}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.warnhint{font-size:11.5px;color:#c06a86;margin-top:4px}
+.status{font-size:13px;color:var(--mint2);margin-top:6px;min-height:18px}
+.cirow{display:flex;gap:10px;flex-wrap:wrap}
+.ci{display:flex;align-items:center;gap:9px;border:2px solid var(--line);border-radius:14px;padding:6px 14px 6px 6px;background:#fff;font-size:13px;cursor:pointer;line-height:1.3}
+.ci input[type=color]{width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer}
+.ci code{font-size:12px;color:var(--muted)}
+.subhead{font-size:14.5px;font-weight:800;margin:20px 0 10px}.subhead:first-of-type{margin-top:4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.opt{position:relative;display:flex;flex-direction:column;gap:5px;border:2px solid var(--line);border-radius:18px;padding:9px;cursor:pointer;background:#fff;transition:.15s}
+.opt:hover{transform:translateY(-2px);box-shadow:0 6px 16px #b79bd422}
+.opt input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.opt svg{width:100%;height:auto;border-radius:12px;display:block}
+.opt b{font-size:13px}.opt small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.opt:has(input[type=radio]:checked){border-color:var(--lav2);background:#faf7ff;box-shadow:0 0 0 4px #8b6ff01f}
+.opt:has(input[type=radio]:checked)::after{content:"✓";position:absolute;top:5px;right:6px;background:var(--lav2);color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900}
+.cbox{aspect-ratio:4/3;border:2px dashed #d9c9f5;border-radius:12px;display:grid;place-items:center;font-size:28px;background:#fbf8ff}
+.opt.custom input[type=text]{padding:7px 9px;font-size:12.5px;border-radius:10px}
+.opt.custom input[type=color]{height:34px;padding:2px;border-radius:10px;cursor:pointer}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.check{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);padding:8px 14px;border-radius:99px;font-size:13.5px;background:#fff;cursor:pointer;transition:.15s}
+.check input{width:auto;accent-color:var(--pink2)}
+.check:has(input:checked){background:#fff0f5;border-color:var(--pink2);font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:7px;border:2px solid var(--line);border-radius:20px;padding:12px 6px 10px;background:#fff;cursor:pointer;transition:.15s}
+.tcard:hover{transform:translateY(-2px);box-shadow:0 6px 16px #b79bd422}
+.tic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;transition:.15s}
+.tic svg{width:42px;height:42px}
+.tname{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:700;line-height:1.25;text-align:center}
+.tname input{width:auto;margin:0;flex:none;accent-color:var(--pink2)}
+.tcard:has(input:checked){border-color:var(--pink2);background:#fff5f8;box-shadow:0 0 0 4px #ff8fb11f}
+.tcard:has(input:checked) .tic{transform:scale(1.07);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pink2)}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}
+.spec{border:2px solid var(--line);border-radius:16px;padding:12px;background:#fffdfe}.spec strong{display:block;font-size:14px;margin-bottom:7px}
+.spec .row,.row2{display:flex;gap:6px}.spec .row{margin-top:7px}.spec .row>*,.row2>*{flex:1;min-width:0}
+.spec .row>.mlabel{flex:none;align-self:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.qty{margin-top:7px;font-size:12.5px;color:var(--muted);font-weight:700}
+.pressbox{margin-top:18px;border:2px dashed #ffc9da;border-radius:20px;padding:16px;background:#fffafc}
+.pressbox .subhead{margin-top:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+button{border:0;border-radius:99px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;transition:.15s}
+button:hover{transform:translateY(-1px)}
+.primary{background:linear-gradient(120deg,#ff9fbf,#a98bff);color:#fff;box-shadow:0 6px 16px #ff8fb144}
+.secondary{background:var(--mint);color:#1f7a5e}.soft{background:var(--lav);color:#5b46b8}
+.tip{background:#fffaf0;border:2px dashed #ffe1a6;border-radius:16px;padding:12px 14px;font-size:13px;margin-bottom:14px}
+.draftOpt{margin-bottom:14px}
+#output{margin-top:16px;display:grid;gap:12px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted);font-size:14px}
+.pcard{border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(90deg,#fff0f5,#f4efff)}
+.mini{padding:7px 14px;font-size:12.5px;background:#fff;color:var(--lav2);border:2px solid #e2d7ff}
+.pcard pre{margin:0;padding:14px;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.65 ui-monospace,Consolas,monospace;background:#fdfbff}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#3d3552;color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.warn{background:#e0577f}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 22px 30px}
+@media(max-width:680px){.hero{padding:22px}.mascot{width:90px}.hero h1{font-size:23px}.grid{grid-template-columns:1fr}.panel{padding:16px}.tgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+<style id="shared-shell-design">
+ body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)!important;color:#5d5266!important}
+ button,input,select,textarea{border-radius:12px!important}button{transition:transform .15s,box-shadow .15s}button:hover{box-shadow:0 5px 14px #c9b4cf33}
+ .panel,.card,.pastel-card,.modal-box,.box,.section{border-radius:18px!important;box-shadow:0 8px 22px #c9b4cf22!important}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#e6d5e4!important;background:#fffdfd!important}
+ th{background:#f6edf5!important;color:#68536c!important}
+ #home-link{position:fixed;left:14px;bottom:14px;z-index:9999;background:#fff;border:1px solid #eaddeb;border-radius:14px;padding:10px 15px;color:#785f79;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #c9b4cf44;font-family:'Noto Sans KR',sans-serif;font-size:14px}
+ @media print{#home-link{display:none!important}}
+</style></head>
+<body><a id="home-link" href="index.html">← 처음 화면</a>
+<div class="wrap">
+<header class="hero">
+ <div><h1>홍보물 프롬프트 생성기</h1><p>AI로 홍보물 제작을 위한 프롬프트를 생성합니다.</p><span class="tag">✨ AI API 연결 없이 사용</span></div>
+ <svg class="mascot" viewBox="0 0 130 110" aria-hidden="true">
+  <ellipse cx="62" cy="102" rx="40" ry="5" fill="#e6d3f0"/>
+  <rect x="14" y="44" width="22" height="28" rx="8" fill="#ff8fb1"/>
+  <path d="M32 42 L84 18 L84 94 L32 72 Z" fill="#ffc2d6"/>
+  <ellipse cx="85" cy="56" rx="9" ry="38" fill="#ffe0ea"/>
+  <circle cx="50" cy="54" r="3.6" fill="#3d3552"/><circle cx="66" cy="50" r="3.6" fill="#3d3552"/>
+  <ellipse cx="45" cy="63" rx="5" ry="3" fill="#ff8fb1" opacity=".7"/><ellipse cx="72" cy="59" rx="5" ry="3" fill="#ff8fb1" opacity=".7"/>
+  <path d="M54 62 Q59 67 64 60" stroke="#3d3552" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M100 38 Q108 56 100 74" stroke="#a98bff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M110 28 Q122 56 110 84" stroke="#8fd0ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M22 14l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ffd36e"/>
+ </svg>
+</header>
+<main>
+<div class="steps"><span class="step">01 사업정보</span><span class="step">02 기관정보</span><span class="step">03 디자인</span><span class="step">04 홍보물·규격</span><span class="step">05 프롬프트</span></div>
+
+<section class="panel">
+<h2><span class="badge" style="background:var(--pink)">📄</span>1. 사업정보 입력</h2>
+<p class="desc">사업계획서 파일을 첨부하거나 내용을 입력하세요. 사업명·대상·일정·신청방법 등은 AI가 이 내용에서 자동으로 추출하도록 프롬프트에 포함됩니다.</p>
+<div class="grid">
+<div class="full"><label class="lb">사업계획서 파일 첨부 <span class="opt-tag">(선택)</span></label><input id="file" type="file" accept=".pdf,.docx,.hwpx,.txt,.hwp"><div class="hint">지원: PDF(텍스트형), DOCX, HWPX, TXT · HWP는 한글에서 HWPX/DOCX로 저장 후 첨부해 주세요. 추출된 텍스트는 아래 내용입력 칸에 자동으로 들어갑니다.</div><div id="fileStatus" class="status"></div></div>
+<div class="full"><label class="lb">내용입력</label><textarea id="source" placeholder="사업계획서 내용, 행사 안내, 보도 요청 내용 등 홍보할 내용을 자유롭게 붙여넣으세요."></textarea></div>
+</div>
+</section>
+
+<section class="panel">
+<h2><span class="badge" style="background:var(--yel)">🏢</span>2. 기관 정보</h2>
+<p class="desc">로고는 프롬프트로 전달되지 않으므로 AI가 로고 자리만 비워 둡니다. 최종본에 담당자가 원본 로고를 넣어 주세요.</p>
+<div class="grid">
+<div><label class="lb">기관명</label><input id="org" placeholder="예: 안동시"></div>
+<div><label class="lb">담당 부서</label><input id="orgDept" placeholder="예: 관광정책과"></div>
+<div class="full"><label class="lb">기관 CI 컬러 <span class="opt-tag">(안동시 로고 기준 추정값 · 색상 칸을 눌러 수정)</span></label>
+<div class="cirow" id="ciRow"></div>
+<div class="hint">정확한 값은 기관 CI 매뉴얼에서 확인해 수정하세요. 3번 컬러 세트에서 ‘기관 CI 컬러’를 선택하면 이 색이 적용됩니다.</div></div>
+</div>
+<div class="actions" style="margin-top:14px"><button class="soft" id="saveProfile">기관 설정 저장</button><button class="soft" id="loadProfile">저장한 기관 설정 불러오기</button></div><div id="profileStatus" class="status"></div>
+</section>
+
+<section class="panel">
+<h2><span class="badge" style="background:var(--mint)">🎨</span>3. 디자인 설정</h2>
+<p class="desc">샘플 이미지를 보고 고르거나, 직접 입력·선택해 주세요. 세 항목은 서로 독립적으로 적용됩니다.</p>
+<div class="subhead">디자인 유형</div><div class="opts" id="dtypeBox"></div>
+<div class="subhead">디자인 스타일</div><div class="opts" id="dstyleBox"></div>
+<div class="subhead">컬러 세트</div><div class="opts" id="paletteBox"></div>
+<div class="subhead">공통 아이콘 세트</div>
+<label class="check"><input type="checkbox" id="useIcons" checked>사업 관련 아이콘 10개 세트 먼저 만들기</label>
+<div class="hint">이미지 형태 홍보물을 만들기 전에 사업 내용과 관련된 상징물 10개를 같은 선 굵기·크기·색 톤의 투명 배경 벡터(SVG) 아이콘으로 만들어 두고, 필요할 때만 사용합니다. 캐릭터·일러스트도 아이콘과 같은 스타일로 맞춥니다.</div>
+<div class="hint">📎 개별 프롬프트로 나눠 만들 때는 첫 대화에서 받은 아이콘 ZIP 파일을 다음 대화에 첨부하면 같은 아이콘을 계속 사용합니다.</div>
+</section>
+
+<section class="panel">
+<h2><span class="badge" style="background:var(--sky)">🖼️</span>4. 홍보물 종류·규격 선택</h2>
+<p class="desc">여러 홍보물을 동시에 선택할 수 있고, 홍보물마다 규격을 따로 설정합니다.</p>
+<div id="typeArea"></div>
+<div class="subhead">선택한 홍보물의 규격</div><div id="specArea" class="specs"></div>
+
+<div id="pressBox" class="pressbox" hidden>
+ <div class="subhead">📰 보도자료 정보 <span class="opt-tag">(비워두면 [확인 필요]로 표시됩니다)</span></div>
+ <div class="grid">
+  <div><label class="lb">보도 유형</label><select id="prType">
+   <option value="자동 판단">자동 판단 (자료 내용 기준)</option>
+   <option value="예고·안내형">예고·안내형 (모집·행사 개최 전)</option>
+   <option value="결과형">결과형 (행사·사업 실시 후)</option>
+   <option value="정책·사업 발표형">정책·사업 발표형</option></select></div>
+  <div><label class="lb">배포일</label><input id="prDate" type="date"></div>
+  <div><label class="lb">담당 팀</label><input id="prTeam" placeholder="예: 관광마케팅팀"></div>
+  <div><label class="lb">연락처 / 팩스</label><div class="row2"><input id="prTel" placeholder="054-840-0000"><input id="prFax" placeholder="팩스 840-0000"></div></div>
+  <div class="full"><label class="lb">인용문 발언자 <span class="opt-tag">(직위·성명, 여러 명은 쉼표로 구분)</span></label><input id="prSpeaker" placeholder="예: 김민정 관광정책과장, 한국미래농업연구원 김대희 원장"></div>
+ </div>
+</div>
+</section>
+
+<section class="panel">
+<h2><span class="badge" style="background:var(--lav)">✨</span>5. 프롬프트 생성</h2>
+<div class="draftOpt">
+ <div class="subhead" style="margin-top:0">시안 개수</div>
+ <div class="checks">
+  <label class="check"><input type="radio" name="draft" value="0" checked>바로 생성</label>
+  <label class="check"><input type="radio" name="draft" value="2">시안 2개 (A·B)</label>
+  <label class="check"><input type="radio" name="draft" value="3">시안 3개 (A·B·C)</label>
+ </div>
+ <div class="hint">시안 2개·3개를 선택하면 AI가 시안을 보여 주고 멈춥니다. “B” 또는 “A 구성에 B 색상”처럼 답하면 그 시안으로 최종 파일을 만듭니다.</div>
+ <div class="warnhint">⏱️ 시안이 많을수록 생성 시간이 길어지고 AI 사용량(토큰·이미지 생성 횟수)이 늘어나 사용 한도에 빨리 도달할 수 있습니다.</div>
+</div>
+<div class="tip">💡 <b>통합 프롬프트</b>: 한 대화에서 홍보물을 하나씩 순서대로 제작합니다. 홍보물 하나가 끝나면 ‘다음’을 입력해 이어갑니다.<br>💡 <b>개별 프롬프트</b>: 홍보물마다 새 대화에서 따로 제작합니다. 결과물 품질이 가장 안정적이에요. 아이콘 ZIP을 함께 첨부하면 아이콘이 통일됩니다.<br>📎 사업계획서 원본 파일이 있으면 ChatGPT에 함께 첨부하면 더 정확합니다.</div>
+<div class="actions"><button class="primary" id="genAll">통합 프롬프트 생성 및 복사</button><button class="primary" id="genEach">개별 프롬프트 생성 및 복사</button><button class="secondary" id="download">TXT 저장</button></div>
+<div id="output"><div class="empty">🐣 생성된 프롬프트가 여기에 표시됩니다.</div></div>
+</section>
+<footer>본 도구는 프롬프트 생성기이며 AI 결과물의 사실성·규격·인쇄 적합성을 자동 검증하지 않습니다. 게시 전 담당자가 [확인 필요] 항목, 일정, 신청 조건, 연락처, 기관 로고 및 최종 규격을 확인하세요.</footer>
+</main>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const st={fileName:'',spec:{}};
+
+/* ---------- 샘플 썸네일(SVG) ---------- */
+const W=(b,c)=>`<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="90" fill="${b}"/>${c}</svg>`;
+const star=(x,y,s,c)=>`<path d="M${x} ${y-s}L${x+s*.3} ${y-s*.3}L${x+s} ${y}L${x+s*.3} ${y+s*.3}L${x} ${y+s}L${x-s*.3} ${y+s*.3}L${x-s} ${y}L${x-s*.3} ${y-s*.3}Z" fill="${c}"/>`;
+const bar=(x,y,w,c,h=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${c}"/>`;
+const burst=(cx,cy,r1,r2,n)=>{let p=[];for(let i=0;i<n*2;i++){const r=i%2?r2:r1,a=Math.PI*i/n;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')};
+const sw=cols=>W('#fff',cols.map((c,i)=>`<circle cx="${23+i*25}" cy="45" r="15" fill="${c}" stroke="#00000012"/>`).join(''));
+const tint=(h,p)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16);return Math.round(v+(255-v)*p).toString(16).padStart(2,'0')}).join('');
+const TH={
+auto:W('#f3edff',star(28,26,10,'#c4b2ff')+star(94,64,8,'#ffb3c9')+star(90,20,5,'#9ad8ff')+`<text x="60" y="53" font-size="20" font-weight="900" fill="#8b6ff0" text-anchor="middle">AUTO</text>`),
+typo:W('#fff3c4',`<text x="12" y="48" font-size="34" font-weight="900" fill="#3d3552">홍보</text><text x="12" y="65" font-size="11" font-weight="800" fill="#ff8fb1">BIG MESSAGE</text>`+bar(12,73,60,'#e8d9a0')),
+photo:W('#cfe8ff',`<circle cx="88" cy="24" r="10" fill="#ffe08a"/><path d="M0 70 L30 38 L55 62 L78 44 L120 72 V90 H0Z" fill="#8fd0ae"/><path d="M0 80 L40 56 L70 76 L120 64 V90 H0Z" fill="#5fb88f"/>`+bar(10,10,44,'#fff',6)),
+illu:W('#ffe3ec',`<ellipse cx="50" cy="26" rx="6" ry="14" fill="#fff"/><ellipse cx="70" cy="26" rx="6" ry="14" fill="#fff"/><circle cx="60" cy="52" r="22" fill="#fff"/><circle cx="52" cy="50" r="2.6" fill="#3d3552"/><circle cx="68" cy="50" r="2.6" fill="#3d3552"/><ellipse cx="47" cy="58" rx="4" ry="2.5" fill="#ffb3c9"/><ellipse cx="73" cy="58" rx="4" ry="2.5" fill="#ffb3c9"/><path d="M56 58 Q60 62 64 58" stroke="#3d3552" stroke-width="2" fill="none" stroke-linecap="round"/>`+star(18,22,6,'#fff')+star(102,70,6,'#ffc8dd')),
+info:W('#e6f4ff',`<rect x="12" y="50" width="10" height="28" rx="3" fill="#8fc9ff"/><rect x="26" y="36" width="10" height="42" rx="3" fill="#b8a6ff"/><rect x="40" y="58" width="10" height="20" rx="3" fill="#ffb3c9"/><circle cx="86" cy="40" r="18" fill="#cfe9ff"/><path d="M86 40 V22 A18 18 0 0 1 103 46Z" fill="#7fd6b5"/>`+bar(70,68,36,'#a9c8e6')+bar(70,76,26,'#a9c8e6')+bar(12,14,40,'#5a7fa8',6)),
+public:W('#fff',`<rect width="120" height="16" fill="#1f4e8c"/><circle cx="12" cy="8" r="4.5" fill="#fff"/>${bar(20,6,30,'#cfe0f5')}${bar(12,26,80,'#1f4e8c',8)}${bar(12,40,60,'#8aa6c8')}${[52,60,68].map(y=>bar(12,y,96,'#e3e9f1')).join('')}<rect y="78" width="120" height="12" fill="#e7f0fb"/>`),
+minimal:W('#fafafa',`<circle cx="60" cy="34" r="9" fill="#222"/>${bar(40,56,40,'#222',3)}${bar(48,64,24,'#bbb',2)}<line x1="20" y1="80" x2="100" y2="80" stroke="#ddd"/>`),
+modern:W('#1f2233',`<path d="M60 0 H120 V90 Z" fill="#5b8cff"/><rect x="12" y="52" width="26" height="26" fill="#ffcf5c"/>${bar(12,16,56,'#fff',8)}${bar(12,30,38,'#9aa3c0')}`),
+soft:W('url(#gs)',`<defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe1e8"/><stop offset="1" stop-color="#fff1dc"/></linearGradient></defs><circle cx="22" cy="20" r="18" fill="#ffc2d1" opacity=".5"/><circle cx="100" cy="74" r="22" fill="#ffd9a8" opacity=".5"/><text x="60" y="40" font-size="13" font-style="italic" fill="#b5838d" text-anchor="middle">따뜻한 하루</text><path d="M60 72 C50 64 48 58 54 56 C57 55 60 58 60 60 C60 58 63 55 66 56 C72 58 70 64 60 72Z" fill="#ff9fb5"/>`),
+trendy:W('url(#gt)',`<defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a18cff"/><stop offset=".55" stop-color="#ff9ad5"/><stop offset="1" stop-color="#7ee8fa"/></linearGradient></defs><circle cx="20" cy="72" r="16" fill="#fff" opacity=".35"/>${bar(12,14,62,'#fff',9)}${bar(12,29,40,'#ffffffaa')}<g transform="rotate(-10 72 60)"><rect x="50" y="50" width="44" height="18" rx="9" fill="#fff"/><text x="72" y="63" font-size="10" font-weight="900" fill="#ff4fa0" text-anchor="middle">NEW!</text></g>`),
+luxury:W('#15131a',`<rect x="8" y="8" width="104" height="74" fill="none" stroke="#c9a54c"/><text x="60" y="47" font-size="13" font-family="Georgia,serif" letter-spacing="2" fill="#d9b85c" text-anchor="middle">PREMIUM</text><path d="M60 58 l4 4 -4 4 -4 -4z" fill="#c9a54c"/>${bar(40,72,40,'#5a4b2a',2)}`),
+kitsch:W('#ffe94d',`${[0,1,2,3,4,5].map(i=>`<rect x="${i*20}" y="78" width="10" height="12" fill="#ff5fa2"/>`).join('')}<polygon points="${burst(60,40,30,20,12)}" fill="#ff5fa2"/><text x="60" y="46" font-size="16" font-weight="900" fill="#fff" text-anchor="middle" stroke="#3d3552" stroke-width=".8">WOW!</text>${star(104,14,7,'#4fc3ff')}`),
+classic:W('#f7f0e1',`<rect x="6" y="6" width="108" height="78" fill="none" stroke="#7a5c3a" stroke-width="1.6"/><rect x="10" y="10" width="100" height="70" fill="none" stroke="#7a5c3a" stroke-width=".7"/><text x="60" y="46" font-size="17" font-style="italic" font-family="Georgia,serif" fill="#5a3e22" text-anchor="middle">Classic</text><line x1="36" y1="58" x2="84" y2="58" stroke="#7a5c3a"/><path d="M60 54 l4 4 -4 4 -4 -4z" fill="#7a5c3a"/>`),
+pAuto:W('#fff',['#ffc8dd','#bde0fe','#caffbf','#fdffb6'].map((c,i)=>`<circle cx="${30+i*20}" cy="45" r="15" fill="${c}"/>`).join('')+star(60,45,8,'#8b6ff0'))
+};
+
+/* ---------- 홍보물 아이콘(SVG) ---------- */
+const ic=c=>`<svg viewBox="0 0 48 48" fill="none" stroke="#5c5470" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
+const dot=(x,y,c='#5c5470',r=1.2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="none"/>`;
+const BR=`<rect x="4" y="8" width="40" height="32" rx="3" fill="#fff"/><path d="M4 15h40"/>${dot(9,11.5)}${dot(13,11.5)}`;
+const TICON={
+'포스터':ic(`<rect x="12" y="6" width="24" height="36" rx="2" fill="#fff"/><rect x="16" y="11" width="16" height="13" rx="1.5" fill="#ffc2d6"/><path d="M16 29h16M16 34h10"/><circle cx="24" cy="6" r="2.2" fill="#ff8fb1"/>`),
+'현수막':ic(`<path d="M4 12 2 8M44 12l2-4M8 30v9M40 30v9"/><rect x="4" y="12" width="40" height="18" rx="2" fill="#fff"/><rect x="9" y="17" width="30" height="8" rx="4" fill="#ffe7a3"/>`),
+'배너':ic(`<rect x="15" y="4" width="18" height="34" rx="2" fill="#fff"/><rect x="18" y="8" width="12" height="9" rx="1.5" fill="#ddd2ff"/><path d="M18 22h12M18 27h9M24 38v5M15 44h18"/>`),
+'전단지':ic(`<rect x="10" y="10" width="22" height="30" rx="2" fill="#ffe0ea" transform="rotate(-10 21 25)"/><rect x="16" y="8" width="22" height="30" rx="2" fill="#fff"/><path d="M27 12l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#ffd36e"/><path d="M20 29h14M20 33h9"/>`),
+'안내문':ic(`<rect x="11" y="5" width="26" height="38" rx="2" fill="#fff"/><circle cx="24" cy="16" r="6" fill="#cfe6ff"/><path d="M24 15.5v4"/>${dot(24,12.6)}<path d="M16 28h16M16 33h16M16 38h10"/>`),
+'리플릿':ic(`<path d="M5 11l13-4 12 4 13-4v30l-13 4-12-4-13 4z" fill="#fff"/><path d="M5 11l13-4v30L5 41z" fill="#ffc2d6"/><path d="M18 7v30M30 11v30M22 18h5M22 23h5M34 16h5M34 21h5"/>`),
+'초청장':ic(`<rect x="6" y="12" width="36" height="26" rx="2" fill="#fff"/><path d="M6 13l18 13 18-13"/><circle cx="24" cy="26" r="5" fill="#ff8fb1"/><path d="M24 28.6c-1.6-1.1-2.4-2-1.6-2.8.5-.5 1.2-.3 1.6.2.4-.5 1.1-.7 1.6-.2.8.8 0 1.7-1.6 2.8z" fill="#fff" stroke="none"/>`),
+'홈페이지 팝업':ic(`${BR}<rect x="14" y="19" width="20" height="16" rx="2" fill="#ffc2d6"/><path d="M28.5 22l2.5 2.5M31 22l-2.5 2.5M17.5 30h9"/>`),
+'홈페이지 게시물':ic(`${BR}<rect x="9" y="19" width="12" height="10" rx="1.5" fill="#bfeedd"/><path d="M25 21h14M25 26h10M9 34h30"/>`),
+'웹 배너':ic(`${BR}<rect x="8" y="19" width="32" height="9" rx="2" fill="#ffe7a3"/><path d="M12 23.5h12M8 33h14M26 33h14"/>`),
+'SNS 이미지':ic(`<rect x="7" y="9" width="32" height="32" rx="8" fill="#fff"/><path d="M11 35l8-9 6 6 4-4 6 7z" fill="#bfeedd"/>${dot(17,18,'#ffd36e',2.6)}<circle cx="37" cy="11" r="7" fill="#ff8fb1"/><path d="M37 14c-2-1.4-3-2.6-2-3.6.7-.7 1.6-.4 2 .3.4-.7 1.3-1 2-.3 1 1 0 2.2-2 3.6z" fill="#fff" stroke="none"/>`),
+'카드뉴스':ic(`<rect x="15" y="6" width="26" height="26" rx="3" fill="#ddd2ff"/><rect x="7" y="14" width="26" height="26" rx="3" fill="#fff"/><rect x="11" y="18" width="18" height="10" rx="1.5" fill="#ffc2d6"/><path d="M11 33h12"/>`),
+'블로그 콘텐츠':ic(`<rect x="7" y="7" width="28" height="34" rx="2" fill="#fff"/><path d="M12 14h18M12 20h18M12 26h12"/><path d="M30 41l1-5 10-14 4 3-10 14z" fill="#ffe7a3"/>`),
+'뉴스레터':ic(`<rect x="12" y="5" width="24" height="22" rx="2" fill="#cfe6ff"/><path d="M16 10h16M16 15h12"/><path d="M6 18v20a2 2 0 0 0 2 2h32a2 2 0 0 0 2-2V18l-18 12z" fill="#fff"/>`),
+'보도자료':ic(`<path d="M36 17h5v22a3 3 0 0 1-3 3h-5" fill="#ddd2ff"/><path d="M8 9h28v30a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#fff"/><rect x="12" y="14" width="20" height="5" rx="1" fill="#ffc2d6"/><path d="M12 25h8M12 30h8M12 35h8"/><rect x="23" y="24" width="9" height="12" rx="1" fill="#cfe6ff"/>`),
+'PPT':ic(`<rect x="5" y="7" width="38" height="26" rx="2" fill="#fff"/><path d="M24 33v7M17 43l7-4 7 4"/><rect x="10" y="20" width="5" height="8" fill="#ffc2d6"/><rect x="18" y="15" width="5" height="13" fill="#ddd2ff"/><rect x="26" y="18" width="5" height="10" fill="#bfeedd"/><path d="M34 15h5M34 20h5"/>`),
+'카카오톡 메시지':ic(`<path d="M24 8C13.5 8 6 14.3 6 22c0 5 3.2 9.3 8 11.8L12.5 41l7.4-4.6c1.3.2 2.7.3 4.1.3 10.5 0 18-6.3 18-14S34.5 8 24 8z" fill="#ffe94d"/>${dot(17,22,'#5c5470',1.5)}${dot(24,22,'#5c5470',1.5)}${dot(31,22,'#5c5470',1.5)}`),
+'문자메시지':ic(`<rect x="12" y="4" width="24" height="40" rx="4" fill="#fff"/><rect x="16" y="11" width="15" height="9" rx="3" fill="#bfeedd"/><rect x="18" y="23" width="14" height="8" rx="3" fill="#cfe6ff"/><path d="M21 39h6"/>`),
+'전광판 안내문구':ic(`<path d="M14 29v11M34 29v11M10 41h8M30 41h8"/><rect x="4" y="8" width="40" height="21" rx="2" fill="#3d3552"/>${[...Array(8)].map((_,i)=>dot(10+i*4,14,'#ffd36e',1.3)+dot(10+i*4,19,i%2?'#ff8fb1':'#ffd36e',1.3)+(i<5?dot(10+i*4,24,'#7fd6b5',1.3):'')).join('')}`),
+'쇼츠·릴스':ic(`<rect x="13" y="4" width="22" height="40" rx="4" fill="#fff"/><rect x="16" y="9" width="16" height="28" rx="2" fill="#ffc2d6"/><path d="M21.5 18.5v9l7-4.5z" fill="#fff"/><path d="M22 41h4"/>`),
+'홍보영상':ic(`<path d="M7 11l34-5 1.2 7-34 5z" fill="#ddd2ff"/><path d="M15 10l3 6M23 9l3 6M31 8l3 6"/><rect x="7" y="18" width="35" height="22" rx="2" fill="#fff"/><path d="M21 24v10l8-5z" fill="#ffc2d6"/>`)
+};
+const TYPE_GROUPS=[
+['인쇄·게시 홍보물','#fff0f5',['포스터','현수막','배너','전단지','안내문','리플릿','초청장']],
+['온라인·디지털 홍보물','#e8f4ff',['홈페이지 팝업','홈페이지 게시물','웹 배너','SNS 이미지','카드뉴스','블로그 콘텐츠','뉴스레터']],
+['영상·메시지·언론 홍보물','#f1ecff',['보도자료','PPT','카카오톡 메시지','문자메시지','전광판 안내문구','쇼츠·릴스','홍보영상']]
+];
+TYPE_GROUPS.forEach(([g,bg,list])=>{
+ const h=document.createElement('div');h.className='subhead';h.textContent=g;
+ const box=document.createElement('div');box.className='tgrid types';
+ list.forEach(t=>{
+  const l=document.createElement('label');l.className='tcard';
+  l.innerHTML=`<span class="tic" style="background:${bg}">${TICON[t]||''}</span><span class="tname"><input type="checkbox" value="${t}">${t}</span>`;
+  box.append(l);
+ });
+ $('typeArea').append(h,box);
+});
+
+/* ---------- 기관 CI 컬러 (안동시 로고 기준 추정값) ---------- */
+const CI_DEF=[['빨강','주색','#E60023'],['파랑','주색','#0058A9'],['초록','주색','#00A651'],['회색','글자색','#4D4D4D']];
+CI_DEF.forEach(([n,r,c],i)=>{
+ const l=document.createElement('label');l.className='ci';
+ l.innerHTML=`<input type="color" id="ci${i}" value="${c}"><span><b>${n}</b> <span class="opt-tag">${r}</span><br><code id="ciHex${i}">${c}</code></span>`;
+ $('ciRow').append(l);
+});
+const ciColors=()=>CI_DEF.map((_,i)=>$('ci'+i).value.toUpperCase());
+function refreshCI(){ciColors().forEach((c,i)=>$('ciHex'+i).textContent=c);const t=$('ciThumb');if(t)t.innerHTML=sw(ciColors())}
+CI_DEF.forEach((_,i)=>$('ci'+i).addEventListener('input',refreshCI));
+const ciText=()=>CI_DEF.map((x,i)=>`${x[0]}(${x[1]}) ${ciColors()[i]}`).join(', ');
+
+/* ---------- 디자인 옵션 ---------- */
+const DESIGN={
+dtype:[
+{v:'자동 선택',d:'내용에 맞게 AI가 선택',t:TH.auto,p:'사업 성격과 매체에 가장 적합한 시각화 방식을 판단'},
+{v:'타이포그래피 중심',d:'큰 글자로 메시지 강조',t:TH.typo,p:'핵심 문구를 크고 굵은 글자로 배치해 메시지 자체를 주요 시각 요소로 사용'},
+{v:'사진 중심',d:'실사 이미지로 현장감 전달',t:TH.photo,p:'사업 현장·대상이 연상되는 실사풍 이미지를 크게 배치(실존 인물 식별 불가)'},
+{v:'일러스트 중심',d:'친근한 그림으로 표현',t:TH.illu,p:'친근한 플랫 일러스트·캐릭터로 내용을 표현'},
+{v:'인포그래픽 중심',d:'도표·아이콘으로 정보 정리',t:TH.info,p:'일정·절차·혜택을 아이콘, 단계도, 표로 시각화'}],
+dstyle:[
+{v:'자동 선택',d:'기관 홍보에 맞게 AI가 선택',t:TH.auto,p:'기관 홍보에 적합한 분위기를 판단'},
+{v:'공공기관형',d:'정돈되고 신뢰감 있는 구성',t:TH.public,p:'정돈된 그리드, 명확한 정보 위계, 절제된 색, 신뢰감'},
+{v:'미니멀형',d:'넓은 여백, 최소한의 요소',t:TH.minimal,p:'넓은 여백, 최소한의 요소와 색, 단정한 산세리프 글꼴'},
+{v:'모던형',d:'굵은 도형, 세련된 대비',t:TH.modern,p:'굵은 기하 도형, 강한 색 대비, 세련된 레이아웃'},
+{v:'감성형',d:'부드럽고 따뜻한 분위기',t:TH.soft,p:'부드러운 색감, 둥근 형태, 따뜻하고 서정적인 분위기'},
+{v:'트렌디형',d:'그라데이션, 스티커 요소',t:TH.trendy,p:'밝은 그라데이션, 스티커·말풍선 요소, 젊은 감각'},
+{v:'고급형',d:'어두운 바탕, 골드 포인트',t:TH.luxury,p:'어두운 바탕, 골드 포인트, 세리프 글꼴, 격조 있는 분위기'},
+{v:'키치형',d:'원색, 만화풍 장식',t:TH.kitsch,p:'원색 대비, 만화풍 효과선·말풍선, 재미있고 과감한 구성'},
+{v:'클래식형',d:'테두리 장식, 세리프 글꼴',t:TH.classic,p:'테두리 장식, 세리프 글꼴, 전통적이고 안정된 대칭 구성'}],
+palette:[
+{v:'자동 선택',d:'사업 성격에 맞게 AI가 선택',t:TH.pAuto,p:'가독성과 사업 성격을 고려해 선택'},
+{v:'기관 CI 컬러',d:'2번에서 설정한 CI 색상',ci:true},
+{v:'블루 계열',d:'신뢰·안정',c:['#1E4FA3','#3B82F6','#93C5FD','#E0EFFF']},
+{v:'그린 계열',d:'환경·건강·성장',c:['#166D4A','#34A874','#A7E3C3','#E8F8EF']},
+{v:'오렌지 계열',d:'활기·참여',c:['#C2510C','#F97316','#FDBA74','#FFF1E3']},
+{v:'베이지·뉴트럴',d:'차분하고 따뜻함',c:['#6B5A48','#B9A58C','#E8DCCB','#F8F3EC']},
+{v:'모노톤',d:'단정·세련',c:['#111111','#555555','#AAAAAA','#EEEEEE']},
+{v:'파스텔',d:'부드럽고 친근함',c:['#FFC8DD','#BDE0FE','#CAFFBF','#FDFFB6']}]
+};
+const pickSet=c=>[c,tint(c,.35),tint(c,.65),tint(c,.88)];
+function buildOpts(name){
+ const box=$(name+'Box');
+ DESIGN[name].forEach((o,i)=>{
+  const thumb=o.ci?`<span id="ciThumb" style="display:block">${sw(ciColors())}</span>`:(o.t||sw(o.c));
+  const l=document.createElement('label');l.className='opt';
+  l.innerHTML=`<input type="radio" name="${name}" value="${o.v}" ${i?'':'checked'}>${thumb}<b>${o.v}</b><small>${o.d}</small>`;box.append(l)});
+ const c=document.createElement('label');c.className='opt custom';
+ if(name==='palette'){
+  c.innerHTML=`<input type="radio" name="palette" value="직접 선택"><span id="pickThumb" style="display:block">${sw(pickSet('#8B6FF0'))}</span><b>직접 선택</b><input type="color" id="paletteCustom" value="#8B6FF0"><small id="pickHex">#8B6FF0 · 색상표에서 1가지 선택</small>`;
+  box.append(c);
+  const radio=c.querySelector('input[type=radio]'),pick=c.querySelector('input[type=color]');
+  const upd=()=>{radio.checked=true;const v=pick.value.toUpperCase();$('pickThumb').innerHTML=sw(pickSet(v));$('pickHex').textContent=v+' · 색상표에서 1가지 선택'};
+  pick.addEventListener('input',upd);pick.addEventListener('click',()=>radio.checked=true);
+ }else{
+  c.innerHTML=`<input type="radio" name="${name}" value="직접 입력"><div class="cbox">✏️</div><b>직접 입력</b><input type="text" id="${name}Custom" placeholder="원하는 느낌을 적어주세요">`;
+  box.append(c);c.querySelector('input[type=text]').addEventListener('focus',()=>c.querySelector('input[type=radio]').checked=true);
+ }
+}
+['dtype','dstyle','palette'].forEach(buildOpts);
+const getRadio=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'자동 선택';
+function design(name){
+ const v=getRadio(name);
+ if(v==='직접 입력'){const t=$(name+'Custom').value.trim();return t?`직접 지정 — ${t}`:'자동 선택 — 사업 성격과 매체에 맞게 판단'}
+ if(v==='직접 선택'){const c=$('paletteCustom').value.toUpperCase();return `직접 선택 — 메인 컬러 ${c}. 이 HEX 값을 주색으로 정확히 사용하고, 보조색·배경색은 이 색의 밝은 톤(참고: ${pickSet(c).slice(1).join(', ')})과 무채색으로 구성해 글자 가독성을 확보하세요.`}
+ const o=DESIGN[name].find(x=>x.v===v);
+ if(o.ci)return `기관 CI 컬러 — ${ciText()}. 세 주색은 포인트·강조 요소에, 회색은 본문 글자에 사용하고 바탕은 흰색 또는 밝은 색으로 두세요. 이 HEX 값을 정확히 사용하세요.`;
+ return `${o.v} — ${o.p||o.d}${o.c?` (참고 색상: ${o.c.join(', ')})`:''}`;
+}
+
+/* ---------- 홍보물·규격 ---------- */
+const SPECS={
+'포스터':['A4 (210×297mm)','A3 (297×420mm)','A2 (420×594mm)'],
+'현수막':['세로형 0.7m × 5.1m','가로형 6m × 0.9m'],
+'배너':['세로형 600 × 1800mm','가로형 3000 × 600mm'],
+'전단지':['A4 (210×297mm)','A5 (148×210mm)'],'안내문':['A4 (210×297mm)','A3 (297×420mm)'],
+'리플릿':['A4 3단 접지','A4 2단 접지'],'초청장':['A5 (148×210mm)','A6 (105×148mm)'],
+'홈페이지 팝업':['600 × 800px','800 × 600px'],'홈페이지 게시물':['가로형 1200 × 800px','본문형 세로 이미지 1080px 폭'],
+'웹 배너':['1920 × 600px','1200 × 300px'],'SNS 이미지':['1080 × 1080px','1080 × 1350px','1080 × 1920px'],
+'카드뉴스':['1080 × 1080px','1080 × 1350px'],'블로그 콘텐츠':['본문 이미지 폭 1200px','썸네일 1200 × 630px'],
+'뉴스레터':['A4 세로형','웹 이메일형'],
+'보도자료':['A4 세로 (기관 보도자료 서식)'],'PPT':['16:9 (1920 × 1080px)','4:3 (1024 × 768px)'],
+'카카오톡 메시지':['텍스트형','이미지 카드형'],'문자메시지':['텍스트형','이미지 포함형'],
+'전광판 안내문구':['문구형 (1줄·2줄·흐름형)','이미지형 가로 16:9','이미지형 가로 장폭 (예: 8:1)'],
+'쇼츠·릴스':['1080 × 1920px'],'홍보영상':['1920 × 1080px (가로)','1080 × 1920px (세로)']
+};
+const VISUAL=['포스터','현수막','배너','전단지','안내문','초청장','홈페이지 팝업','웹 배너','SNS 이미지'];
+const COUNT={'PPT':[10,1,60],'카드뉴스':[6,2,20]};
+const DUR={'쇼츠·릴스':['15초','30초','45초','60초','90초'],'홍보영상':['30초','60초','90초','2분','3분','5분']};
+const DUR_DEF={'쇼츠·릴스':'30초','홍보영상':'60초'};
+const qtyNote=t=>t==='리플릿'?'1부 (겉면·안쪽면 양면)':VISUAL.includes(t)?'1장':'';
+const cnt=t=>{const [d,mn,mx]=COUNT[t];const v=parseInt(st.spec[t]?.cnt);return isNaN(v)?d:Math.max(mn,Math.min(mx,v))};
+const dur=t=>st.spec[t]?.dur||DUR_DEF[t];
+const selectedTypes=()=>[...document.querySelectorAll('.types input:checked')].map(x=>x.value);
+function renderSpecs(){
+ const area=$('specArea'),types=selectedTypes();area.innerHTML='';
+ $('pressBox').hidden=!types.includes('보도자료');
+ if(!types.length){area.innerHTML='<div class="hint">위에서 홍보물을 선택하면 규격 설정이 표시됩니다.</div>';return}
+ types.forEach(t=>{
+  const s=st.spec[t]||(st.spec[t]={sel:(SPECS[t]||['자동 추천'])[0],w:'',h:'',u:'mm',free:'',cnt:COUNT[t]?COUNT[t][0]:'',dur:DUR_DEF[t]||''});
+  const box=document.createElement('div');box.className='spec';box.innerHTML=`<strong>${t}</strong>`;
+  const sel=document.createElement('select');[...(SPECS[t]||[]),'자동 추천','사용자 지정'].forEach(v=>sel.add(new Option(v,v)));sel.value=s.sel;
+  const row=document.createElement('div');row.className='row';row.style.display=s.sel==='사용자 지정'?'flex':'none';
+  if(t==='리플릿'){
+   const f=document.createElement('input');f.placeholder='예: 600×210mm 4단 병풍 접지, 양면 인쇄';f.value=s.free;f.oninput=()=>s.free=f.value;row.append(f);
+  }else{
+   const w=document.createElement('input');w.placeholder='가로';w.value=s.w;w.oninput=()=>s.w=w.value;
+   const h=document.createElement('input');h.placeholder='세로';h.value=s.h;h.oninput=()=>s.h=h.value;
+   const u=document.createElement('select');['mm','cm','m','px'].forEach(v=>u.add(new Option(v,v)));u.value=s.u;u.onchange=()=>s.u=u.value;
+   row.append(w,h,u);
+  }
+  sel.onchange=()=>{s.sel=sel.value;row.style.display=sel.value==='사용자 지정'?'flex':'none'};
+  box.append(sel,row);
+  if(COUNT[t]){
+   const [,mn,mx]=COUNT[t],r=document.createElement('div');r.className='row';
+   const lb=document.createElement('span');lb.className='mlabel';lb.textContent=t==='PPT'?'슬라이드 장수':'장수';
+   const n=document.createElement('input');n.type='number';n.min=mn;n.max=mx;n.value=s.cnt;n.oninput=()=>s.cnt=n.value;
+   const un=document.createElement('span');un.className='mlabel';un.textContent=`장 (${mn}~${mx})`;
+   r.append(lb,n,un);box.append(r);
+  }else if(DUR[t]){
+   const r=document.createElement('div');r.className='row';
+   const lb=document.createElement('span');lb.className='mlabel';lb.textContent='영상 길이';
+   const d=document.createElement('select');DUR[t].forEach(v=>d.add(new Option(v,v)));d.value=s.dur;d.onchange=()=>s.dur=d.value;
+   r.append(lb,d);box.append(r);
+  }else if(qtyNote(t)){box.insertAdjacentHTML('beforeend',`<div class="qty">수량: ${qtyNote(t)}</div>`)}
+  area.append(box);
+ });
+}
+document.querySelectorAll('.types input').forEach(x=>x.addEventListener('change',renderSpecs));renderSpecs();
+function specOf(t){
+ const s=st.spec[t];if(!s)return '자동 추천';
+ let b=s.sel!=='사용자 지정'?s.sel:t==='리플릿'?`사용자 지정 — ${s.free.trim()||'[확인 필요]'}`:`사용자 지정 ${s.w||'[확인 필요]'} × ${s.h||'[확인 필요]'} ${s.u}`;
+ if(COUNT[t])b+=` / 총 ${cnt(t)}장`;
+ else if(DUR[t])b+=` / 영상 길이 ${dur(t)}`;
+ else if(qtyNote(t))b+=` / ${qtyNote(t)}`;
+ return b;
+}
+
+const IMGSET=['완성 이미지 PNG 1개 (지정 규격)','글자 편집 가능한 PPTX 1개 (PNG와 동일한 디자인)'];
+const GUIDE='제작 지시서 DOCX (완성된 결과물 기준, 업체 전달용)';
+function deliverables(t,sp){
+ if(VISUAL.includes(t))return [...IMGSET,GUIDE];
+ const img=/이미지/.test(sp);
+ const L={
+ '리플릿':['겉면·안쪽면 PNG 각 1개','PPTX 1개 (슬라이드 2장: 겉면/안쪽면, 접지선 표시)','면별 구성 제작 지시서 DOCX'],
+ '홈페이지 게시물':['게시용 제목·본문 TXT','대표 이미지 PNG + 글자 편집 가능한 PPTX'],
+ '블로그 콘텐츠':['블로그 원고 DOCX (소제목·본문·이미지 삽입 위치 표시)','썸네일 PNG + PPTX','본문 삽입 이미지 PNG'],
+ '뉴스레터':['뉴스레터 원고 (제목·본문·버튼 문구)','뉴스레터 이미지 PNG + PPTX'],
+ '보도자료':['보도자료 DOCX (기관 서식: 상단 머리 표 + 제목 + 부제 + 본문)','한글(HWP) 붙여넣기용 본문 TXT (머리 표 항목·제목·부제·본문 순)'],
+ '카카오톡 메시지':['메시지 문안 TXT (제목·본문·버튼 문구)',...(img?['이미지 카드 PNG + PPTX']:[])],
+ '문자메시지':['단문(SMS 90바이트 이내)·장문(LMS) 문안 TXT',...(img?['첨부 이미지 PNG + PPTX']:[])],
+ '전광판 안내문구':['전광판 문구 TXT: 1줄(15자 내외)·2줄·흐름형 버전 및 화면당 표시 시간 제안',...(img?['전광판 화면 PNG + PPTX']:[])]
+ };
+ if(t==='카드뉴스'){const n=cnt(t);return [`장별 PNG 총 ${n}장 (표지·마무리 장 포함, 파일명에 장 번호)`,`PPTX 1개 (슬라이드 ${n}장, 장당 1장, 글자 편집 가능)`,'장별 문구·구성 지시서 DOCX']}
+ if(t==='PPT'){const n=cnt(t);return [`PPTX 파일 총 ${n}장 (모든 글자 편집 가능 / 표지·사업개요·주요내용·대상·일정·신청방법·문의를 ${n}장에 맞게 배분, 장수를 정확히 지킬 것)`,'슬라이드별 발표 대본 (슬라이드 노트에 입력)']}
+ if(t==='쇼츠·릴스'||t==='홍보영상'){const d=dur(t),short=t==='쇼츠·릴스';
+  return [`장면별 스토리보드 표 (장면·화면·자막·내레이션·시간, 장면 시간 합계가 총 ${d}가 되도록 구성)`,`자막·내레이션 대본 ${short?'TXT':'DOCX'} (${d} 분량, 내레이션 1초당 약 4~5글자 기준)`,`주요 장면 이미지 PNG ${short?'3~5':'4~6'}장`,'표지(썸네일) PNG + PPTX']}
+ return L[t]||[...IMGSET,GUIDE];
+}
+
+/* ---------- 공통 아이콘 세트 ---------- */
+const TEXT_TYPES=['보도자료','카카오톡 메시지','문자메시지','전광판 안내문구'];
+const isImg=t=>!TEXT_TYPES.includes(t)||/이미지/.test(specOf(t));
+const useIcons=types=>$('useIcons').checked&&types.some(isImg);
+const ICON_BLOCK=`[공통 아이콘 세트] (이미지 형태 홍보물을 만들기 전에 먼저 제작하고, 모든 이미지 홍보물에서 공통으로 사용)
+※ 이 대화에 아이콘 세트 ZIP 또는 SVG 파일을 첨부했다면 새로 만들지 말고 첨부한 세트를 그대로 사용하세요.
+1. 선정: [사업정보 추출표]를 바탕으로 사업 내용과 직접 연관된 상징물 10개를 고르세요. 사업 고유의 대상·장소·활동·혜택을 우선하고, 달력·전화 같은 일반 아이콘은 꼭 필요할 때만 넣으세요. 아이콘별 번호·이름·의미를 표로 제시하세요.
+2. 제작 방식: 이미지 생성 도구로 그리지 말고, 코드 실행(Python)으로 SVG 코드를 직접 작성해 벡터 파일로 만드세요.
+3. 일관성 규격 (10개 모두 동일하게 적용)
+   - 크기: viewBox="0 0 64 64", 사방 4px 여백 안에 그리고, 아이콘마다 눈으로 보이는 크기를 비슷하게 맞춤
+   - 선: 굵기 3px, 선 끝·모서리 둥글게 (stroke-linecap·stroke-linejoin="round")
+   - 색: [디자인 설정]의 컬러에서 선 색 1개와 채움색 1~2개만 골라 10개 모두 같은 색·톤으로 사용 (그라데이션·그림자 없음)
+   - 형태: 같은 그리기 방식(예: 선 + 부분 채움)과 같은 단순화 수준으로 통일
+   - 배경: 투명 (배경 사각형·흰 바탕을 넣지 않음)
+   - 문자 금지: 글자·숫자·약어를 넣지 말고 <text> 요소를 사용하지 마세요.
+4. 파일: 아이콘 1개당 SVG 파일 1개로 따로 저장하세요(파일명 예: icon_01_이름.svg). 한 파일에 여러 아이콘을 겹치거나 붙여 그리지 마세요.
+5. 확인: 10개를 5×2 격자에 충분한 간격을 두고 겹치지 않게 배치한 미리보기 PNG 1장과, SVG 10개를 묶은 ZIP 파일을 제공하세요. 제작 후 모든 SVG에 <text>가 없는지, 배경이 투명한지, 선 굵기가 같은지 코드로 점검하세요.
+6. 사용: 아이콘은 필요한 경우에만 사용하세요(사용 필수 아님). 사용할 때는 이 세트의 아이콘만 쓰고, 이미지 생성 도구로 비슷한 아이콘을 새로 그리지 마세요. 최종 PNG에는 글자처럼 코드로 합성하고, PPTX에는 아이콘을 투명 PNG(고해상도) 또는 SVG로 개별 삽입해 위치를 옮길 수 있게 하세요. 크기 조절만 허용하고 형태·색은 바꾸지 마세요. 아이콘이 더 필요하면 같은 규격으로 추가해 세트에 포함하세요.
+7. 캐릭터·일러스트: 홍보물에 캐릭터나 일러스트를 넣을 경우 아이콘 세트와 같은 색 톤·선 느낌·형태감(모서리 둥글기·단순화 수준)으로 그리세요.`;
+
+/* ---------- 시안 ---------- */
+const draftN=()=>+(document.querySelector('input[name="draft"]:checked')?.value||0);
+const useDraft=()=>draftN()>0;
+const labels=()=>draftN()===3?'A·B·C':'A·B';
+function draftForm(t,sp){
+ const n=draftN(),L=labels(),img=/이미지/.test(sp);
+ const concept=`영상 콘셉트 ${n}안 (콘셉트 한 줄·장면 흐름 요약·대표 장면 이미지 1장씩)`;
+ const tone=`문안 ${n}안 (시안별 방향에 맞춰 강조점·어조를 다르게)`;
+ return ({
+ '리플릿':`겉면(표지 포함) 시안 이미지 ${n}장 — 안쪽면은 시안 선택 후 제작`,
+ '홈페이지 게시물':`게시물 제목·요약문 ${n}안 + 대표 이미지 시안 ${n}장`,
+ '카드뉴스':`시안별 표지 1장 + 본문 1장 이미지 (${L} 각 2장)`,
+ '블로그 콘텐츠':`제목·도입부 ${n}안 + 썸네일 시안 ${n}장`,
+ '뉴스레터':`제목·구성안 ${n}안 + 상단 이미지 시안 ${n}장`,
+ '보도자료':`제목·부제·리드문(첫 단락) ${n}안 (강조점을 서로 다르게)`,
+ 'PPT':`표지 + 본문 1장으로 된 시안 이미지 ${n}세트 (${L} 각 2장)`,
+ '카카오톡 메시지':tone+(img?` + 이미지 카드 시안 ${n}장`:''),
+ '문자메시지':tone+(img?` + 첨부 이미지 시안 ${n}장`:''),
+ '전광판 안내문구':`문구 ${n}안 (각각 1줄·2줄 버전)`+(img?` + 화면 시안 이미지 ${n}장`:''),
+ '쇼츠·릴스':concept,'홍보영상':concept
+ })[t]||`시안 이미지 ${n}장 (지정 규격과 같은 비율)`;
+}
+function draftRule(){
+ const n=draftN(),L=labels();
+ const dirs=[['A','정보 전달형','일정·대상·신청방법 등 핵심 정보를 정돈된 그리드로 한눈에 보이게 배치'],
+  ['B','비주얼 강조형','큰 이미지·일러스트를 주인공으로 두고 글은 짧은 헤드카피 위주로 최소화'],
+  ['C','메시지 강조형','헤드카피를 화면의 절반 이상 크기로 배치한 타이포그래피 중심 구성']].slice(0,n);
+ return `[시안 ${n}개 → 선택 → 최종 제작 원칙]
+1. 최종 파일을 만들기 전에 시안 ${n}개(${L})를 먼저 보여 주세요. 시안 형태는 홍보물별 '시안' 항목을 따르세요.
+2. 시안별 방향 (중복 방지를 위해 반드시 아래 방향대로 서로 다르게 만들 것)
+${dirs.map(d=>`   - ${d[0]}안 ${d[1]}: ${d[2]}`).join('\n')}
+   - [디자인 설정]의 유형·스타일·컬러는 모든 시안에서 지키고, 그 안에서 위 방향(정보 배치·요소 크기 비중·헤드카피)만 다르게 적용하세요.
+   - 텍스트형 결과물(보도자료·문자·카카오톡 등)은 위 방향을 문안의 강조점·어조 차이로 적용하세요.
+3. 시안끼리 레이아웃·구도·배경·헤드카피 문장이 겹치면 안 됩니다. 비슷하게 나오면 보여 주기 전에 다시 만드세요.
+4. 시안은 확인용이므로 빠르게 만드세요. 시안 이미지는 한 장씩 별도로 만들고(여러 시안을 한 이미지에 합치지 말 것), 모서리에 ${L} 표시를 작게 넣으세요. 설명은 시안마다 콘셉트 한 줄, 그리고 추천 시안 1개와 이유 한 줄만 쓰세요.
+5. 시안 단계에서는 PPTX·DOCX·지시서를 만들지 말고, 시안을 보여 준 뒤 멈춰서 제 선택을 기다리세요.
+6. 제가 "B"처럼 고르거나 "A 구성에 B 색상"처럼 조합·수정을 요청하면 그대로 반영해 최종 제출 파일 전체를 만드세요. 최종본에서는 시안 표시를 지우세요.
+7. 시안 이미지 속 한글이 깨지거나 틀려도 최종본에서는 글자 합성 방식(필수 제작 원칙 4)으로 바로잡으세요.`;
+}
+
+/* ---------- 보도자료 전용 지침 ---------- */
+function fmtDate(v){if(!v)return '[확인 필요]';const d=new Date(v+'T00:00');return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.(${'일월화수목금토'[d.getDay()]})`}
+const PR_TYPE={
+'자동 판단':'자료의 행사·사업 일정과 배포일을 비교해 예고·안내형, 결과형, 정책·사업 발표형 중 하나로 판단하고, 판단 결과를 먼저 밝히세요.',
+'예고·안내형':'리드문은 "○○은 오는 ○월 ○일(요일)부터 ~을 모집한다/개최한다"처럼 현재·미래 시제로 쓰고, 참여 대상·신청 방법·비용·문의처 단락을 반드시 넣으세요.',
+'결과형':'리드문은 "○○은 지난 ○월 ○일 ~에서 ~을 개최했다고 밝혔다"처럼 과거 시제로 쓰고, 참석 규모·주요 내용·성과·현장 반응 중심으로 쓰세요.',
+'정책·사업 발표형':'리드문은 "○○은 ~을 추진한다/시행한다"로 쓰고, 추진 배경 → 주요 내용 → 기대 효과 → 향후 계획 순으로 쓰세요.'
+};
+function pressGuide(){
+ const v=id=>$(id).value.trim(),q=x=>x||'[확인 필요]';
+ const org=v('org'),type=$('prType').value,n=draftN();
+ const submit=n
+ ?`① 보도 유형 판단 결과
+② 시안 ${n}안: 강조점이 서로 다른 제목·부제·리드문(첫 단락) ${n}세트와 추천안 → 여기서 멈추고 선택을 기다릴 것
+③ 선택(또는 조합·수정)한 안으로 완성한 보도자료 DOCX
+④ 한글 붙여넣기용 TXT
+⑤ 확인 필요 목록(발언자·인용문·일정·수치·연락처)`
+ :`① 보도 유형 판단 결과 ② 제목 후보 3개와 추천안 ③ 완성된 보도자료 DOCX ④ 한글 붙여넣기용 TXT ⑤ 확인 필요 목록(발언자·인용문·일정·수치·연락처)`;
+ return `[보도자료 작성 지침] (기관 실제 보도자료 서식 + 국립국어원 공공언어·보도자료 작성 원칙)
+
+■ 보도자료 기본 정보
+- 기관명: ${q(org)} / 담당부서: ${q(v('orgDept'))} / 담당 팀: ${q(v('prTeam'))}
+- 연락처: ${q(v('prTel'))} / 팩스: F ${q(v('prFax'))}
+- 배포일: 【${fmtDate($('prDate').value)}】
+- 보도 유형: ${type} — ${PR_TYPE[type]}
+- 인용문 발언자: ${v('prSpeaker')||'[확인 필요] (자료에 기관장·부서장 등 발언자가 있으면 사용, 없으면 "[확인 필요] 직위 성명"으로 표시)'}
+
+■ 문서 서식 (DOCX, A4 세로, 아래 순서와 구조를 그대로 따를 것)
+1. 상단 머리 표 (테두리 있는 표)
+   | 담당부서 | ${q(v('orgDept'))} | [로고 위치] ${q(org)} 보도자료 【배포일】 |
+   | 담 당 팀 | ${q(v('prTeam'))} |  (가운데 칸 세로 병합)  |
+   | 연 락 처 | ${q(v('prTel'))} / F ${q(v('prFax'))} |  |
+   - 가운데 칸: 로고 자리는 빈 칸으로 두고 "[로고 위치]"로 표시, 그 옆에 기관명, 아래 크게 "보도자료", 그 아래 【배포일】
+   - 배포일 표기: 【2026. 12. 1.(화)】 형식 (연·월·일 뒤 마침표, 마침표 뒤 띄어쓰기, 0 붙이지 않음)
+2. 제목: 굵고 크게(16~20pt), 1~2줄. 핵심 내용(누가·무엇을)이 바로 드러나게. 필요 시 큰따옴표로 핵심 메시지를 제목화할 수 있음.
+3. 부제: 제목 아래 "- "로 시작하는 1~2줄. 제목에서 못 다룬 대상·규모·혜택·일정을 보완. 빈 부제(- -)는 절대 넣지 말 것.
+4. 본문: 소제목·번호·글머리표 없이 기사체 단락으로만 구성. 단락 사이 한 줄 띄움. 본문 11~12pt, 줄 간격 160% 내외. 분량은 A4 1~2쪽(대략 6~10단락).
+
+■ 본문 구성 (역피라미드: 중요한 내용부터)
+① 리드문(첫 단락): 누가·언제·어디서·무엇을 한 문장에 담고, 기관명으로 시작.
+② 목적·배경: "이번 ~은 ~하기 위해 마련됐다." 형식.
+③ 세부 내용: 프로그램·강좌·일정 등 여러 항목은 "▲항목 ▲항목" 형식으로 나열. 일정이 여러 개면 날짜순으로 단락을 나눔.
+④ 의의·특징: "특히 ~" 단락. 자료에 근거한 내용만 쓸 것.
+⑤ 참여·신청·문의 안내(예고·안내형 필수): 대상, 신청 방법, 비용, 누리집 주소(괄호 병기), 문의 전화.
+⑥ 인용문(마지막 단락): 직위 성명 "첫 문장"며 "둘째 문장"고 말했다/밝혔다. 형식. 협력·주최 기관이 따로 있으면 기관별로 1개씩. 인용문은 자료의 취지 범위에서만 작성하고, 실제 발언이 아니면 문단 끝에 [확인 필요 - 발언 내용 확인]을 붙일 것.
+
+■ 표기·문체 원칙
+- 기사체 평서형 '-다'로 쓰고 3인칭(기관명)을 주어로 함. '~합니다', 감탄문, 이모티콘 금지.
+- 본문 날짜는 "9월 15일(화)", 시각은 "오후 7시 30분", 기간은 "9월 15일(화)부터 18일(금)까지". 배포 연도와 같으면 연도 생략.
+- 행사·사업 정식 명칭은 「 」, 주제·슬로건·강좌명은 ‘ ’, 인용은 “ ”.
+- 인물·기관은 처음 나올 때 "한국미래농업연구원(원장 김대희)"처럼 직위·성명을 밝힘.
+- 외국어 약어는 처음 나올 때 한글 풀이를 앞에 쓰고 약어를 괄호에 넣음. 예: 일본여행업협회(JATA)
+- 쉬운 우리말 사용: 홈페이지→누리집, MOU→업무 협약 등. 어려운 한자어·외국어·외래어는 쉬운 말로 바꿈.
+- 한 문장에 한 가지 내용만 담고 문장을 짧게 씀. 주어와 서술어를 호응시킴.
+- 번역투('~에 있어서', '~을 통해' 남용), 이중 피동('~되어지다'), 명사 나열식 표현을 피함.
+- '최초·최대·유일·획기적' 등 근거 없는 과장·최상급 표현 금지. 수치·금액·인원은 자료 그대로 쓰고 단위를 정확히 표기.
+- 맞춤법·띄어쓰기를 반드시 검토할 것. (예: "주민들게"→"주민들께")
+
+■ 제출 순서
+${submit}`;
+}
+
+/* ---------- 프롬프트 ---------- */
+function common(){
+ const v=id=>$(id).value.trim();
+ return `당신은 지방자치단체 공공홍보 전문 기획자이자 카피라이터, 시각디자이너입니다.
+아래 [사업 자료]를 분석해 바로 게시·인쇄할 수 있는 홍보물을 실제 파일로 제작해 주세요.
+
+[사업 자료]${st.fileName?`\n※ 사업계획서 원본 파일(${st.fileName})을 함께 첨부한 경우 원본을 우선 확인하고, 아래 내용과 다르면 [확인 필요]로 표시하세요.`:''}
+"""
+${v('source')}
+"""
+
+[1단계: 사업정보 추출]
+위 자료에서 다음 항목을 찾아 표로 먼저 정리하세요.
+사업명 / 주관 부서 / 사업 목적·추진 배경 / 주요 사업 내용·혜택 / 대상·참여 자격 / 일정(접수·운영 기간) / 장소 / 신청 방법·제출 서류 / 문의처
+- 자료에 없는 항목은 추측하지 말고 [확인 필요]로 표시하세요.
+- 홍보물에는 이 표에 정리된 내용만 사용하세요.
+
+[기관 정보]
+기관명: ${v('org')||'[확인 필요]'}
+담당 부서: ${v('orgDept')||'[확인 필요]'}
+기관 로고: 제공하지 않음 (필수 제작 원칙 8 참고)
+
+[디자인 설정] (세 항목은 서로 독립적으로 적용, 보도자료·문자 등 텍스트형 결과물에는 적용하지 않음)
+디자인 유형: ${design('dtype')}
+디자인 스타일: ${design('dstyle')}
+컬러: ${design('palette')}`;
+}
+const RULES=`[필수 제작 원칙]
+1. [확인 필요] 표시: 자료에 없는 날짜·금액·자격·혜택·장소·연락처·URL·수치를 쓰거나, 자료를 바탕으로 추정·보완한 문구를 넣을 때는 해당 문구 바로 뒤에 [확인 필요]를 붙이세요. 이 표시는 답변뿐 아니라 이미지·PPTX·문서 등 결과물 안에도 빨간색으로 눈에 띄게 넣어, 담당자가 확인 후 지울 수 있게 하세요.
+2. 홍보물별 개별 파일: 모든 홍보물은 각각 별도 파일로 저장하고 다운로드 링크를 제공하세요. 여러 홍보물을 한 이미지에 합치지 마세요. 파일명 예: 사업명_홍보물명_규격.png
+3. 바로 쓸 수 있는 결과물: 최종본은 설명이나 묘사로 끝내지 말고 실제 이미지와 파일로 만들어 주세요. 지정한 장수·영상 길이를 정확히 지키세요.
+4. 글자 편집 가능한 PPTX: 글자가 들어간 이미지 결과물은 PNG와 함께 PPTX도 제공하세요.
+   - 그림·배경은 글자 없는 이미지로 만들어 PPTX에 넣고, 모든 문구는 편집 가능한 텍스트 상자로 올리세요.
+   - PNG도 같은 배경 위에 같은 문구·위치·크기로 글자를 합성해, PNG와 PPTX가 동일하게 보이게 하세요. (이미지 생성 과정의 한글 깨짐 방지)
+   - 한글 글꼴은 맑은 고딕 등 일반 PC 기본 글꼴을 사용하고, 한글이 깨지지 않았는지 확인하세요.
+5. 규격: 디지털 이미지는 지정 픽셀 크기로 최종 저장하세요. 생성 도구의 출력 크기가 다르면 같은 비율로 생성한 뒤 리사이즈·크롭하세요. 인쇄물은 실제 규격 비율을 정확히 맞추고 재단 여백(사방 3mm)과 안전 여백을 두세요. PPTX 슬라이드 크기도 규격과 같게 하되, 최대 크기(약 142cm)를 넘는 현수막 등은 같은 비율로 축소하고 축소 비율을 지시서에 적으세요.
+6. 지시서와 결과물 일치: 제작 지시서(인쇄·디자인 업체 전달용)는 결과물을 완성한 뒤 그 결과물을 기준으로 작성하세요. 지시서의 문구는 결과물에 실제 들어간 문구를 그대로 옮기세요. 레이아웃(요소별 위치)·색상(HEX)·글꼴·글자 크기·이미지 설명도 실제 결과물과 같아야 합니다. 결과물을 수정하면 지시서도 함께 수정하세요.
+7. 표현: 공공언어 원칙에 따라 쉽고 정확하며 과장 없이 쓰세요. 실존 인물 얼굴, 다른 기관의 로고, 저작권이 있는 캐릭터는 사용하지 마세요.
+8. 로고: 로고 파일은 제공하지 않습니다. 기관 로고를 그리거나 비슷하게 만들지 말고, 로고가 들어갈 자리만 비워 "[로고 위치]"로 표시하세요. PPTX에서는 같은 자리에 점선 빈 상자를 두어 담당자가 원본 로고를 넣을 수 있게 하고, 지시서에 "원본 로고 삽입"을 적으세요.
+9. 캐릭터 일관성: 캐릭터를 사용할 경우 한 번 정한 생김새·색·비율을 모든 시안과 홍보물에서 같게 유지하세요.`;
+function item(t,n){
+ const sp=specOf(t),d=useDraft();
+ return `${n?n+'. ':''}${t} — 규격: ${sp}${d?`\n   ▸ 시안: ${draftForm(t,sp)}\n   ▸ 최종 제출 파일:`:''}\n${deliverables(t,sp).map(x=>'   - '+x).join('\n')}`;
+}
+const extra=types=>(useIcons(types)?'\n\n'+ICON_BLOCK:'')+(useDraft()?'\n\n'+draftRule():'')+(types.includes('보도자료')?'\n\n'+pressGuide():'');
+const CHECKLIST='게시 전 확인 목록 ([확인 필요] 항목 모음, 일정·자격·문의처·공식 명칭·규격·로고 삽입)';
+function buildIntegrated(types){
+ const n=draftN(),L=labels();
+ const s=['먼저 [사업정보 추출표]와 모든 홍보물에 공통으로 쓸 핵심 메시지(헤드카피·서브카피·필수 정보)를 제시하세요.'];
+ if(useIcons(types))s.push('[공통 아이콘 세트]를 만들어 미리보기 PNG와 ZIP 파일을 제공하세요. 따로 확인을 기다리지 말고 다음 단계로 이어가세요. 수정이 필요하면 제가 요청하겠습니다.');
+ if(n)s.push(`1번 홍보물의 시안 ${n}개(${L})와 추천안을 보여 주고 멈추세요.`,
+  '제가 시안을 고르면 그 시안으로 최종 파일과 결과물 기준 제작 지시서를 만들고 멈추세요.',
+  `제가 "다음"이라고 입력하면 다음 홍보물의 시안 ${n}개로 넘어가세요. 마지막 홍보물까지 이 과정을 반복하세요.`,
+  '모든 홍보물에서 사업명·핵심 메시지·사실관계·기관 표기·아이콘·캐릭터를 동일하게 유지하세요. 두 번째 홍보물부터는 앞에서 고른 시안의 색·분위기·글꼴을 기본으로 이어받고, 시안 간 차이는 [시안 원칙]의 방향(정보 배치·요소 크기 비중·헤드카피)으로 두세요.');
+ else s.push('홍보물은 1번부터 하나씩 순서대로 완성해 각각 별도 파일로 제공하세요. 한 응답에서 모두 만들기 어려우면 현재 홍보물까지 완성해 파일을 제공한 뒤 멈추세요. 제가 "다음"이라고 입력하면 이어서 제작하세요.',
+  '홍보물마다 [결과물 파일 → 결과물 기준 제작 지시서] 순서로 작성하세요.',
+  '모든 홍보물에서 사업명·핵심 메시지·사실관계·기관 표기·아이콘·캐릭터를 동일하게 유지하세요.');
+ s.push(`마지막에 전체 파일 목록과 ${CHECKLIST}을 제시하세요.`);
+ return `${common()}
+
+[제작할 홍보물 및 제출 파일]
+${types.map((t,i)=>item(t,i+1)).join('\n')}
+
+${RULES}${extra(types)}
+
+[진행 방식]
+${s.map((x,i)=>`${i+1}. ${x}`).join('\n')}`;
+}
+function buildSingle(t){
+ const n=draftN(),L=labels(),C='①②③④⑤⑥⑦';
+ let s;
+ if(t==='보도자료')s=['사업정보 추출표','[보도자료 작성 지침]의 제출 순서에 따라 작성','게시 전 확인 목록 ([확인 필요] 항목 모음)'];
+ else{
+  s=['사업정보 추출표'];
+  if(useIcons([t]))s.push('[공통 아이콘 세트] 제작 후 미리보기 PNG·ZIP 제공 (첨부한 세트가 있으면 생략하고 그 세트 사용)');
+  if(n)s.push(`이 홍보물의 시안 ${n}개(${L})와 시안별 콘셉트 한 줄·추천안 제시 → 여기서 멈추고 선택을 기다릴 것`,'선택(또는 조합·수정)한 시안으로 최종 파일 제작 후 다운로드 링크 제공');
+  else s.push('이 홍보물에 들어갈 문구 확정 (헤드카피·서브카피·필수 정보, 필요 시 [확인 필요] 표시)','결과물 파일 제작 후 다운로드 링크 제공');
+  s.push('완성된 결과물 기준 제작 지시서 (시각물인 경우)',CHECKLIST);
+ }
+ return `${common()}
+
+[제작할 홍보물]
+${item(t)}
+
+${RULES}${extra([t])}
+
+[진행 순서]
+${s.map((x,i)=>`${C[i]} ${x}`).join('\n')}`;
+}
+
+/* ---------- 출력·복사·저장 ---------- */
+let tt;function toast(msg,warn){const t=$('toast');t.textContent=msg;t.className='show'+(warn?' warn':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return true}catch(e){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}
+}
+const copied=ok=>toast(ok?'클립보드에 저장되었습니다.':'복사가 제한되었습니다. 내용을 직접 선택해 복사해 주세요.',!ok);
+function card(title,text){
+ const d=document.createElement('div');d.className='pcard';
+ d.innerHTML='<div class="phead"><b></b><button class="mini">📋 복사</button></div><pre></pre>';
+ d.querySelector('b').textContent=title;d.querySelector('pre').textContent=text;
+ d.querySelector('button').onclick=async()=>copied(await copyText(text));return d;
+}
+function validate(){
+ if(!$('source').value.trim()){toast('내용을 입력하거나 사업계획서 파일을 첨부해 주세요.',true);return null}
+ const types=selectedTypes();if(!types.length){toast('홍보물 종류를 한 가지 이상 선택해 주세요.',true);return null}
+ return types;
+}
+$('genAll').onclick=async()=>{
+ const types=validate();if(!types)return;const p=buildIntegrated(types);
+ $('output').replaceChildren(card('🌈 통합 프롬프트',p));copied(await copyText(p));
+};
+$('genEach').onclick=async()=>{
+ const types=validate();if(!types)return;
+ $('output').replaceChildren(...types.map((t,i)=>card(`🎀 ${i+1}. ${t}`,buildSingle(t))));
+ const ok=await copyText(buildSingle(types[0]));
+ toast(ok?`클립보드에 저장되었습니다. (1번 ${types[0]}) 나머지는 카드별 복사 버튼을 눌러주세요.`:'복사가 제한되었습니다. 카드의 복사 버튼을 이용해 주세요.',!ok);
+};
+$('download').onclick=()=>{
+ const types=validate();if(!types)return;
+ const line='='.repeat(40);
+ let txt=`${line}\n[통합 프롬프트]\n${line}\n${buildIntegrated(types)}\n\n`;
+ types.forEach((t,i)=>txt+=`${line}\n[개별 프롬프트 ${i+1}] ${t}\n${line}\n${buildSingle(t)}\n\n`);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+ a.download=`홍보물_프롬프트_${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ toast('통합·개별 프롬프트를 TXT로 저장했습니다.');
+};
+
+/* ---------- 기관 설정 (CI 컬러 포함, 자동 불러오기) ---------- */
+const PROFILE=['org','orgDept','prTeam','prTel','prFax','ci0','ci1','ci2','ci3'];
+$('saveProfile').onclick=()=>{localStorage.setItem('promoProfile',JSON.stringify(Object.fromEntries(PROFILE.map(k=>[k,$(k).value]))));$('profileStatus').textContent='기관명·부서·CI 컬러·보도자료 담당팀·연락처를 이 브라우저에 저장했습니다.'};
+function loadProfile(silent){
+ const d=JSON.parse(localStorage.getItem('promoProfile')||'null');
+ if(!d){if(!silent)$('profileStatus').textContent='저장된 기관 설정이 없습니다.';return}
+ PROFILE.forEach(k=>{if(d[k])$(k).value=d[k]});refreshCI();
+ $('profileStatus').textContent='저장한 기관 설정을 불러왔습니다.';
+}
+$('loadProfile').onclick=()=>loadProfile(false);
+loadProfile(true);
+
+/* ---------- 파일 추출 ---------- */
+async function readFile(file){
+ const ext=file.name.split('.').pop().toLowerCase();$('fileStatus').textContent='파일을 읽는 중입니다...';
+ try{
+  let text='';
+  if(ext==='txt')text=await file.text();
+  else if(ext==='docx'){if(!window.mammoth)throw Error('DOCX 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');text=(await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value}
+  else if(ext==='pdf'){if(!window.pdfjsLib)throw Error('PDF 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=[];for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();pages.push(c.items.map(x=>x.str).join(' '))}text=pages.join('\n')}
+  else if(ext==='hwpx'){if(!window.JSZip)throw Error('HWPX 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');const zip=await JSZip.loadAsync(await file.arrayBuffer());const names=Object.keys(zip.files).filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort();const chunks=[];for(const n of names){const doc=new DOMParser().parseFromString(await zip.files[n].async('text'),'text/xml');chunks.push([...doc.getElementsByTagName('*')].filter(e=>e.localName==='t').map(e=>e.textContent).join(' '))}text=chunks.join('\n')}
+  else if(ext==='hwp')throw Error('HWP 파일은 브라우저에서 추출하기 어렵습니다. 한글에서 HWPX 또는 DOCX로 저장한 뒤 첨부해 주세요.');
+  else throw Error('지원하지 않는 파일 형식입니다.');
+  if(!text.trim())throw Error('추출된 텍스트가 없습니다. 스캔 PDF라면 OCR 처리 후 내용을 붙여넣어 주세요.');
+  const cur=$('source').value.trim();$('source').value=cur?cur+'\n\n'+text:text;st.fileName=file.name;
+  $('fileStatus').textContent=`✅ 추출 완료: ${text.length.toLocaleString()}자가 내용입력 칸에 추가되었습니다.`;
+ }catch(e){$('fileStatus').textContent=e.message}
+}
+$('file').addEventListener('change',e=>{if(e.target.files[0])readFile(e.target.files[0])});
+</script>
+</body>
+</html>

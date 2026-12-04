@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>눈감아 - 초과근무수당 정산</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+  :root { --primary:#1e40af; --primary-light:#eff6ff; --border:#cbd5e1; --bg:#f8fafc; --text:#1e293b; }
+  * { box-sizing:border-box; font-family:'Malgun Gothic','맑은 고딕',sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); font-size:13px; }
+  header { background:var(--primary); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:18px; } header .sub { font-size:12px; opacity:.9; margin-top:3px; }
+  .container { max-width:1520px; margin:0 auto; padding:16px; }
+  .tabs { display:flex; gap:6px; border-bottom:2px solid var(--primary); margin-bottom:16px; flex-wrap:wrap; }
+  .tab-btn { padding:9px 16px; border:1px solid var(--border); border-bottom:none; background:#e2e8f0; color:#334155; cursor:pointer; font-weight:600; border-radius:6px 6px 0 0; }
+  .tab-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .tab-btn.badge-warn::after { content:" !"; color:#fde047; font-weight:900; }
+  .panel { display:none; background:#fff; border:1px solid var(--border); border-radius:0 6px 6px 6px; padding:18px; }
+  .panel.active { display:block; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .card { border:1px solid var(--border); border-radius:6px; padding:14px; }
+  .card h3 { margin:0 0 10px; font-size:14px; color:var(--primary); border-bottom:1px solid #e2e8f0; padding-bottom:6px; }
+  .form-row { display:flex; gap:10px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .path-guide { margin:-2px 0 10px 0; font-size:11.5px; color:#475569; line-height:1.45; }
+  .req-star { color:#dc2626; font-weight:700; font-size:11px; vertical-align:super; margin-left:1px; }
+  label { font-weight:600; min-width:90px; color:#475569; }
+  input[type="text"], input[type="number"], select { padding:6px 8px; border:1px solid #94a3b8; border-radius:4px; font-size:13px; }
+  input[type="file"] { font-size:12px; }
+  .btn { padding:7px 14px; border:none; border-radius:4px; cursor:pointer; font-weight:600; font-size:13px; display:inline-flex; align-items:center; gap:5px; }
+  .btn-primary { background:var(--primary); color:#fff; } .btn-success { background:#16a34a; color:#fff; }
+  .btn-danger { background:#dc2626; color:#fff; } .btn-outline { background:#fff; border:1px solid #94a3b8; color:#334155; }
+  .btn-sm { padding:4px 8px; font-size:12px; }
+  .table-wrap { overflow-x:auto; max-height:620px; border:1px solid var(--border); }
+  table { border-collapse:collapse; width:100%; font-size:12px; white-space:nowrap; }
+  th, td { border:1px solid #cbd5e1; padding:6px 8px; text-align:center; }
+  th { background:#f1f5f9; font-weight:700; position:sticky; top:0; z-index:2; }
+  .text-right { text-align:right; } .text-left { text-align:left; }
+  .bg-green-formula { background:#dcfce7 !important; font-weight:600; }
+  .bg-cur { background:#fef9c3 !important; font-weight:700; }
+  .bg-warn { background:#fef3c7 !important; }
+  .row-excluded td { background:#f1f5f9; color:#94a3b8; }
+  .badge { padding:2px 6px; border-radius:4px; font-size:11px; font-weight:700; }
+  .badge-err { background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; cursor:pointer; }
+  .badge-ok { background:#dcfce7; color:#166534; } .badge-hyuneop { background:#e0e7ff; color:#3730a3; }
+  .rate-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .rate-item { background:var(--primary-light); padding:8px; border-radius:4px; border:1px solid #bfdbfe; }
+  .rate-item span { display:block; font-size:11px; font-weight:700; color:var(--primary); margin-bottom:4px; }
+  .rate-item input { width:100%; text-align:right; font-weight:700; }
+  .cell-edit { width:64px; text-align:center; padding:3px 4px !important; border:1px solid #cbd5e1 !important; border-radius:3px; font-size:12px !important; }
+  .cell-edit.wide { width:170px; text-align:left; }
+  .cell-edit.edited { background:#fef3c7; border-color:#d97706 !important; font-weight:700; }
+  .cell-edit.pending { background:#ffedd5 !important; border:2px solid #ea580c !important; font-weight:700; }
+  .alert-box { padding:10px 14px; border-radius:6px; margin-bottom:12px; font-size:12.5px; line-height:1.5; }
+  .alert-info { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; }
+  .alert-warn { background:#fffbeb; border:1px solid #fde68a; color:#92400e; }
+  .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:999; justify-content:center; align-items:center; padding:16px; }
+  .modal-backdrop.open { display:flex; }
+  .modal-box { background:#fff; border-radius:8px; max-width:840px; width:100%; max-height:88vh; display:flex; flex-direction:column; }
+  .modal-header { padding:14px 18px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; }
+  .modal-header h3 { margin:0; font-size:15px; color:var(--primary); }
+  .modal-body { padding:16px 18px; overflow-y:auto; } .modal-footer { padding:10px 18px; border-top:1px solid #e2e8f0; text-align:right; }
+  .summary-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .summary-tile { background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:8px 10px; text-align:center; }
+  .summary-tile .lbl { font-size:11px; color:#64748b; } .summary-tile .val { font-size:15px; font-weight:700; margin-top:2px; }
+  .compare-cell { white-space:normal !important; text-align:left !important; line-height:1.55; background:#eff6ff !important; color:#1e3a8a; padding:12px 14px !important; font-size:12.5px; }
+</style>
+<style id="shared-pastel-design">
+*{box-sizing:border-box} body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)!important;color:#5d5266!important}
+header{border-radius:0 0 22px 22px!important;background:linear-gradient(120deg,#f3dce8,#e7e0f7 58%,#dff2eb)!important;color:#5c4d67!important;box-shadow:0 8px 22px #c9b4cf22!important}
+button,.btn,.tab,.tab-btn,input,select,textarea{border-radius:12px!important} button{transition:transform .15s,box-shadow .15s} button:hover{box-shadow:0 5px 14px #c9b4cf33}
+.panel,.card,.box,.section,.modal,.modal-content,.sheet,.wrap{border-radius:18px!important;box-shadow:0 8px 22px #c9b4cf22!important}
+input,select,textarea{border:1px solid #e6d5e4!important;background:#fffdfd!important} input:focus,select:focus,textarea:focus{outline:none!important;border-color:#d99fbd!important;box-shadow:0 0 0 3px #d99fbd33!important}
+button.primary,button.active,.tab.active,.tab-btn.active{background:#d99fbd!important;color:#fff!important;border-color:#d99fbd!important}
+th{background:#f6edf5!important;color:#68536c!important}
+</style><style id="shared-shell-design">
+ body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)!important;color:#5d5266!important}
+ button,input,select,textarea{border-radius:12px!important}button{transition:transform .15s,box-shadow .15s}button:hover{box-shadow:0 5px 14px #c9b4cf33}
+ .panel,.card,.pastel-card,.modal-box,.box,.section{border-radius:18px!important;box-shadow:0 8px 22px #c9b4cf22!important}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#e6d5e4!important;background:#fffdfd!important}
+ th{background:#f6edf5!important;color:#68536c!important}
+ #home-link{position:fixed;left:14px;bottom:14px;z-index:9999;background:#fff;border:1px solid #eaddeb;border-radius:14px;padding:10px 15px;color:#785f79;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #c9b4cf44;font-family:'Noto Sans KR',sans-serif;font-size:14px}
+ @media print{#home-link{display:none!important}}
+</style></head>
+<body><a id="home-link" href="index.html">← 처음 화면</a>
+
+<header>
+  <div>
+    <h1>초과근무수당 지급조서 자동생성 시스템</h1>
+    <div class="sub">개인별근무상황내역, 초과근무정산내역, 지난달 지급조서 파일을 등록하고, 오른쪽 상단의 엑셀 다운로드 클릭</div>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-outline" onclick="resetAll()">기본값 초기화</button>
+    <button class="btn btn-success" id="btn-export-excel" onclick="exportFullExcel()">📥 최종 지급조서 엑셀(.xlsx) 다운로드</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-upload', this)">1. 자료 업로드 및 기본설정</button>
+    <button class="tab-btn" onclick="switchTab('tab-staff', this)">2. 직원정보 관리 (고유식별번호)</button>
+    <button class="tab-btn" onclick="switchTab('tab-pay1', this)">3. 붙임1 지급조서(일반)</button>
+    <button class="tab-btn" id="btn-tab-pay2" style="display:none;" onclick="switchTab('tab-pay2', this)">3-2. 붙임1 지급조서(현업)</button>
+    <button class="tab-btn" id="btn-tab-work" onclick="switchTab('tab-work', this)">4. 별지4 근무내역 (복무검증)</button>
+    <button class="tab-btn" onclick="switchTab('tab-history', this)">5. 개인별현황 (누적/분할)</button>
+    <button class="tab-btn" onclick="switchTab('tab-nh', this)">6. 농협통보 (계좌이체)</button>
+    <button class="tab-btn" onclick="switchTab('tab-bank', this)">7. 참고1 (은행코드)</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="tab-upload" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h3>① 기본 정보 및 급수별 지급단가 설정</h3>
+        <div class="form-row">
+          <label>대상 연도 / 월</label>
+          <input type="number" id="cfg-year" placeholder="연도" style="width:75px;"> 년
+          <input type="number" id="cfg-month" placeholder="월" min="1" max="12" style="width:60px;" onchange="autoSplit(); recalculateAll()"> 월
+          <label style="min-width:70px; margin-left:10px;">지급 구분</label>
+          <select id="cfg-split" onchange="recalculateAll()">
+            <option value="full">월 전체 (단일 지급)</option>
+            <option value="part1">1차분 지급 (월 분할)</option>
+            <option value="part2">2차분 지급 (월 분할)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>부서명</label>
+          <input type="text" id="cfg-dept" placeholder="예: 시립도서관" style="width:140px;" onchange="recalculateAll()">
+          <label style="min-width:85px;">부서장 직·성명</label>
+          <input type="text" id="cfg-chief" placeholder="예: 시립도서관 관장 김혜경" style="width:180px;" onchange="recalculateAll()">
+        </div>
+        <div class="form-row">
+          <label>수신처 (근무내역)</label>
+          <input type="text" id="cfg-receiver" placeholder="예: 자치행정과장" style="width:140px;">
+        </div>
+        <div class="form-row">
+          <label>업무담당자 직급</label>
+          <input type="text" id="cfg-mgr-rank" placeholder="예: 지방사서주사보" style="width:140px;">
+          <label style="min-width:85px;">담당자 성명</label>
+          <input type="text" id="cfg-mgr-name" placeholder="예: 서현정" style="width:180px;">
+        </div>
+        <div class="alert-box alert-info" style="margin:6px 0 0;">
+          • 부서장(관장)과 사무관(5급 이상)은 지급 대상이 아니므로 <b>모든 시트에서 자동 제외</b>되고, 지급조서 상단 부서명 옆에만 부서장 이름이 들어갑니다.<br>
+          • 시간외는 <b>개인별 월 57시간 한도</b>가 적용됩니다.
+        </div>
+        <div style="margin-top:10px;">
+          <label style="display:block; margin-bottom:6px;">급수별 초과근무수당 단가 (원) <small style="font-weight:400;color:#64748b;">— 비우면 기본 단가가 자동 입력됩니다</small></label>
+          <div class="rate-grid">
+            <div class="rate-item"><span>6급 단가</span><input type="text" inputmode="numeric" id="rate-6" oninput="formatMoneyInput(this)" onchange="fillDefaultRates(); recalculateAll()"></div>
+            <div class="rate-item"><span>7급 단가</span><input type="text" inputmode="numeric" id="rate-7" oninput="formatMoneyInput(this)" onchange="fillDefaultRates(); recalculateAll()"></div>
+            <div class="rate-item"><span>8급 단가</span><input type="text" inputmode="numeric" id="rate-8" oninput="formatMoneyInput(this)" onchange="fillDefaultRates(); recalculateAll()"></div>
+            <div class="rate-item"><span>9급 단가</span><input type="text" inputmode="numeric" id="rate-9" oninput="formatMoneyInput(this)" onchange="fillDefaultRates(); recalculateAll()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>② 인사랑 추출 엑셀 파일 업로드 및 엑셀 양식 등록</h3>
+        <div class="alert-box alert-info">
+          • <b>개인별근무상황내역</b>과 <b>초과근무정산내역</b>을 올리면 직원정보에 자동 반영됩니다.<br>
+          • 다운로드 시 <b>3) 지난달 지급조서가 있으면 그 파일</b>을, 없으면 <b>4) 빈 서식</b>을 양식으로 사용합니다. 개인별현황의 월 구성도 같은 기준을 따릅니다.
+        </div>
+        <div class="form-row">
+          <label style="min-width:155px;">1) 개인별근무상황내역<sup class="req-star">*</sup></label>
+          <input type="file" id="file-leave" accept=".xls,.xlsx" onchange="handleLeaveUpload(event)">
+          <span id="status-leave" class="badge">미업로드</span>
+        </div>
+        <div class="path-guide">
+          경로: <b>인사랑 &gt; 휴가관리 &gt; 근무내역통계조회 &gt; 개인별근무상황내역조회</b>에서 기간 지정, <b>출장 체크해제</b>, 결재상태 <b>'결재완료'</b>로 조회 후 <b>'내역출력'이 아닌 '엑셀받기'</b>로 내려받은 파일
+        </div>
+        <div class="form-row">
+          <label style="min-width:155px;">2) 초과근무정산내역<sup class="req-star">*</sup></label>
+          <input type="file" id="file-overtime" accept=".xls,.xlsx" onchange="handleOvertimeUpload(event)">
+          <span id="status-overtime" class="badge">미업로드</span>
+        </div>
+        <div class="path-guide">
+          경로: <b>인사랑 &gt; 근무상황관리 &gt; 초과근무내역관리 &gt; 초과근무정산관리</b>에서 <b>실적연월</b> 설정 및 조회 후 <b>엑셀다운로드</b>한 파일
+        </div>
+        <hr style="border:none; border-top:1px dashed #cbd5e1; margin:12px 0;">
+        <div class="form-row">
+          <label style="min-width:155px;">3) 지난달 지급조서<sup class="req-star">*</sup><br><small style="font-weight:400;color:#64748b;">(.xlsx / 있으면 최우선 적용)</small></label>
+          <input type="file" id="file-prev-report" accept=".xlsx" onchange="handlePrevReportUpload(event)">
+          <span id="status-prev" class="badge">선택사항</span>
+        </div>
+        <div class="form-row">
+          <label style="min-width:155px;">4) 엑셀 양식 등록 (빈 서식)<br><small style="font-weight:400;color:#64748b;">(.xlsx / 최초 1회)</small></label>
+          <input type="file" id="file-template" accept=".xlsx" onchange="handleTemplateUpload(event)">
+          <span id="status-template" class="badge">선택사항</span>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="recalculateAll()">🔄 데이터 전체 재계산 및 검증 실행</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>③ 정상출근일수(15일 미만) 기본시간 자동 환산 기준표</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>출근일수</th><th>15일 이상</th><th>14일</th><th>13일</th><th>12일</th><th>11일</th><th>10일</th><th>9일</th><th>8일</th><th>7일</th><th>6일</th><th>5일</th><th>4일</th><th>3일</th><th>2일</th><th>1일</th><th>0일</th></tr></thead>
+          <tbody>
+            <tr><th>인정시간</th><td>10시간</td><td>9시간 20분</td><td>8시간 40분</td><td>8시간</td><td>7시간 20분</td><td>6시간 40분</td><td>6시간</td><td>5시간 20분</td><td>4시간 40분</td><td>4시간</td><td>3시간 20분</td><td>2시간 40분</td><td>2시간</td><td>1시간 20분</td><td>40분</td><td>0시간</td></tr>
+            <tr><th>계산수치</th><td>10</td><td>9.33</td><td>8.67</td><td>8</td><td>7.33</td><td>6.67</td><td>6</td><td>5.33</td><td>4.67</td><td>4</td><td>3.33</td><td>2.67</td><td>2</td><td>1.33</td><td>0.67</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="tab-staff" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="margin:0;">직원정보 마스터 (인사랑 추출자료 자동 연동 + 개별/일괄 수정)</h3>
+        <small style="color:#64748b;">※ 회색 행 = 지급 제외 대상 / <b style="color:#b45309;">노란 칸 = 입력이 필요한 정보</b> (수정 후 [💾 변경사항 저장 및 반영])</small>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="downloadStaffTemplate()">📤 직원정보 엑셀 양식 받기</button>
+        <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">📥 직원정보 일괄 업로드
+          <input type="file" accept=".xls,.xlsx" style="display:none;" onchange="uploadStaffExcel(event)"></label>
+        <button class="btn btn-primary btn-sm" onclick="addStaffRow()">+ 직원 개별 추가</button>
+        <button class="btn btn-success btn-sm" onclick="saveStaffToLocal()">💾 변경사항 저장 및 반영</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="tbl-staff">
+        <thead><tr><th>정렬순서</th><th>고유식별번호*</th><th>성명*</th><th>소속</th><th>직급(표기용)*<br><small>(예: 행정6급)</small></th><th>급수*</th><th>구분*</th>
+          <th>은행코드*</th><th>계좌번호*</th><th>생년월일(8자리)*</th><th>현업근무기간 메모</th><th>지급제외</th><th>관리</th></tr></thead>
+        <tbody id="tbody-staff"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="tab-pay1" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0;" id="title-pay1">[붙임1서식] 초과근무수당지급조서 (일반)</h3>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span style="font-size:12px; color:#475569;">* 시간외 월 57시간 한도 / 10원 미만 절사 / 값을 고친 뒤 <b>[✔ 수정]</b>을 눌러 저장 (주황 = 저장 전, 노랑 = 저장됨)</span>
+        <button class="btn btn-primary btn-sm" onclick="saveEdits('pay')">✔ 수정</button>
+        <button class="btn btn-outline btn-sm" onclick="resetEdits('pay')">수정값 초기화</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="tbl-pay1"></table></div>
+  </div>
+
+  <!-- TAB 3-2 -->
+  <div id="tab-pay2" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0;" id="title-pay2">[붙임1서식] 초과근무수당지급조서 (현업)</h3>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span style="font-size:12px; color:#475569;">* 엑셀에서는 지급조서 시트에 일반 다음 순서로 들어갑니다</span>
+        <button class="btn btn-primary btn-sm" onclick="saveEdits('pay')">✔ 수정</button>
+        <button class="btn btn-outline btn-sm" onclick="resetEdits('pay')">수정값 초기화</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="tbl-pay2"></table></div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="tab-work" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0;">[별지 제4호 서식] 월중 개인별 초과근무내역 통보</h3>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <div id="work-verify-summary"></div>
+        <button class="btn btn-primary btn-sm" onclick="saveEdits('work')">✔ 수정</button>
+        <button class="btn btn-outline btn-sm" onclick="resetEdits('work')">수정값 초기화</button>
+      </div>
+    </div>
+    <div class="alert-box alert-warn">
+      • <b>복무 검증</b>: <b>휴가일수</b>와 <b>사용내역 일수의 합</b>(예: 연가2, 병가1 → 3일)이 다르면 <b>[확인필요]</b>로 표시됩니다. 🔍를 누르면 근무상황내역의 날짜별 내역을 볼 수 있습니다.<br>
+      • 휴가일수·사용내역 등을 고친 뒤 <b>[✔ 수정]</b>을 누르면 저장되고 다시 검증합니다. <b>확인필요가 모두 해소되어야 엑셀이 생성됩니다.</b>
+    </div>
+    <div class="table-wrap"><table id="tbl-work"></table></div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div id="tab-history" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h3 style="margin:0;">개인별초과근무수당 지급현황 (연간 누적 및 분할 관리)</h3>
+        <small style="color:#64748b;" id="hist-note"></small>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="addPromotionSplitRow()">+ 승진/구분 변경 행 추가</button>
+    </div>
+    <div class="table-wrap"><table id="tbl-history"></table></div>
+  </div>
+
+  <!-- TAB 6 -->
+  <div id="tab-nh" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">농협통보 (대량이체 양식)</h3>
+      <div id="nh-summary" style="font-weight:700; color:var(--primary);"></div>
+    </div>
+    <div class="table-wrap"><table id="tbl-nh"></table></div>
+  </div>
+
+  <!-- TAB 7 -->
+  <div id="tab-bank" class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0;">참고1 (은행코드 표)</h3>
+      <div style="display:flex; gap:8px;">
+        <label class="btn btn-primary btn-sm" style="margin:0; cursor:pointer;">📥 은행코드 엑셀 업로드로 일괄 수정
+          <input type="file" accept=".xls,.xlsx" style="display:none;" onchange="uploadBankCodeExcel(event)"></label>
+        <button class="btn btn-outline btn-sm" onclick="resetDefaultBankCodes()">기본 코드표 복원</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="tbl-bank"></table></div>
+  </div>
+</div>
+
+<div id="verify-modal" class="modal-backdrop" onclick="if(event.target===this) closeVerifyModal()">
+  <div class="modal-box">
+    <div class="modal-header"><h3 id="modal-title">복무 검증 세부내역</h3><button class="btn btn-outline btn-sm" onclick="closeVerifyModal()">✕ 닫기</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer"><button class="btn btn-primary btn-sm" onclick="closeVerifyModal()">확인</button></div>
+  </div>
+</div>
+
+<script>
+// ==================== 1. 기본 데이터 ====================
+const DEFAULT_BANK_CODES = [
+  ["001:한국은행","051:기타 외국계은행(중국 교통은행 등)","093:한국주택금융공사","287:메리츠종합금융증권"],
+  ["002:산업은행","052:모간스탠리은행","094:서울보증보험","289:NH투자증권"],
+  ["003:기업은행","054:HSBC은행","209:유안타증권","290:부국증권"],
+  ["004:국민은행","055:도이치은행","218:KB증권","291:신영증권"],
+  ["007:수협은행","056:알비에스피엘씨은행","238:미래에셋대우","292:케이프투자증권"],
+  ["008:수출입은행","057:제이피모간체이스은행","240:삼성증권",""],
+  ["011:농협은행","058:미즈호은행","243:한국투자증권",""],
+  ["012:지역 농축협","059:미쓰비시도쿄UFJ은행","247:우리투자증권",""],
+  ["020:우리은행","060:BOA은행","261:교보증권",""],
+  ["023:SC제일은행","061:비엔피파리바은행","262:하이투자증권",""],
+  ["027:한국씨티은행","062:중국공상은행","263:현대차투자증권",""],
+  ["031:대구은행","063:중국은행","264:키움증권",""],
+  ["032:부산은행","064:산림조합중앙회","265:이베스트투자증권",""],
+  ["034:광주은행","065:대화은행","266:SK증권",""],
+  ["035:제주은행","071:우체국","267:대신증권",""],
+  ["037:전북은행","076:신용보증기금","268:메리츠종합금융증권",""],
+  ["039:경남은행","077:기술보증기금","269:한화투자증권",""],
+  ["045:새마을금고중앙회","081:KEB하나은행","270:하나금융투자",""],
+  ["048:신협","088:신한은행","278:신한금융투자",""],
+  ["050:상호저축은행","089:케이뱅크","279:DB금융투자",""],
+  ["","090:카카오뱅크","280:유진투자증권",""]
+];
+const BASE_HOUR_TABLE = {
+  14:{dec:9.33,text:"9시간 20분"}, 13:{dec:8.67,text:"8시간 40분"}, 12:{dec:8,text:"8시간"}, 11:{dec:7.33,text:"7시간 20분"},
+  10:{dec:6.67,text:"6시간 40분"}, 9:{dec:6,text:"6시간"}, 8:{dec:5.33,text:"5시간 20분"}, 7:{dec:4.67,text:"4시간 40분"},
+  6:{dec:4,text:"4시간"}, 5:{dec:3.33,text:"3시간 20분"}, 4:{dec:2.67,text:"2시간 40분"}, 3:{dec:2,text:"2시간"},
+  2:{dec:1.33,text:"1시간 20분"}, 1:{dec:0.67,text:"40분"}, 0:{dec:0,text:"0시간"}
+};
+const DEFAULT_RATES = { 6: 13692, 7: 12368, 8: 12113, 9: 10949 };
+const OT_LIMIT = 57;   // 개인별 시간외 월 한도
+
+// ==================== 엑셀 양식 인식 설정 ====================
+const SHEET_KEYS  = { pay:/지급조서/, work:/근무내역/, hist:/개인별현황/, nh:/농협/, bank:/은행코드/ };
+const SHEET_LABEL = { pay:'지급조서', work:'근무내역', hist:'개인별현황', nh:'농협통보', bank:'참고1(은행코드)' };
+const HEADER_SPECS = {
+  pay:  { no:/^연번$/, rank:/^직$/, name:/^성명$/, rate:/^(지급)?단가/, base:/^기본시간$/, ot:/^시간외$/, total:/^계$/,
+          amount:/^지급액/, bank:/^은행코드$/, account:/^계좌번호$/, general:/^일반\(정액분미포함\)$/ },
+  work: { no:/^연번$/, dept:/^소속$/, rank:/^직급$/, name:/^성명$/, ot:/^시간외/, night:/^야간/, holiday:/^휴일/,
+          actual:/^출근/, leave:/^휴가일수$/, leaveDesc:/^사용내역$/, workDays:/^근무일수$/ },
+  hist: { no:/^연번$/, rank:/^직$/, name:/^성명$/, gubun:/^구분/ },
+  nh:   { bank:/^금융기관명$/, account:/^입금계좌번호$/, amount:/^입금금액$/, name:/^채주명$/, memo:/^입금계좌적요$/,
+          uid:/^고유식별번호$/, type:/^입금유형$/, birth:/^생년월일$/ }
+};
+const DEFAULT_COLS = {
+  pay:  { no:1, rank:2, name:3, rate:4, base:5, ot:6, total:7, amount:8, bank:9, account:10, general:11 },
+  work: { no:3, dept:4, rank:5, name:6, ot:7, night:8, holiday:9, actual:10, leave:11, leaveDesc:12, workDays:13 },
+  hist: { no:1, rank:2, name:3, gubun:4 },
+  nh:   { bank:1, account:2, amount:3, name:4, memo:5, uid:6, type:7, birth:8 }
+};
+const DEFAULT_HEADER_ROW = { pay:4, work:4, hist:4, nh:2 };
+const END_MARK = { pay:/확인자|은행명|작성요령/, work:/위내용|확인자|작성요령/, hist:/작성요령/, nh:/^확인$/ };
+const FILL_GENERAL_COL = true;
+const EXCLUDE_RANK_RE = /사무관|관장|과장|부서장|(^|\D)[1-5]급/;
+const REQUIRED_STAFF = [['id','고유식별번호'], ['rankLabel','직급'], ['bankCode','은행코드'], ['account','계좌번호'], ['birth','생년월일']];
+
+const TPL_KEY = 'ot_template_xlsx', TPL_NAME_KEY = 'ot_template_name';
+const PREV_KEY = 'ot_prev_xlsx', PREV_NAME_KEY = 'ot_prev_name';
+const CFG_KEY = 'ot_cfg', HIST_STRUCT_KEY = 'ot_hist_struct';
+const PAY_EDIT_KEY = 'ot_pay_edits', WORK_EDIT_KEY = 'ot_work_edits';
+const CFG_IDS = ['cfg-year','cfg-month','cfg-split','cfg-dept','cfg-chief','cfg-receiver','cfg-mgr-rank','cfg-mgr-name','rate-6','rate-7','rate-8','rate-9'];
+const DEFAULT_HIST_COLS = Array.from({ length: 12 }, (_, i) => ({ key: `${i+1}_full`, label: `${i+1}월`, month: i + 1, isSum: false }));
+
+let staffList = JSON.parse(localStorage.getItem('ot_staff_list') || '[]');
+let bankCodeRows = JSON.parse(localStorage.getItem('ot_bank_codes') || 'null') || JSON.parse(JSON.stringify(DEFAULT_BANK_CODES));
+let histStruct = JSON.parse(localStorage.getItem(HIST_STRUCT_KEY) || 'null');
+let overtimeRaw = [], leaveRaw = [], historyRows = [];
+let computedGeneral = [], computedHyuneop = [], computedWork = [], computedNH = [];
+let payEdits = JSON.parse(localStorage.getItem(PAY_EDIT_KEY) || '{}');
+let workEdits = JSON.parse(localStorage.getItem(WORK_EDIT_KEY) || '{}');
+let pending = { pay: {}, work: {} };   // 저장 전 수정값
+let tplMem = null, prevMem = null;
+const clone = o => (o === null || o === undefined) ? o : JSON.parse(JSON.stringify(o));
+const nsp = s => String(s || '').replace(/\s+/g, '');
+const spaceName = s => nsp(s).split('').join(' ');
+
+// ==================== 2. 초기화 / 설정 저장 ====================
+window.onload = () => {
+  loadCfg(); fillDefaultRates();
+  renderStaffTable(); renderBankCodeTable(); syncHistoryWithStaff();
+  updateTemplateBadge(); updatePrevBadge(); recalculateAll();
+};
+document.addEventListener('change', e => { if (CFG_IDS.includes(e.target.id)) saveCfg(); });
+
+function saveCfg() { const o = {}; CFG_IDS.forEach(id => o[id] = document.getElementById(id).value); localStorage.setItem(CFG_KEY, JSON.stringify(o)); }
+function loadCfg() { const o = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); CFG_IDS.forEach(id => { if (o[id] !== undefined) document.getElementById(id).value = o[id]; }); }
+const cfg = id => document.getElementById(id).value.trim();
+
+function fillDefaultRates() {
+  Object.keys(DEFAULT_RATES).forEach(g => {
+    const el = document.getElementById(`rate-${g}`);
+    if (el && !String(el.value).replace(/[^\d]/g, '')) el.value = DEFAULT_RATES[g].toLocaleString('ko-KR');
+  });
+  saveCfg();
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (!btn) btn = document.querySelector(`.tab-btn[onclick*="'${tabId}'"]`);
+  if (btn) btn.classList.add('active');
+}
+
+function persistEdits() {
+  localStorage.setItem(PAY_EDIT_KEY, JSON.stringify(payEdits));
+  localStorage.setItem(WORK_EDIT_KEY, JSON.stringify(workEdits));
+}
+function clearAllEdits() { payEdits = {}; workEdits = {}; pending = { pay: {}, work: {} }; persistEdits(); }
+
+function resetAll() {
+  if (!confirm('입력한 모든 내용(직원정보, 업로드 자료, 지난달 지급조서, 설정값, 수정값)을 지우고 빈 상태로 초기화하시겠습니까?')) return;
+  const delTpl = confirm('등록한 엑셀 양식(빈 서식)도 삭제할까요?\n[취소]를 누르면 양식은 유지됩니다.');
+  ['ot_staff_list', CFG_KEY, PREV_KEY, PREV_NAME_KEY, HIST_STRUCT_KEY].forEach(k => localStorage.removeItem(k));
+  if (delTpl) { localStorage.removeItem(TPL_KEY); localStorage.removeItem(TPL_NAME_KEY); tplMem = null; }
+  staffList = []; overtimeRaw = []; leaveRaw = []; historyRows = []; prevMem = null; histStruct = null;
+  clearAllEdits();
+  CFG_IDS.forEach(id => { const el = document.getElementById(id); el.value = el.tagName === 'SELECT' ? 'full' : ''; });
+  fillDefaultRates();
+  ['file-leave','file-overtime','file-template','file-prev-report'].forEach(id => document.getElementById(id).value = '');
+  setBadge('status-leave', '미업로드', ''); setBadge('status-overtime', '미업로드', '');
+  if (!delTpl) restoreStructFromTemplate();
+  renderStaffTable(); updateTemplateBadge(); updatePrevBadge(); recalculateAll();
+  alert('초기화되었습니다.');
+}
+function setBadge(id, text, cls) { const b = document.getElementById(id); b.textContent = text; b.className = 'badge ' + cls; }
+function formatMoneyInput(el) { const d = el.value.replace(/[^\d]/g, ''); el.value = d ? Number(d).toLocaleString('ko-KR') : ''; }
+
+// ==================== 3. 지급 제외 판정 ====================
+function chiefName() { const p = cfg('cfg-chief').split(/\s+/).filter(Boolean); return p.length ? nsp(p[p.length - 1]) : ''; }
+function autoExcluded(s) {
+  if (!s) return false;
+  if (EXCLUDE_RANK_RE.test(`${s.rankLabel || ''} ${s.insaRank || ''}`)) return true;
+  if (Number(s.grade) && Number(s.grade) <= 5) return true;
+  const cn = chiefName();
+  return !!(cn && cn.length >= 2 && nsp(s.name) === cn);
+}
+function isExcluded(s) { return !!(s && (s.exclude || autoExcluded(s))); }
+function isExcludedHist(h) {
+  const st = staffList.find(s => h.uid && s.id === h.uid) || staffList.find(s => nsp(s.name) === nsp(h.name));
+  if (st && isExcluded(st)) return true;
+  if (EXCLUDE_RANK_RE.test(h.rankLabel || '')) return true;
+  const cn = chiefName();
+  return !!(cn && cn.length >= 2 && nsp(h.name) === cn);
+}
+const activeHistRows = () => historyRows.filter(h => !isExcludedHist(h));
+
+// ==================== 4. 인사랑 직원정보 자동 연동 ====================
+function formatRankShort(insaRank, grade) {
+  let clean = String(insaRank || '').replace(/^지방/, '').trim();
+  clean = clean.replace(/(사무관|주사보|주사|서기보|서기|기능\d+급|운영\d+급|관리\d+급)$/, '');
+  if (!clean) clean = '일반';
+  return grade ? `${clean}${grade}급` : insaRank;
+}
+function extractGrade(rankStr) {
+  const s = String(rankStr || ''); const m = s.match(/([1-9])급/);
+  if (m) return Number(m[1]);
+  if (s.includes('사무관')) return 5; if (s.includes('주사보')) return 7; if (s.includes('주사')) return 6;
+  if (s.includes('서기보')) return 9; if (s.includes('서기')) return 8;
+  return 9;
+}
+function newStaff(o) {
+  return Object.assign({ order: staffList.length + 1, id:'', name:'', dept: cfg('cfg-dept'), rankLabel:'', insaRank:'', grade:9, type:'일반',
+    bankCode:'', account:'', birth:'', memo:'', exclude:false }, o);
+}
+function autoPopulateStaffFromInsarang() {
+  overtimeRaw.forEach(ot => {
+    if (!ot.id) return;
+    const grade = extractGrade(ot.rank), ex = staffList.find(s => s.id === ot.id);
+    if (ex) {
+      if (ot.name) ex.name = ot.name; if (ot.dept) ex.dept = ot.dept; if (ot.rank) ex.insaRank = ot.rank;
+      if (!ex.rankLabel) ex.rankLabel = formatRankShort(ot.rank, grade); if (!ex.grade) ex.grade = grade;
+    } else {
+      staffList.push(newStaff({ id: ot.id, name: ot.name, dept: ot.dept || cfg('cfg-dept'), rankLabel: formatRankShort(ot.rank, grade), insaRank: ot.rank, grade }));
+    }
+  });
+  const seen = new Set();
+  leaveRaw.forEach(lv => {
+    if (!lv.id || seen.has(lv.id)) return; seen.add(lv.id);
+    const ex = staffList.find(s => s.id === lv.id);
+    if (ex) { if (!ex.insaRank && lv.rank) ex.insaRank = lv.rank; return; }
+    const grade = extractGrade(lv.rank);
+    staffList.push(newStaff({ id: lv.id, name: lv.name, dept: lv.dept || cfg('cfg-dept'), rankLabel: formatRankShort(lv.rank, grade), insaRank: lv.rank, grade }));
+  });
+  localStorage.setItem('ot_staff_list', JSON.stringify(staffList));
+  renderStaffTable();
+}
+
+// ==================== 5. 직원정보 테이블 ====================
+function renderStaffTable() {
+  const tbody = document.getElementById('tbody-staff');
+  tbody.innerHTML = '';
+  staffList.sort((a, b) => (a.order || 999) - (b.order || 999));
+  if (staffList.length === 0) { tbody.innerHTML = `<tr><td colspan="13" style="padding:18px;color:#64748b;">등록된 직원이 없습니다. 인사랑 자료를 업로드하거나 직원을 추가하세요.</td></tr>`; return; }
+  staffList.forEach((s, idx) => {
+    const tr = document.createElement('tr');
+    const ex = isExcluded(s);
+    if (ex) tr.className = 'row-excluded';
+    const req = f => (!ex && !String(s[f] || '').trim()) ? 'background:#fef3c7;border-color:#d97706;' : '';
+    tr.innerHTML = `
+      <td><input type="number" value="${s.order || idx+1}" style="width:48px;text-align:center;" onchange="updateStaff(${idx},'order',Number(this.value))"></td>
+      <td><input type="text" value="${s.id || ''}" style="width:90px;font-weight:700;${req('id')}" onchange="updateStaff(${idx},'id',this.value.trim())"></td>
+      <td><input type="text" value="${s.name || ''}" style="width:75px;" onchange="updateStaff(${idx},'name',this.value.trim())"></td>
+      <td><input type="text" value="${s.dept || ''}" style="width:95px;" onchange="updateStaff(${idx},'dept',this.value.trim())"></td>
+      <td><input type="text" value="${s.rankLabel || ''}" style="width:90px;${req('rankLabel')}" onchange="updateStaff(${idx},'rankLabel',this.value.trim())"></td>
+      <td><select onchange="updateStaff(${idx},'grade',Number(this.value))">${[5,6,7,8,9].map(g => `<option value="${g}" ${s.grade==g?'selected':''}>${g}급</option>`).join('')}</select></td>
+      <td><select onchange="updateStaff(${idx},'type',this.value)"><option value="일반" ${s.type==='일반'?'selected':''}>일반</option><option value="현업" ${s.type==='현업'?'selected':''}>현업</option></select></td>
+      <td><input type="text" value="${s.bankCode || ''}" style="width:55px;text-align:center;${req('bankCode')}" onchange="updateStaff(${idx},'bankCode',this.value.trim())"></td>
+      <td><input type="text" value="${s.account || ''}" style="width:130px;${req('account')}" onchange="updateStaff(${idx},'account',this.value.trim())"></td>
+      <td><input type="text" value="${s.birth || ''}" style="width:85px;text-align:center;${req('birth')}" onchange="updateStaff(${idx},'birth',this.value.trim())"></td>
+      <td><input type="text" value="${s.memo || ''}" placeholder="예: 현업: 1.1. ~ 1.12." style="width:155px;" onchange="updateStaff(${idx},'memo',this.value)"></td>
+      <td><input type="checkbox" ${s.exclude ? 'checked' : ''} onchange="updateStaff(${idx},'exclude',this.checked)">
+        ${!s.exclude && autoExcluded(s) ? '<br><small style="color:#dc2626;font-weight:700;">자동제외</small>' : ''}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeStaff(${idx})">삭제</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function updateStaff(idx, key, val) { staffList[idx][key] = val; }
+function addStaffRow() { staffList.push(newStaff({})); renderStaffTable(); }
+function removeStaff(idx) { staffList.splice(idx, 1); renderStaffTable(); }
+function saveStaffToLocal() {
+  localStorage.setItem('ot_staff_list', JSON.stringify(staffList));
+  syncHistoryWithStaff(); recalculateAll(); renderStaffTable();
+  alert("직원정보가 저장되었으며 모든 시트에 반영되었습니다.");
+}
+function downloadStaffTemplate() {
+  const rows = [["정렬순서","고유식별번호","성명","소속","직급","급수","구분(일반/현업)","은행코드","계좌번호","생년월일","현업근무기간메모","지급제외(Y/N)"]];
+  staffList.forEach(s => rows.push([s.order, s.id, s.name, s.dept, s.rankLabel, s.grade, s.type, s.bankCode, s.account, s.birth, s.memo, s.exclude ? "Y" : "N"]));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "직원정보");
+  XLSX.writeFile(wb, "직원정보_일괄업로드양식.xlsx");
+}
+function uploadStaffExcel(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    const wb = XLSX.read(new Uint8Array(evt.target.result), { type:'array' });
+    const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1 });
+    const parsed = [];
+    for (let i = 1; i < data.length; i++) {
+      const r = data[i]; if (!r || !r[1] || !r[2]) continue;
+      const old = staffList.find(s => s.id === String(r[1]).trim());
+      parsed.push({ order: Number(r[0]) || i, id: String(r[1]).trim(), name: String(r[2]).trim(), dept: String(r[3] || cfg('cfg-dept')).trim(),
+        rankLabel: String(r[4] || '').trim(), insaRank: old ? old.insaRank || '' : '', grade: Number(r[5]) || extractGrade(String(r[4] || '')), type: String(r[6] || '일반').trim(),
+        bankCode: r[7] ? String(r[7]).trim().padStart(3, '0') : '', account: String(r[8] || '').trim(), birth: String(r[9] || '').trim(),
+        memo: String(r[10] || '').trim(), exclude: String(r[11] || '').trim().toUpperCase() === 'Y' });
+    }
+    if (parsed.length > 0) {
+      staffList = parsed; localStorage.setItem('ot_staff_list', JSON.stringify(staffList));
+      renderStaffTable(); syncHistoryWithStaff(); recalculateAll();
+      alert(`직원 ${parsed.length}명이 일괄 업로드되었습니다.`);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ==================== 6. 인사랑 파일 파싱 ====================
+function handleLeaveUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    const wb = XLSX.read(new Uint8Array(evt.target.result), { type:'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1 });
+    leaveRaw = [];
+    let h = rows.findIndex(r => r && r.includes('고유식별번호')); if (h < 0) h = 0;
+    const headers = rows[h].map(x => String(x || '').replace(/\n/g, '').trim()), ix = n => headers.indexOf(n);
+    const iId = ix('고유식별번호'), iName = ix('성명'), iDept = ix('부서'), iRank = ix('직급'), iType = ix('종별'), iPer = ix('기간'), iDur = ix('일/시간');
+    for (let i = h + 1; i < rows.length; i++) {
+      const r = rows[i]; if (!r || !r[iId]) continue;
+      leaveRaw.push({ id: String(r[iId]).trim(), name: String(r[iName] || '').trim(), dept: iDept >= 0 ? String(r[iDept] || '').trim() : '',
+        rank: iRank >= 0 ? String(r[iRank] || '').trim() : '', type: String(r[iType] || '').trim(), period: String(r[iPer] || '').trim(), duration: String(r[iDur] || '').trim() });
+    }
+    if (leaveRaw.length > 0) autoPopulateStaffFromInsarang();
+    setBadge('status-leave', `완료 (${leaveRaw.length}건)`, 'badge-ok');
+    recalculateAll();
+  };
+  reader.readAsArrayBuffer(file);
+}
+function handleOvertimeUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    const wb = XLSX.read(new Uint8Array(evt.target.result), { type:'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1 });
+    overtimeRaw = [];
+    let h = rows.findIndex(r => r && r.includes('고유식별번호')); if (h < 0) h = 0;
+    const headers = rows[h].map(x => String(x || '').trim()), ix = n => headers.indexOf(n);
+    const iId = ix('고유식별번호'), iName = ix('성명'), iDept = ix('당시부서'), iRank = ix('직급'), iWork = ix('근무일수'), iAct = ix('실제출근일수'),
+          iExcl = ix('출근제외일수'), iOt = ix('초과근무시간'), iRec = ix('인정시간'), iHol = ix('휴일근무일수'), iYm = ix('실적연월');
+    for (let i = h + 1; i < rows.length; i++) {
+      const r = rows[i]; if (!r || !r[iId]) continue;
+      overtimeRaw.push({ id: String(r[iId]).trim(), name: String(r[iName] || '').trim(), dept: String(r[iDept] || '').trim(), rank: String(r[iRank] || '').trim(),
+        workDays: Number(r[iWork]) || 0, actualDays: Number(r[iAct]) || 0, exclDays: Number(r[iExcl]) || 0, otHour: Number(r[iOt]) || 0,
+        recogHour: Number(r[iRec]) || 0, holidayDays: Number(r[iHol]) || 0, ym: String(r[iYm] || '').trim() });
+    }
+    if (overtimeRaw.length > 0) {
+      if (overtimeRaw[0].ym.length === 6) {
+        document.getElementById('cfg-year').value = overtimeRaw[0].ym.substring(0, 4);
+        document.getElementById('cfg-month').value = Number(overtimeRaw[0].ym.substring(4, 6));
+        autoSplit();
+      }
+      if (overtimeRaw[0].dept && !cfg('cfg-dept')) document.getElementById('cfg-dept').value = overtimeRaw[0].dept;
+      saveCfg(); autoPopulateStaffFromInsarang();
+    }
+    clearAllEdits();
+    setBadge('status-overtime', `완료 (${overtimeRaw.length}명)`, 'badge-ok');
+    recalculateAll();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ==================== 7. 엑셀 양식 등록 / 지난달 지급조서 ====================
+function storeBuf(key, nameKey, buf, name) {
+  try { localStorage.setItem(key, abToB64(buf)); localStorage.setItem(nameKey, name); return true; }
+  catch (err) { localStorage.removeItem(key); localStorage.setItem(nameKey, name); return false; }
+}
+
+async function handleTemplateUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  if (!/\.xlsx$/i.test(file.name)) { alert('.xlsx 파일만 등록할 수 있습니다.'); e.target.value = ''; return; }
+  const buf = await file.arrayBuffer(), wb = new ExcelJS.Workbook();
+  try { await wb.xlsx.load(buf); } catch (err) { alert('양식 파일을 읽을 수 없습니다.\n' + err.message); return; }
+  const found = Object.keys(SHEET_KEYS).map(k => [k, findSheet(wb, k)]);
+  const missing = found.filter(([, ws]) => !ws).map(([k]) => SHEET_LABEL[k]);
+  if (missing.length) { alert('양식에서 다음 시트를 찾지 못했습니다: ' + missing.join(', ')); return; }
+  fillCfgFromWorkbook(wb);
+  tplMem = buf;
+  if (!storeBuf(TPL_KEY, TPL_NAME_KEY, buf, file.name)) alert('양식 파일이 커서 브라우저에 저장하지 못했습니다. 이번 사용 중에만 적용됩니다.');
+  if (!histStruct || histStruct.source !== 'prev') setHistStruct(detectHistStructure(findSheet(wb, 'hist')), 'template');
+  updateTemplateBadge(); recalculateAll();
+  alert('엑셀 양식이 등록되었습니다.\n\n' + found.map(([k, ws]) => `• ${SHEET_LABEL[k]} → "${ws.name}"`).join('\n'));
+}
+
+async function restoreStructFromTemplate() {
+  const buf = getTemplateBuf(); if (!buf) return;
+  const wb = new ExcelJS.Workbook();
+  try { await wb.xlsx.load(buf); const hs = findSheet(wb, 'hist'); if (hs) setHistStruct(detectHistStructure(hs), 'template'); recalculateAll(); } catch (e) {}
+}
+
+function getTemplateBuf() { const b = localStorage.getItem(TPL_KEY); return tplMem || (b ? b64ToAb(b) : null); }
+function getPrevBuf() { const b = localStorage.getItem(PREV_KEY); return prevMem || (b ? b64ToAb(b) : null); }
+
+function updateTemplateBadge() {
+  const name = localStorage.getItem(TPL_NAME_KEY);
+  if (name && getTemplateBuf()) setBadge('status-template', `등록됨: ${name}`, 'badge-ok');
+  else setBadge('status-template', '선택사항', '');
+}
+function updatePrevBadge() {
+  const name = localStorage.getItem(PREV_NAME_KEY);
+  if (name && getPrevBuf()) setBadge('status-prev', `적용 중: ${name} (다운로드 양식으로 사용)`, 'badge-ok');
+  else setBadge('status-prev', '선택사항', '');
+}
+
+async function handlePrevReportUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const buf = await file.arrayBuffer(), wb = new ExcelJS.Workbook();
+  try { await wb.xlsx.load(buf); } catch (err) { alert('파일을 읽을 수 없습니다.\n' + err.message); return; }
+  const missing = Object.keys(SHEET_KEYS).filter(k => !findSheet(wb, k)).map(k => SHEET_LABEL[k]);
+  if (missing.length) { alert('지난달 지급조서에서 다음 시트를 찾지 못했습니다: ' + missing.join(', ')); return; }
+  fillCfgFromWorkbook(wb);
+  prevMem = buf;
+  storeBuf(PREV_KEY, PREV_NAME_KEY, buf, file.name);
+
+  const nh = findSheet(wb, 'nh');
+  if (nh) {
+    const L = getLayout(nh, 'nh'), C = L.cols;
+    for (let r = L.start; r <= L.end; r++) {
+      const uid = cellText(nh.getCell(r, C.uid)).trim(); if (!uid) continue;
+      const st = staffList.find(x => x.id === uid); if (!st) continue;
+      const code = cellText(nh.getCell(r, C.bank)).split(':')[0].trim();
+      if (/^\d+$/.test(code)) st.bankCode = code.padStart(3, '0');
+      const acc = cellText(nh.getCell(r, C.account)).trim(); if (acc) st.account = acc;
+      const birth = cellText(nh.getCell(r, C.birth)).trim(); if (birth) st.birth = birth;
+    }
+    localStorage.setItem('ot_staff_list', JSON.stringify(staffList));
+    renderStaffTable();
+  }
+
+  const hs = findSheet(wb, 'hist');
+  if (hs) {
+    const L = getLayout(hs, 'hist'), C = L.cols, cols = detectHistStructure(hs);
+    setHistStruct(cols, 'prev');
+    const loaded = [];
+    for (let r = L.start; r <= L.end; r++) {
+      const name = normText(hs.getCell(r, C.name)), rankLabel = cellText(hs.getCell(r, C.rank)).trim();
+      if (!name || !rankLabel) continue;
+      const gubun = cellText(hs.getCell(r, C.gubun)).trim() || '일반';
+      const matched = staffList.find(s => nsp(s.name) === name && s.rankLabel === rankLabel) || staffList.find(s => nsp(s.name) === name);
+      const base = {};
+      cols.filter(c => !c.isSum).forEach(c => {
+        base[c.key] = { h: numVal(hs.getCell(r, c.col)), hol: numVal(hs.getCell(r, c.col + 1)), amt: numVal(hs.getCell(r, c.col + 2)) };
+      });
+      loaded.push({ uid: matched ? matched.id : '', rankLabel, name: cellText(hs.getCell(r, C.name)).trim(), gubun, memo: matched ? matched.memo : '', base, months: clone(base) });
+    }
+    historyRows = loaded;
+  }
+  autoSplit(); updatePrevBadge(); recalculateAll(); renderStaffTable();
+}
+
+function abToB64(buf) {
+  const b = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function b64ToAb(b64) { const s = atob(b64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; }
+
+function fillCfgFromWorkbook(wb) {
+  const setIfEmpty = (id, v) => { const el = document.getElementById(id); if (el && !el.value.trim() && v) el.value = v; };
+  ['pay', 'work'].forEach(k => {
+    const ws = findSheet(wb, k); if (!ws) return;
+    for (let r = 1; r <= ws.rowCount; r++) {
+      ws.getRow(r).eachCell({ includeEmpty: false }, cell => {
+        if (isMergeSlave(cell) || isFormulaCell(cell)) return;
+        const t = collapseRepeat(cellText(cell)).replace(/\s+/g, ' ');
+        let m = t.match(/확\s*인\s*자.*?:\s*직\s*·\s*성\s*명\s*(\S+)\s+(.+?)\s*\(인\)/)
+             || t.match(/확\s*인\s*자.*?:\s*직\s+(\S+)\s+성\s*명\s*(.+?)\s*\(인\)/);
+        if (m && !/^성명$/.test(m[1])) { setIfEmpty('cfg-mgr-rank', m[1].trim()); setIfEmpty('cfg-mgr-name', nsp(m[2])); }
+        m = t.match(/부서명\s*:\s*(.+?)\s*\(서명\)/);
+        if (m) setIfEmpty('cfg-chief', m[1].trim());
+      });
+    }
+  });
+  saveCfg();
+}
+
+// ==================== 8. 개인별현황 월 구성 ====================
+function setHistStruct(cols, source) {
+  histStruct = (cols && cols.length) ? { source, cols } : null;
+  if (histStruct) localStorage.setItem(HIST_STRUCT_KEY, JSON.stringify(histStruct)); else localStorage.removeItem(HIST_STRUCT_KEY);
+}
+function getHistCols() { return (histStruct && histStruct.cols.length) ? histStruct.cols : DEFAULT_HIST_COLS; }
+
+function detectHistStructure(ws) {
+  if (!ws) return [];
+  const L = getLayout(ws, 'hist'), res = [], seen = new Set();
+  const maxC = Math.min(Math.max(ws.columnCount || 0, 70), 200);
+  for (let r = 1; r <= L.headerRow; r++) {
+    for (let c = 1; c <= maxC; c++) {
+      const cell = ws.getCell(r, c);
+      if (isMergeSlave(cell)) continue;
+      const m = normText(cell).match(/^(\d{1,2})월(?:\(?([12])차분?\)?|(합계|계))?$/);
+      if (!m) continue;
+      const mon = Number(m[1]);
+      const key = m[2] ? `${mon}_part${m[2]}` : (m[3] ? `${mon}_sum` : `${mon}_full`);
+      if (seen.has(key)) continue; seen.add(key);
+      res.push({ key, label: cellText(cell).replace(/\s+/g, ' ').trim(), month: mon, col: c, isSum: !!m[3] });
+    }
+  }
+  return res.sort((a, b) => a.col - b.col);
+}
+function getCurKey() {
+  const m = Number(cfg('cfg-month')); if (!m) return null;
+  const split = document.getElementById('cfg-split').value;
+  return split === 'full' ? `${m}_full` : `${m}_${split}`;
+}
+function keyLabel(k) { const [m, p] = k.split('_'); return `${m}월` + (p === 'part1' ? ' 1차분' : p === 'part2' ? ' 2차분' : ''); }
+
+function autoSplit() {
+  const m = Number(cfg('cfg-month')); if (!m || !histStruct) return;
+  const keys = getHistCols().map(c => c.key), sel = document.getElementById('cfg-split');
+  const hasFull = keys.includes(`${m}_full`), hasP = keys.includes(`${m}_part1`) || keys.includes(`${m}_part2`);
+  if (hasFull && !hasP) sel.value = 'full';
+  else if (!hasFull && hasP && sel.value === 'full') sel.value = 'part1';
+  saveCfg();
+}
+
+// ==================== 9. 복무상황 분석 ====================
+function extractDatesFromPeriod(periodStr) {
+  const m = String(periodStr || '').match(/\d{4}[.\-/]\d{2}[.\-/]\d{2}/g);
+  if (!m || m.length === 0) return [];
+  const s = m[0].replace(/[.\-/]/g, '-'), e = (m[1] || m[0]).replace(/[.\-/]/g, '-');
+  const start = new Date(s), end = new Date(e);
+  if (isNaN(start) || isNaN(end)) return [s];
+  const dates = [];
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) dates.push(d.toISOString().slice(0, 10));
+  return dates;
+}
+function parseDurationToHours(durStr, dayCount = 1) {
+  const s = String(durStr || '').trim(); let hours = 0;
+  const dm = s.match(/(\d+(?:\.\d+)?)\s*일/), hm = s.match(/(\d+(?:\.\d+)?)\s*시간/), mm = s.match(/(\d+(?:\.\d+)?)\s*분/);
+  if (dm) hours += Number(dm[1]) * 8; if (hm) hours += Number(hm[1]); if (mm) hours += Number(mm[1]) / 60;
+  if (hours === 0 && !dm && !hm && !mm) {
+    const t = s.match(/(\d{1,2}):(\d{2})/g);
+    if (t && t.length >= 2) { const [h1, m1] = t[0].split(':').map(Number), [h2, m2] = t[1].split(':').map(Number); hours = Math.max(0, (h2 + m2/60) - (h1 + m1/60)); }
+    else hours = dayCount * 8;
+  }
+  return Number((hours / Math.max(1, dayCount)).toFixed(2));
+}
+function shortLeaveType(t) {
+  if (t.includes('선거')) return '선거'; if (t.includes('대체')) return '대체';
+  if (t.includes('포상')) return '포상'; if (t.includes('경조')) return '경조사';
+  return t;
+}
+// 사용내역 글자의 일수 합 (예: "연가2, 병가1" → 3)
+function sumDays(text) {
+  const nums = String(text || '').match(/\d+(?:\.\d+)?/g) || [];
+  return Number(nums.reduce((a, b) => a + Number(b), 0).toFixed(2));
+}
+function analyzeLeaveForStaff(uid) {
+  const recs = leaveRaw.filter(r => r.id === uid && r.type !== '출장' && r.type !== '육아시간');
+  const all = new Set(), typeMap = {}, details = [];
+  recs.forEach(rec => {
+    const dates = extractDatesFromPeriod(rec.period), st = shortLeaveType(rec.type), per = parseDurationToHours(rec.duration, dates.length || 1);
+    if (!typeMap[st]) typeMap[st] = new Set();
+    dates.forEach(dt => { all.add(dt); typeMap[st].add(dt); details.push({ date: dt, rawType: rec.type, rawDuration: rec.duration || `${per}시간`, leaveHours: per }); });
+  });
+  const byDate = {};
+  details.forEach(d => {
+    if (!byDate[d.date]) byDate[d.date] = { date: d.date, items: [], totalLeaveHours: 0 };
+    byDate[d.date].items.push(`${d.rawType}(${d.rawDuration})`);
+    byDate[d.date].totalLeaveHours = Number((byDate[d.date].totalLeaveHours + d.leaveHours).toFixed(2));
+  });
+  const parts = Object.keys(typeMap).filter(k => typeMap[k].size > 0).map(k => `${k}${typeMap[k].size}`);
+  return { usedDays: all.size, summaryText: parts.join(', '), dailyList: Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date)) };
+}
+function openVerifyModal(uid) {
+  const w = computedWork.find(i => i.uid === uid); if (!w) return;
+  document.getElementById('modal-title').textContent = `복무 검증 세부내역 — ${w.name} (${w.rankLabel}, ${w.uid})`;
+  const guide = `<div style="font-weight:700;margin-bottom:6px;color:#1e40af;">📌 확인 방법</div>
+    • <b>휴가일수(${w.exclDays}일)</b>와 <b>사용내역 합(${w.summaryDays}일)</b>이 같아야 합니다.<br>
+    • 당일 <b>실제 초과근무시간이 휴가시간 이상(≥)</b>이면 출근일수로 인정되므로, 인사랑 실적을 확인해 휴가일수·사용내역을 고친 뒤 <b>[✔ 수정]</b>을 누르세요.`;
+  let rows = '';
+  if (w.dailyList.length === 0) rows = `<tr><td colspan="3" style="padding:18px;color:#64748b;">출장·육아시간을 제외한 사용 내역이 없습니다.</td><td class="compare-cell">${guide}</td></tr>`;
+  else w.dailyList.forEach((d, i) => {
+    rows += `<tr><td><b>${d.date}</b></td><td class="text-left">${d.items.join(', ')}</td><td><b>${d.totalLeaveHours}시간</b></td>
+      ${i === 0 ? `<td rowspan="${w.dailyList.length}" class="compare-cell">${guide}</td>` : ''}</tr>`;
+  });
+  document.getElementById('modal-body').innerHTML = `
+    <div class="summary-strip">
+      <div class="summary-tile"><div class="lbl">휴가일수</div><div class="val">${w.exclDays}일</div></div>
+      <div class="summary-tile"><div class="lbl">사용내역 합</div><div class="val" style="color:${w.isMismatch ? '#dc2626' : '#166534'}">${w.summaryDays}일</div></div>
+      <div class="summary-tile"><div class="lbl">근무상황 사용일수</div><div class="val">${w.leaveCalcDays}일</div></div>
+      <div class="summary-tile"><div class="lbl">정산 인정시간</div><div class="val">${w.rawRecogHour}시간</div></div>
+    </div>
+    <div class="table-wrap" style="max-height:380px;"><table style="table-layout:fixed;">
+      <colgroup><col style="width:110px;"><col style="width:210px;"><col style="width:105px;"><col></colgroup>
+      <thead><tr><th>일자</th><th>복무 종별 및 시간</th><th>당일 휴가시간</th><th>확인 방법</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  document.getElementById('verify-modal').classList.add('open');
+}
+function closeVerifyModal() { document.getElementById('verify-modal').classList.remove('open'); }
+
+// ==================== 10. 수정값 저장 ====================
+function markEdit(kind, uid, field, val, el) {
+  if (!pending[kind][uid]) pending[kind][uid] = {};
+  pending[kind][uid][field] = val;
+  if (el) el.classList.add('pending');
+}
+const pendingCount = kind => Object.values(pending[kind]).reduce((a, o) => a + Object.keys(o).length, 0);
+function saveEdits(kind) {
+  const n = pendingCount(kind);
+  if (!n) { alert('수정한 값이 없습니다.'); return; }
+  const target = kind === 'pay' ? payEdits : workEdits;
+  Object.entries(pending[kind]).forEach(([uid, o]) => {
+    if (!target[uid]) target[uid] = {};
+    Object.entries(o).forEach(([f, v]) => {
+      v = String(v ?? '').trim();
+      if (v === '') delete target[uid][f];
+      else target[uid][f] = f === 'leaveSummary' ? v : Number(v);
+    });
+  });
+  pending[kind] = {};
+  persistEdits(); recalculateAll();
+  let msg = `${n}건이 수정되었습니다.`;
+  if (kind === 'work') {
+    const mis = computedWork.filter(w => w.isMismatch).length;
+    msg += mis ? `\n\n⚠ 아직 확인필요 ${mis}건이 남아 있습니다.` : '\n\n✔ 복무 검증이 모두 일치합니다.';
+  }
+  alert(msg);
+}
+function resetEdits(kind) {
+  if (!confirm('직접 수정한 값을 모두 원래 계산값으로 되돌릴까요?')) return;
+  if (kind === 'pay') payEdits = {}; else workEdits = {};
+  pending[kind] = {};
+  persistEdits(); recalculateAll();
+  alert('수정값이 초기화되었습니다.');
+}
+
+// ==================== 11. 계산 엔진 ====================
+function getBaseHourInfo(actualDays) {
+  if (actualDays >= 15) return { dec: 10, text: "10시간" };
+  return BASE_HOUR_TABLE[Math.max(0, Math.min(14, Math.floor(actualDays)))];
+}
+function getRateByGrade(grade) {
+  const g = Number(grade);
+  const el = document.getElementById(`rate-${g}`);
+  const v = el ? Number(String(el.value).replace(/[^\d]/g, '')) || 0 : 0;
+  return v || DEFAULT_RATES[g] || 0;
+}
+function syncHistoryWithStaff() {
+  staffList.filter(s => s.name && !isExcluded(s)).forEach(s => {
+    const rows = historyRows.filter(h => (h.uid === s.id || (!h.uid && nsp(h.name) === nsp(s.name))) && h.gubun === s.type);
+    if (rows.length === 0) historyRows.push({ uid: s.id, rankLabel: s.rankLabel, name: s.name, gubun: s.type, memo: s.memo || '', base: {}, months: {} });
+    else rows.forEach(h => { if (!h.uid) h.uid = s.id; if (s.memo) h.memo = s.memo; });
+  });
+}
+
+function recalculateAll() {
+  const month = Number(cfg('cfg-month')) || 0, dept = cfg('cfg-dept');
+  computedGeneral = []; computedHyuneop = []; computedWork = []; computedNH = [];
+
+  staffList.filter(s => s.name && !isExcluded(s)).sort((a, b) => (a.order || 999) - (b.order || 999)).forEach(st => {
+    const ot = overtimeRaw.find(o => o.id === st.id), pe = payEdits[st.id] || {}, we = workEdits[st.id] || {};
+    const rate = getRateByGrade(st.grade);
+    const actualDays = we.actualDays ?? (ot ? ot.actualDays : 0);
+    const workDays = we.workDays ?? (ot ? ot.workDays : 0);
+    const exclDays = we.exclDays ?? (ot ? ot.exclDays : 0);
+    const holidayDays = ot ? ot.holidayDays : 0, rawOtHour = ot ? ot.otHour : 0, rawRecogHour = ot ? ot.recogHour : 0;
+    const baseInfo = getBaseHourInfo(actualDays);
+    const baseDec = pe.base ?? baseInfo.dec;
+    const otRaw = pe.ot ?? rawRecogHour;
+    const otHour = Math.min(otRaw, OT_LIMIT);           // 57시간 한도
+    const totalHour = Number((baseDec + otHour).toFixed(2));
+    const payAmount = Math.floor((rate * totalHour + 1e-9) / 10) * 10;
+
+    (st.type === '현업' ? computedHyuneop : computedGeneral).push({ uid: st.id, rankLabel: st.rankLabel, name: st.name, grade: st.grade, type: st.type, rate,
+      baseDec, baseText: baseInfo.text, baseEdited: pe.base !== undefined, otHour, otRaw, otCapped: otRaw > OT_LIMIT, otEdited: pe.ot !== undefined,
+      rawRecogHour, totalHour, holidayDays, payAmount, bankCode: st.bankCode, account: st.account, birth: st.birth, dept: st.dept || dept });
+
+    const li = analyzeLeaveForStaff(st.id);
+    const leaveSummary = we.leaveSummary ?? li.summaryText;
+    const summaryDays = sumDays(leaveSummary);
+    computedWork.push({ uid: st.id, dept: st.dept || dept, rankLabel: st.rankLabel, name: st.name, type: st.type,
+      totalHour, holidayDays, actualDays, exclDays, workDays, leaveSummary, summaryDays,
+      leaveCalcDays: li.usedDays, dailyList: li.dailyList, rawOtHour, rawRecogHour,
+      isMismatch: (exclDays > 0 || summaryDays > 0) && summaryDays !== Number(exclDays),
+      edited: { actualDays: we.actualDays !== undefined, exclDays: we.exclDays !== undefined, leaveSummary: we.leaveSummary !== undefined, workDays: we.workDays !== undefined } });
+  });
+
+  [...computedGeneral, ...computedHyuneop].forEach(r => computedNH.push({ bankFullName: getBankFullName(r.bankCode), account: r.account,
+    amount: r.payAmount, name: r.name, memo: dept, uid: r.uid, transferType: "대량이체", birth: r.birth || '' }));
+  computedWork.sort((a, b) => (a.type === '현업') - (b.type === '현업'));
+
+  document.getElementById('btn-tab-pay2').style.display = computedHyuneop.length > 0 ? 'inline-block' : 'none';
+  syncHistoryWithStaff();
+  updateHistoryWithCurrentMonth();
+  renderPaySheet('tbl-pay1', 'title-pay1', computedGeneral, '일반', month);
+  if (computedHyuneop.length > 0) renderPaySheet('tbl-pay2', 'title-pay2', computedHyuneop, '현업', month);
+  renderWorkSheet(); renderHistorySheet(); renderNHSheet(); renderBankCodeTable();
+}
+
+function getBankFullName(code) {
+  if (!code) return '';
+  const c = String(code).trim().padStart(3, '0');
+  for (const row of bankCodeRows) for (const cell of row) if (cell && cell.startsWith(c + ':')) return cell;
+  return `${c}:기타은행`;
+}
+function updateHistoryWithCurrentMonth() {
+  const key = getCurKey(), all = [...computedGeneral, ...computedHyuneop];
+  historyRows.forEach(h => { if (!h.base) h.base = {}; h.months = clone(h.base); });
+  if (!key) return;
+  historyRows.forEach(h => {
+    const same = historyRows.filter(x => x.uid === h.uid && x.gubun === h.gubun);
+    const comp = all.find(c => c.uid === h.uid && c.type === h.gubun);
+    if (!comp) return;
+    if (same.length > 1 && h.rankLabel !== comp.rankLabel) return;
+    h.months[key] = { h: comp.totalHour, hol: comp.holidayDays, amt: comp.payAmount };
+  });
+}
+
+// ==================== 12. 화면 렌더링 ====================
+function renderPaySheet(tableId, titleId, list, typeLabel, month) {
+  document.getElementById(titleId).textContent = `[붙임1서식] 초과근무수당지급조서 (${month ? month + '월 - ' : ''}${typeLabel})`;
+  const sum = k => Number(list.reduce((a, b) => a + b[k], 0).toFixed(2));
+  let html = `<thead>
+    <tr><th rowspan="2">연번</th><th colspan="2">지급대상자</th><th rowspan="2">지급단가</th><th colspan="3">지급할 시간</th><th rowspan="2">지급액(원)</th><th rowspan="2">은행코드</th><th rowspan="2">계좌번호</th></tr>
+    <tr><th>직</th><th>성명</th><th>기본시간 ✏️</th><th>시간외 ✏️<br><small>(한도 ${OT_LIMIT})</small></th><th>계</th></tr>
+    <tr style="background:#fef9c3;font-weight:700;"><td>합계</td><td>-</td><td>${list.length}명</td><td>-</td><td>${sum('baseDec')}</td><td>${sum('otHour')}</td><td>${sum('totalHour')}</td>
+      <td class="text-right">${sum('payAmount').toLocaleString()}</td><td>-</td><td>-</td></tr></thead><tbody>`;
+  list.forEach((r, i) => {
+    html += `<tr><td>${i + 1}</td><td>${r.rankLabel}</td><td><b>${r.name}</b></td>
+      <td class="text-right ${r.rate ? '' : 'bg-warn'}">${r.rate ? r.rate.toLocaleString() : '단가 없음'}</td>
+      <td><input type="number" step="0.01" class="cell-edit ${r.baseEdited ? 'edited' : ''}" value="${r.baseDec}" title="출근일수 기준: ${r.baseText} (비우고 저장하면 자동값)" onchange="markEdit('pay','${r.uid}','base',this.value,this)"></td>
+      <td><input type="number" step="0.01" class="cell-edit ${r.otEdited ? 'edited' : ''}" value="${r.otHour}" title="정산 인정시간: ${r.rawRecogHour} (비우고 저장하면 자동값)" onchange="markEdit('pay','${r.uid}','ot',this.value,this)">
+        ${r.otCapped ? `<br><small style="color:#dc2626;font-weight:700;">한도 적용 (원래 ${r.otRaw}h)</small>` : ''}</td>
+      <td><b>${r.totalHour}</b></td><td class="text-right"><b>${r.payAmount.toLocaleString()}</b></td><td>${r.bankCode || ''}</td><td>${r.account || ''}</td></tr>`;
+  });
+  document.getElementById(tableId).innerHTML = html + '</tbody>';
+}
+
+function renderWorkSheet() {
+  const mis = computedWork.filter(w => w.isMismatch).length;
+  document.getElementById('btn-tab-work').classList.toggle('badge-warn', mis > 0);
+  document.getElementById('work-verify-summary').innerHTML = mis > 0
+    ? `<span class="badge badge-err">⚠ 확인필요 ${mis}건</span>` : `<span class="badge badge-ok">✔ 복무일수 검증 정상</span>`;
+  const sumH = computedWork.reduce((a, b) => a + b.totalHour, 0), sumHol = computedWork.reduce((a, b) => a + b.holidayDays, 0);
+  let html = `<thead>
+    <tr><th rowspan="2">연번</th><th rowspan="2">소속</th><th rowspan="2">직급</th><th rowspan="2">성명</th><th colspan="3">지급할 시간(일)수</th>
+      <th rowspan="2">출근근무<br>일수 ✏️</th><th colspan="2">복무사항</th><th rowspan="2">근무일수 ✏️</th><th rowspan="2">복무 검증상태</th></tr>
+    <tr><th>시간외<br>(시간)</th><th>야간<br>(시간)</th><th>휴일<br>(일수)</th><th>휴가일수 ✏️</th><th>사용내역 ✏️</th></tr>
+    <tr style="background:#fef9c3;font-weight:700;"><td colspan="3">계</td><td>${computedWork.length}명</td><td>${Number(sumH.toFixed(2))}</td><td>0</td><td>${sumHol}</td><td colspan="5">-</td></tr>
+    </thead><tbody>`;
+  computedWork.forEach((w, i) => {
+    const inp = (f, v) => `<input type="${f === 'leaveSummary' ? 'text' : 'number'}" class="cell-edit ${f === 'leaveSummary' ? 'wide' : ''} ${w.edited[f] ? 'edited' : ''}" value="${v ?? ''}" onchange="markEdit('work','${w.uid}','${f}',this.value,this)">`;
+    html += `<tr class="${w.isMismatch ? 'bg-warn' : ''}"><td>${i + 1}</td><td>${w.dept}</td><td>${w.rankLabel}</td><td><b>${w.name}</b></td>
+      <td>${w.totalHour}</td><td></td><td>${w.holidayDays || ''}</td>
+      <td>${inp('actualDays', w.actualDays)}</td><td>${inp('exclDays', w.exclDays)}</td><td>${inp('leaveSummary', w.leaveSummary)}</td><td>${inp('workDays', w.workDays)}</td>
+      <td>${w.isMismatch
+        ? `<button type="button" class="badge badge-err" onclick="openVerifyModal('${w.uid}')">확인필요 (휴가 ${w.exclDays}일 ≠ 사용내역 ${w.summaryDays}일) 🔍</button>`
+        : `<button type="button" class="badge badge-ok" style="border:none;cursor:pointer;" onclick="openVerifyModal('${w.uid}')">일치 (${w.exclDays}일) 🔍</button>`}</td></tr>`;
+  });
+  document.getElementById('tbl-work').innerHTML = html + '</tbody>';
+}
+
+function renderHistorySheet() {
+  const cols = getHistCols(), cur = getCurKey();
+  const src = histStruct ? (histStruct.source === 'prev' ? '지난달 지급조서' : '등록한 엑셀 양식') : '기본값(월별 1칸) — 양식 등록 시 자동 변경';
+  let warn = '';
+  if (cur && histStruct && !cols.some(c => c.key === cur)) warn = ` <b style="color:#dc2626;">⚠ 이번 지급분(${keyLabel(cur)}) 열이 개인별현황 양식에 없습니다. 지급 구분을 확인하세요.</b>`;
+  document.getElementById('hist-note').innerHTML = `• 월 구성 기준: <b>${src}</b> / 노란색 열 = 이번 지급분(지급조서에서 자동 반영) / 연두색 = 엑셀 수식 / 부서장·사무관 제외${warn}`;
+
+  const g3 = cls => `<th class="${cls}">시간</th><th class="${cls}">휴일</th><th class="${cls}">금액</th>`;
+  const colCls = c => c.isSum ? 'bg-green-formula' : (c.key === cur ? 'bg-cur' : '');
+  let html = `<thead>
+    <tr><th rowspan="2">연번</th><th colspan="2">지급대상자</th><th rowspan="2">구분<br>(일반,현업)</th>
+      <th colspan="3" class="bg-green-formula">평균 (수식)</th><th colspan="3" class="bg-green-formula">합계 (수식)</th>
+      ${cols.map(c => `<th colspan="3" class="${colCls(c)}">${c.label}</th>`).join('')}</tr>
+    <tr><th>직</th><th>성명</th>${g3('bg-green-formula')}${g3('bg-green-formula')}${cols.map(c => g3(colCls(c))).join('')}</tr>
+    </thead><tbody>`;
+  const monthsList = [...new Set(cols.map(c => c.month))];
+  let no = 0;
+  historyRows.forEach((row, idx) => {
+    if (isExcludedHist(row)) return;
+    no++;
+    const partSum = m => {
+      const v = ['full', 'part1', 'part2'].map(p => row.months[`${m}_${p}`]).filter(x => x && x.h !== null && x.h !== undefined);
+      if (!v.length) return null;
+      return { h: v.reduce((a, b) => a + (+b.h || 0), 0), hol: v.reduce((a, b) => a + (+b.hol || 0), 0), amt: v.reduce((a, b) => a + (+b.amt || 0), 0) };
+    };
+    let totH = 0, totHol = 0, totAmt = 0, active = 0;
+    monthsList.forEach(m => { const v = partSum(m); if (v && v.h > 0) { totH += v.h; totHol += v.hol; totAmt += v.amt; active++; } });
+    html += `<tr><td>${no}</td><td>${row.rankLabel}</td><td title="${row.uid} ${row.memo || ''}"><b>${row.name}</b>${row.memo ? ' 📝' : ''}</td>
+      <td><span class="badge ${row.gubun === '현업' ? 'badge-hyuneop' : ''}">${row.gubun}</span></td>
+      <td class="bg-green-formula">${active ? (totH / active).toFixed(2) : 0}</td><td class="bg-green-formula">${active ? (totHol / active).toFixed(2) : 0}</td>
+      <td class="bg-green-formula text-right">${active ? Math.round(totAmt / active).toLocaleString() : 0}</td>
+      <td class="bg-green-formula"><b>${Number(totH.toFixed(2))}</b></td><td class="bg-green-formula">${totHol}</td><td class="bg-green-formula text-right"><b>${totAmt.toLocaleString()}</b></td>`;
+    cols.forEach(c => {
+      if (c.isSum) {
+        const v = partSum(c.month) || { h: 0, hol: 0, amt: 0 };
+        html += `<td class="bg-green-formula">${Number(v.h.toFixed(2))}</td><td class="bg-green-formula">${v.hol}</td><td class="bg-green-formula text-right">${v.amt.toLocaleString()}</td>`;
+      } else if (c.key === cur) {
+        const v = row.months[c.key] || {};
+        html += `<td class="bg-cur">${v.h ?? ''}</td><td class="bg-cur">${v.hol ?? ''}</td><td class="bg-cur text-right">${v.amt != null ? v.amt.toLocaleString() : ''}</td>`;
+      } else {
+        const v = row.months[c.key] || {}, st = 'text-align:right;border:none;background:transparent;';
+        html += `<td><input type="number" step="0.01" value="${v.h ?? ''}" style="width:52px;${st}" onchange="editHistoryCell(${idx},'${c.key}','h',this.value)"></td>
+          <td><input type="number" value="${v.hol ?? ''}" style="width:36px;${st}" onchange="editHistoryCell(${idx},'${c.key}','hol',this.value)"></td>
+          <td><input type="number" value="${v.amt ?? ''}" style="width:72px;${st}" onchange="editHistoryCell(${idx},'${c.key}','amt',this.value)"></td>`;
+      }
+    });
+    html += `</tr>`;
+  });
+  document.getElementById('tbl-history').innerHTML = html + '</tbody>';
+}
+function editHistoryCell(i, key, field, val) {
+  const h = historyRows[i];
+  if (!h.base[key]) h.base[key] = { h: null, hol: null, amt: null };
+  h.base[key][field] = val === '' ? null : Number(val);
+  updateHistoryWithCurrentMonth(); renderHistorySheet();
+}
+function addPromotionSplitRow() {
+  const uid = prompt("승진/구분 변경 행을 추가할 직원의 고유식별번호를 입력하세요:"); if (!uid) return;
+  const st = staffList.find(s => s.id === uid.trim()); if (!st) return alert("해당 직원을 찾을 수 없습니다.");
+  const rank = prompt("추가할 행의 직급:", st.rankLabel); if (!rank) return;
+  const gubun = prompt("구분 (일반 또는 현업):", st.type) || "일반";
+  historyRows.push({ uid: st.id, rankLabel: rank.trim(), name: st.name, gubun: gubun.trim(), memo: st.memo || '', base: {}, months: {} });
+  recalculateAll();
+}
+function renderNHSheet() {
+  const tot = computedNH.reduce((a, b) => a + b.amount, 0);
+  document.getElementById('nh-summary').textContent = `총 ${computedNH.length}건 / 이체합계: ${tot.toLocaleString()}원`;
+  let html = `<thead><tr><th>금융기관명</th><th>입금계좌번호</th><th>입금금액</th><th>채주명</th><th>입금계좌적요</th><th>고유식별번호</th><th>입금유형</th><th>생년월일</th></tr></thead><tbody>`;
+  computedNH.forEach(r => html += `<tr><td class="text-left">${r.bankFullName}</td><td>${r.account || ''}</td><td class="text-right"><b>${r.amount.toLocaleString()}</b></td>
+    <td>${r.name}</td><td>${r.memo}</td><td>${r.uid}</td><td>${r.transferType}</td><td>${r.birth}</td></tr>`);
+  html += `<tr><td colspan="8" style="border:none;">&nbsp;</td></tr>
+    <tr style="background:#fef9c3;font-weight:700;"><td></td><td>확인</td><td class="text-right">${tot.toLocaleString()}</td><td>${computedNH.length}</td><td colspan="4"></td></tr></tbody>`;
+  document.getElementById('tbl-nh').innerHTML = html;
+}
+
+// ==================== 13. 은행코드 ====================
+function renderBankCodeTable() {
+  let html = `<thead><tr><th colspan="4">은행코드 일람표</th></tr></thead><tbody>`;
+  bankCodeRows.forEach(r => html += `<tr>${[0,1,2,3].map(i => `<td class="text-left">${r[i] || ''}</td>`).join('')}</tr>`);
+  document.getElementById('tbl-bank').innerHTML = html + '</tbody>';
+}
+function uploadBankCodeExcel(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    const wb = XLSX.read(new Uint8Array(evt.target.result), { type:'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1 });
+    const codes = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i]; if (!r || r.every(c => !c)) continue;
+      const cells = r.filter(c => c !== undefined && c !== null && String(c).trim() !== '').map(c => String(c).trim());
+      codes.push([cells[0] || '', cells[1] || '', cells[2] || '', cells[3] || '']);
+    }
+    if (codes.length > 0) { bankCodeRows = codes; localStorage.setItem('ot_bank_codes', JSON.stringify(bankCodeRows)); recalculateAll(); alert("은행코드표가 업데이트되었습니다."); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function resetDefaultBankCodes() {
+  bankCodeRows = JSON.parse(JSON.stringify(DEFAULT_BANK_CODES));
+  localStorage.setItem('ot_bank_codes', JSON.stringify(bankCodeRows));
+  recalculateAll();
+}
+
+// ==================== 14. 엑셀 공통 도구 ====================
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.style.display = 'none'; a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+}
+function findSheet(wb, key) {
+  const list = wb.worksheets.filter(ws => ws && SHEET_KEYS[key].test(ws.name.replace(/\s+/g, '')));
+  if (key === 'pay') return list.find(ws => /일반/.test(ws.name)) || list[0];
+  return list[0];
+}
+function cellText(cell) {
+  const v = cell.value;
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') {
+    if (v.richText) return v.richText.map(t => t.text).join('');
+    if (v.text !== undefined) return String(v.text);
+    if (v.result !== undefined && v.result !== null && typeof v.result !== 'object') return String(v.result);
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    return '';
+  }
+  return String(v);
+}
+const normText = cell => cellText(cell).replace(/\s+/g, '');
+function numVal(cell) {
+  const v = cell.value;
+  if (typeof v === 'number') return v;
+  if (v && typeof v === 'object' && typeof v.result === 'number') return v.result;
+  if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
+  return null;
+}
+function isFormulaCell(cell) { const v = cell.value; return !!(v && typeof v === 'object' && (v.formula || v.sharedFormula)); }
+function getFormula(cell) {
+  const v = cell.value;
+  if (v && typeof v === 'object' && v.formula) return v.formula;
+  try { return cell.formula || null; } catch (e) { return null; }
+}
+function isMergeSlave(cell) { return cell.isMerged && cell.master && cell.master.address !== cell.address; }
+function collapseRepeat(s) {
+  const t = String(s ?? '').trim();
+  const m = t.match(/^([\s\S]+?)(?:\s*\1)+$/);
+  return m ? m[1].trim() : t;
+}
+function normalizeSharedFormulas(wb) {
+  wb.worksheets.forEach(ws => {
+    const jobs = [];
+    ws.eachRow({ includeEmpty: false }, row => {
+      row.eachCell({ includeEmpty: false }, cell => {
+        const v = cell.value;
+        if (!v || typeof v !== 'object') return;
+        if (v.sharedFormula || v.shareType === 'shared') {
+          let f = null;
+          try { f = cell.formula; } catch (e) {}
+          if (!f && v.formula) f = v.formula;
+          jobs.push([cell, f, v.result]);
+        }
+      });
+    });
+    jobs.forEach(([cell, f, result]) => {
+      cell.value = f ? (result !== undefined ? { formula: f, result } : { formula: f }) : (result ?? null);
+    });
+  });
+}
+function sanitizeWorkbook(wb) {
+  wb.worksheets.forEach(ws => {
+    try { ws.conditionalFormattings = []; } catch (e) {}
+    try { if (ws.dataValidations) ws.dataValidations.model = {}; } catch (e) {}
+  });
+}
+function shiftRowRefs(f, from, to) {
+  return f.replace(/(\$?[A-Z]{1,3})(\d+)(?![\d(])/g, (m, col, num) => Number(num) === from ? col + to : m);
+}
+function setVal(ws, row, col, v) {
+  if (!col) return;
+  let cell = ws.getCell(row, col);
+  if (isMergeSlave(cell)) cell = cell.master;
+  if (isFormulaCell(cell)) return;
+  cell.value = (v === '' || v === undefined) ? null : v;
+}
+function setForce(ws, row, col, v, numFmt) {
+  if (!col) return;
+  let cell = ws.getCell(row, col);
+  if (isMergeSlave(cell)) cell = cell.master;
+  cell.value = (v === '' || v === undefined) ? null : v;
+  if (numFmt && typeof v === 'number' && (!cell.numFmt || cell.numFmt === 'General')) cell.numFmt = numFmt;
+}
+function rowHas(ws, r, re, maxC) {
+  for (let c = 1; c <= maxC; c++) if (re.test(normText(ws.getCell(r, c)))) return true;
+  return false;
+}
+function getLayout(ws, kind) {
+  const spec = HEADER_SPECS[kind], cols = { ...DEFAULT_COLS[kind] }, found = {};
+  const maxC = Math.min(Math.max(ws.columnCount || 0, 20), 120);
+  let headerRow = 0;
+  for (let r = 1; r <= 10; r++) {
+    for (let c = 1; c <= maxC; c++) {
+      const t = normText(ws.getCell(r, c));
+      if (!t || t.length > 30) continue;
+      for (const k in spec) if (!found[k] && spec[k].test(t)) { found[k] = c; cols[k] = c; headerRow = Math.max(headerRow, r); }
+    }
+  }
+  if (!headerRow) headerRow = DEFAULT_HEADER_ROW[kind];
+  let start = headerRow + 1;
+  for (let r = headerRow + 1; r <= headerRow + 3; r++) if (rowHas(ws, r, /^(합계|계)$/, 8)) { start = r + 1; break; }
+  let end = Math.max(ws.rowCount, start);
+  for (let r = start; r <= ws.rowCount; r++) if (rowHas(ws, r, END_MARK[kind], maxC)) { end = r - 1; break; }
+  if (end < start) end = start;
+  return { cols, found, headerRow, start, end, maxC };
+}
+function tableColRange(ws, headerRow) {
+  let c1 = Infinity, c2 = 0;
+  const maxC = Math.min(Math.max(ws.columnCount || 0, 20), 120), top = Math.max(1, headerRow - 1);
+  for (let r = top; r <= headerRow; r++) {
+    for (let c = 1; c <= maxC; c++) {
+      const cell = ws.getCell(r, c);
+      if (isMergeSlave(cell) && cell.master.row < top) continue;
+      if (!normText(cell)) continue;
+      c1 = Math.min(c1, c); c2 = Math.max(c2, c);
+    }
+  }
+  return c2 ? { c1, c2 } : { c1: 1, c2: 10 };
+}
+function sheetColRange(ws, L) {
+  const pa = ws.pageSetup && ws.pageSetup.printArea;
+  const m = pa && String(pa).split(',')[0].match(/\$?([A-Z]{1,3})\$?\d+\s*:\s*\$?([A-Z]{1,3})\$?\d+/);
+  if (m) return { c1: ws.getColumn(m[1]).number, c2: ws.getColumn(m[2]).number };
+  const v = Object.values(L.found);
+  if (v.length) return { c1: Math.min(...v), c2: Math.max(...v) };
+  return tableColRange(ws, L.headerRow);
+}
+function extendPrintArea(ws, lastRow) {
+  const pa = ws.pageSetup && ws.pageSetup.printArea;
+  if (!pa) return;
+  const m = String(pa).match(/(\d+)\s*$/);
+  if (m && Number(m[1]) < lastRow) ws.pageSetup.printArea = String(pa).replace(/(\d+)\s*$/, String(lastRow));
+}
+function addRows(ws, oldEnd, extra) {
+  const newEnd = oldEnd + extra;
+  ws.duplicateRow(oldEnd, extra, true);
+  for (let r = oldEnd + 1; r <= newEnd; r++) {
+    ws.getRow(r).eachCell({ includeEmpty: false }, cell => {
+      if (!isFormulaCell(cell)) return;
+      const f = getFormula(cell); if (!f) return;
+      const nf = shiftRowRefs(f, oldEnd, r);
+      if (nf !== f) cell.value = { formula: nf };
+    });
+  }
+  ws.eachRow({ includeEmpty: false }, row => {
+    if (row.number > oldEnd && row.number <= newEnd) return;
+    row.eachCell({ includeEmpty: false }, cell => {
+      if (!isFormulaCell(cell)) return;
+      const f = getFormula(cell); if (!f) return;
+      const nf = f.replace(/(:\$?[A-Z]{1,3}\$?)(\d+)/g, (m, p, num) => Number(num) === oldEnd ? p + newEnd : m);
+      if (nf !== f) cell.value = { formula: nf };
+    });
+  });
+  const pa = ws.pageSetup && ws.pageSetup.printArea;
+  if (pa) ws.pageSetup.printArea = String(pa).replace(/(\d+)\s*$/, m => Number(m) > oldEnd ? String(Number(m) + extra) : m);
+  return newEnd;
+}
+function fitRows(ws, start, end, n) {
+  if (n > end - start + 1) end = addRows(ws, end, n - (end - start + 1));
+  for (let r = start; r <= end; r++) {
+    const row = ws.getRow(r);
+    row.eachCell({ includeEmpty: false }, c => { if (!isMergeSlave(c) && !isFormulaCell(c)) c.value = null; });
+    row.hidden = r >= start + n;
+  }
+  return end;
+}
+function unmergeRow(ws, r) {
+  const list = [];
+  Object.values(ws._merges || {}).forEach(m => {
+    const d = (m && m.model) || m;
+    if (d && d.top <= r && d.bottom >= r) list.push(d);
+  });
+  list.forEach(d => { try { ws.unMergeCells(d.top, d.left, d.bottom, d.right); } catch (e) {} });
+  for (let c = 1; c <= 120; c++) {
+    const cell = ws.getCell(r, c);
+    if (cell.isMerged) { try { ws.unMergeCells((cell.master || cell).address); } catch (e) {} }
+  }
+}
+function mergeFullRow(ws, r, c1, c2, opt = {}) {
+  const maxC = Math.max(c2, Math.min(ws.columnCount || c2, 120));
+  const textCells = [], parts = [], seen = new Set();
+  for (let c = 1; c <= maxC; c++) {
+    const cell = ws.getCell(r, c);
+    if (isMergeSlave(cell) || isFormulaCell(cell)) continue;
+    const t = collapseRepeat(cellText(cell));
+    if (!t) continue;
+    textCells.push(cell);
+    const k = t.replace(/\s+/g, '');
+    if (!seen.has(k)) { seen.add(k); parts.push(t); }
+  }
+  const uniq = parts.filter(p => {
+    const kp = p.replace(/\s+/g, '');
+    return !parts.some(q => q !== p && q.replace(/\s+/g, '').includes(kp));
+  });
+  const src = opt.styleFrom || textCells[0] || ws.getCell(r, c1);
+  const style = clone(src.style || {});
+  const value = opt.value !== undefined ? collapseRepeat(opt.value) : (uniq.join(' ') || null);
+  const align = opt.align || (style.alignment && style.alignment.horizontal) || 'center';
+  const h = align === 'right' ? 'right' : align === 'left' ? 'left' : 'centerContinuous';
+
+  unmergeRow(ws, r);
+  for (let c = 1; c <= maxC; c++) {
+    const cell = ws.getCell(r, c);
+    if (!isFormulaCell(cell)) cell.value = null;
+  }
+  for (let c = c1; c <= c2; c++) {
+    const cell = ws.getCell(r, c);
+    cell.font = clone(style.font || { name: '맑은 고딕', size: 10 });
+    cell.border = {};
+    cell.alignment = { horizontal: h, vertical: 'middle', wrapText: false, shrinkToFit: false };
+  }
+  ws.getCell(r, h === 'right' ? c2 : c1).value = value;
+  ws.getRow(r).hidden = false;
+}
+function replaceCellText(cell, fn) {
+  const v = cell.value;
+  if (typeof v === 'string') { const n = fn(v); if (n !== v) cell.value = n; return; }
+  if (v && v.richText) {
+    const joined = v.richText.map(t => t.text).join(''), n = fn(joined);
+    if (n === joined) return;
+    const runs = v.richText.map(t => ({ ...t, text: fn(t.text) }));
+    cell.value = { richText: runs.map(t => t.text).join('') === n ? runs : [{ font: v.richText[0].font, text: n }] };
+  }
+}
+function eachTextCell(ws, fromRow, toRow, cb) {
+  for (let r = fromRow; r <= toRow; r++)
+    ws.getRow(r).eachCell({ includeEmpty: false }, cell => { if (!isMergeSlave(cell) && !isFormulaCell(cell)) cb(cell, r); });
+}
+function updateTitleAndSign(ws, headerRow, month) {
+  const chief = cfg('cfg-chief'), mRank = cfg('cfg-mgr-rank'), mName = spaceName(cfg('cfg-mgr-name'));
+  if (month) eachTextCell(ws, 1, Math.max(1, headerRow - 2), cell =>
+    replaceCellText(cell, s => s.replace(/(?<!\d)\d{1,2}(?=\s*\)?\s*월)/g, String(month))));
+  eachTextCell(ws, 1, ws.rowCount, cell => replaceCellText(cell, s => {
+    let t = collapseRepeat(s);
+    if (chief) t = t.replace(/(부서명\s*:\s*)(.*?)(\s*\(서명\))/, `$1${chief}$3`);
+    if (mRank && mName) {
+      if (/직\s*·\s*성명/.test(t)) t = t.replace(/(직\s*·\s*성명\s*)(.*?)(\s*\(인\))/, `$1${mRank} ${mName}$3`);
+      else t = t.replace(/(확\s*인\s*자.*?:\s*직\s*)(.*?)(\s+성명\s*)(.*?)(\s*\(인\))/, `$1${mRank}$3${mName}$5`);
+    }
+    return t;
+  }));
+}
+
+// ==================== 15. 시트별 채우기 ====================
+function fillPaySheet(ws, list, month) {
+  const L = getLayout(ws, 'pay'), C = L.cols;
+  const end = fitRows(ws, L.start, L.end, list.length);
+  list.forEach((r, i) => {
+    const row = L.start + i;
+    setVal(ws, row, C.no, i + 1); setVal(ws, row, C.rank, r.rankLabel); setVal(ws, row, C.name, r.name);
+    setForce(ws, row, C.rate, r.rate, '#,##0');
+    setForce(ws, row, C.base, r.baseDec);
+    setForce(ws, row, C.ot, r.otHour);
+    setForce(ws, row, C.total, r.totalHour);
+    setForce(ws, row, C.amount, r.payAmount, '#,##0');
+    setVal(ws, row, C.bank, r.bankCode); setVal(ws, row, C.account, r.account);
+    if (FILL_GENERAL_COL && L.found.general) setVal(ws, row, C.general, r.otHour);
+  });
+  updateTitleAndSign(ws, L.headerRow, month);
+
+  const { c1, c2 } = sheetColRange(ws, L);
+  const maxC = Math.max(L.maxC, c2);
+  const rows = [];
+  for (let r = end + 1; r <= ws.rowCount; r++) if (rowHas(ws, r, /확인자|은행명/, maxC)) rows.push(r);
+  rows.reverse().forEach(r => {
+    if (rowHas(ws, r, /은행명/, maxC)) splitBankRow(ws, r, c1, c2, maxC);
+    else mergeFullRow(ws, r, c1, c2, { align: 'center' });
+  });
+}
+function splitBankRow(ws, r, c1, c2, maxC) {
+  let text = '';
+  for (let c = 1; c <= maxC && !text; c++) {
+    const cell = ws.getCell(r, c);
+    if (isMergeSlave(cell) || isFormulaCell(cell)) continue;
+    const t = collapseRepeat(cellText(cell));
+    if (/은행명/.test(t.replace(/\s+/g, ''))) text = t;
+  }
+  let lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (lines.length < 2) {
+    const i = text.search(/외환/);
+    lines = i > 0 ? [text.slice(0, i).trim(), text.slice(i).trim()] : [text.trim()];
+  }
+  const h0 = ws.getRow(r).height;
+  const lineH = h0 && h0 > 24 ? Math.max(15, Math.round(h0 / 2)) : (h0 || 16.5);
+
+  mergeFullRow(ws, r, c1, c2, { align: 'left', value: lines[0] });
+  ws.getRow(r).height = lineH;
+  if (lines.length < 2) return;
+
+  const r2 = r + 1;
+  if (rowHas(ws, r2, /./, maxC)) ws.spliceRows(r2, 0, []);
+  mergeFullRow(ws, r2, c1, c2, { align: 'left', value: lines.slice(1).join(' '), styleFrom: ws.getCell(r, c1) });
+  const a = ws.getCell(r2, c1);
+  a.alignment = Object.assign({}, a.alignment, { indent: 3 });
+  ws.getRow(r2).height = lineH;
+  extendPrintArea(ws, r2);
+}
+
+function fillWorkSheet(ws, list, month) {
+  const L = getLayout(ws, 'work'), C = L.cols;
+  const end = fitRows(ws, L.start, L.end, list.length);
+  list.forEach((w, i) => {
+    const row = L.start + i;
+    setVal(ws, row, C.no, i + 1); setVal(ws, row, C.dept, w.dept); setVal(ws, row, C.rank, w.rankLabel); setVal(ws, row, C.name, w.name);
+    setVal(ws, row, C.ot, w.totalHour); setVal(ws, row, C.holiday, w.holidayDays || null); setVal(ws, row, C.actual, w.actualDays);
+    setVal(ws, row, C.leave, w.exclDays || null); setVal(ws, row, C.leaveDesc, w.leaveSummary || null); setVal(ws, row, C.workDays, w.workDays);
+  });
+  updateTitleAndSign(ws, L.headerRow, month);
+
+  const receiver = cfg('cfg-receiver');
+  if (receiver) eachTextCell(ws, 1, L.headerRow, (cell, r) => {
+    const t = cellText(cell).replace(/\s+/g, '');
+    if (!/^수신:/.test(t)) return;
+    if (t.length > 3) { replaceCellText(cell, s => s.replace(/(수\s*신\s*:\s*).*/, `$1${receiver}`)); return; }
+    let next = ws.getCell(r, cell.col + 1);
+    if (isMergeSlave(next)) next = next.master;
+    if (next.address !== cell.address && !isFormulaCell(next)) next.value = receiver;
+  });
+
+  const { c1, c2 } = sheetColRange(ws, L);
+  const maxC = Math.max(c2, L.maxC), last = ws.rowCount + 5;
+  const find = (re, from, to) => { for (let r = from; r <= to; r++) if (rowHas(ws, r, re, maxC)) return r; return -1; };
+  let rC = find(/위내용/, end + 1, last);
+  const hasConfirm = rC > 0;
+  if (!hasConfirm) rC = end + 2;
+  let rS = find(/확인자/, rC + 1, last);
+  let rD = find(/^\d{4}\.|^\d{4}년|^\.+$/, rC + 1, rS > 0 ? rS - 1 : rC + 3);
+  if (rD < 0) rD = rC + 1;
+  if (rS < 0 || rS <= rD) rS = rD + 1;
+
+  mergeFullRow(ws, rC, c1, c2, { align: 'center', value: hasConfirm ? undefined : '위 내용이 사실과 틀림 없음을 확인함' });
+  const confCell = ws.getCell(rC, c1);
+  const hasText = r => rowHas(ws, r, /./, maxC);
+  mergeFullRow(ws, rD, c1, c2, { align: 'center', value: `${cfg('cfg-year')}.      .      .`, styleFrom: hasText(rD) ? undefined : confCell });
+  mergeFullRow(ws, rS, c1, c2, { align: 'center',
+    value: `확인자(업무담당자) : 직 ${cfg('cfg-mgr-rank')} 성명 ${spaceName(cfg('cfg-mgr-name'))}(인)`,
+    styleFrom: hasText(rS) ? undefined : confCell });
+  extendPrintArea(ws, rS);
+}
+
+function fillHistSheet(ws) {
+  const L = getLayout(ws, 'hist'), C = L.cols, cols = detectHistStructure(ws);
+  const colMap = {}; cols.filter(c => !c.isSum).forEach(c => colMap[c.key] = c.col);
+  const missingKeys = new Set();
+  const rows = activeHistRows();
+  fitRows(ws, L.start, L.end, rows.length);
+
+  rows.forEach((h, i) => {
+    const r = L.start + i;
+    setVal(ws, r, C.no, i + 1); setVal(ws, r, C.rank, h.rankLabel); setVal(ws, r, C.name, h.name); setVal(ws, r, C.gubun, h.gubun);
+    Object.entries(h.months || {}).forEach(([key, m]) => {
+      if (!m) return;
+      const col = colMap[key];
+      if (!col) { if (m.h !== null && m.h !== undefined) missingKeys.add(key); return; }
+      setForce(ws, r, col, m.h ?? null);
+      setForce(ws, r, col + 1, m.hol ?? null);
+      setForce(ws, r, col + 2, m.amt ?? null, '#,##0');
+    });
+  });
+  return [...missingKeys];
+}
+
+function fillNHSheet(ws, list) {
+  const L = getLayout(ws, 'nh'), C = L.cols;
+  const lastCol = Math.max(...Object.values(C));
+  const start = L.start, n = list.length;
+
+  let rq = -1;
+  for (let r = start; r <= ws.rowCount + 1; r++) if (rowHas(ws, r, /^확인$/, lastCol + 2)) { rq = r; break; }
+
+  const refStyle = [], refFormula = [], refHeight = ws.getRow(start).height;
+  for (let c = 1; c <= lastCol; c++) {
+    const cell = ws.getCell(start, c);
+    refStyle[c] = clone(cell.style || {});
+    refFormula[c] = isFormulaCell(cell) ? getFormula(cell) : null;
+  }
+  const thin = { style: 'thin' };
+  if (!refStyle[C.amount] || !refStyle[C.amount].border) {
+    for (let c = 1; c <= lastCol; c++) refStyle[c] = Object.assign(refStyle[c] || {}, { border: { top: thin, left: thin, bottom: thin, right: thin } });
+  }
+
+  let qSnap = null;
+  if (rq > 0) {
+    qSnap = { height: ws.getRow(rq).height, cells: [] };
+    for (let c = 1; c <= lastCol + 2; c++) {
+      const cell = ws.getCell(rq, c);
+      qSnap.cells[c] = { style: clone(cell.style || {}), value: isFormulaCell(cell) ? { formula: getFormula(cell) } : clone(cell.value) };
+    }
+  }
+
+  const clearTo = Math.max(rq > 0 ? rq : L.end, start + n + 1);
+  for (let r = start; r <= clearTo; r++) {
+    ws.getRow(r).hidden = false;
+    for (let c = 1; c <= lastCol + 2; c++) {
+      const cell = ws.getCell(r, c);
+      if (cell.isMerged) { try { ws.unMergeCells((cell.master || cell).address); } catch (e) {} }
+      cell.value = null; cell.style = {};
+    }
+  }
+
+  list.forEach((x, i) => {
+    const r = start + i;
+    if (refHeight) ws.getRow(r).height = refHeight;
+    for (let c = 1; c <= lastCol; c++) {
+      const cell = ws.getCell(r, c);
+      cell.style = clone(refStyle[c]);
+      if (refFormula[c]) cell.value = { formula: shiftRowRefs(refFormula[c], start, r) };
+    }
+    setVal(ws, r, C.bank, x.bankFullName); setVal(ws, r, C.account, x.account);
+    setForce(ws, r, C.amount, x.amount, '#,##0');
+    setVal(ws, r, C.name, x.name); setVal(ws, r, C.memo, x.memo); setVal(ws, r, C.uid, x.uid);
+    setVal(ws, r, C.type, x.transferType); setVal(ws, r, C.birth, x.birth);
+  });
+
+  const lastData = n > 0 ? start + n - 1 : start;
+  const rt = start + n + 1;
+  const fixRange = f => f.replace(/(\$?[A-Z]{1,3}\$?)(\d+)\s*:\s*(\$?[A-Z]{1,3}\$?)(\d+)/g, `$1${start}:$3${lastData}`);
+  if (qSnap) {
+    if (qSnap.height) ws.getRow(rt).height = qSnap.height;
+    qSnap.cells.forEach((s, c) => {
+      if (!s) return;
+      const cell = ws.getCell(rt, c);
+      cell.style = s.style;
+      const v = s.value;
+      cell.value = (v && v.formula) ? { formula: fixRange(v.formula) } : v;
+    });
+  } else {
+    [C.account, C.amount, C.name].forEach(c => {
+      const cell = ws.getCell(rt, c);
+      cell.style = clone(refStyle[c]);
+      cell.font = Object.assign({}, refStyle[c].font || {}, { bold: true });
+    });
+    ws.getCell(rt, C.account).value = '확인';
+  }
+  const amtCell = ws.getCell(rt, C.amount), cntCell = ws.getCell(rt, C.name);
+  const al = c => ws.getColumn(c).letter;
+  const total = list.reduce((a, b) => a + (b.amount || 0), 0);
+  if (!isFormulaCell(amtCell)) amtCell.value = { formula: `SUM(${al(C.amount)}${start}:${al(C.amount)}${lastData})`, result: total };
+  if (!isFormulaCell(cntCell)) cntCell.value = { formula: `COUNTA(${al(C.name)}${start}:${al(C.name)}${lastData})`, result: n };
+  if (!amtCell.numFmt) amtCell.numFmt = '#,##0';
+  extendPrintArea(ws, rt);
+}
+
+// ==================== 16. 엑셀 다운로드 ====================
+async function runStep(name, fn) {
+  try { return await fn(); }
+  catch (e) { const err = new Error(`[${name}] ${(e && e.message) || e}`); err.original = e; throw err; }
+}
+
+async function buildWorkbook(baseBuf, safeMode) {
+  const month = Number(cfg('cfg-month')) || 0;
+  const wb = new ExcelJS.Workbook();
+  await runStep('양식 파일 읽기', () => wb.xlsx.load(baseBuf.slice(0)));
+  await runStep('수식 정리', () => normalizeSharedFormulas(wb));
+  fillCfgFromWorkbook(wb);
+  if (safeMode) sanitizeWorkbook(wb);
+
+  const S = {}; Object.keys(SHEET_KEYS).forEach(k => S[k] = findSheet(wb, k));
+  const missing = Object.keys(S).filter(k => !S[k]).map(k => SHEET_LABEL[k]);
+  if (missing.length) throw new Error(`양식에서 다음 시트를 찾지 못했습니다: ${missing.join(', ')}`);
+
+  await runStep('지급조서 시트', () => fillPaySheet(S.pay, [...computedGeneral, ...computedHyuneop], month));
+  await runStep('근무내역 시트', () => fillWorkSheet(S.work, computedWork, month));
+  const missingKeys = await runStep('개인별현황 시트', () => fillHistSheet(S.hist));
+  await runStep('농협통보 시트', () => fillNHSheet(S.nh, computedNH));
+
+  wb.calcProperties.fullCalcOnLoad = true;
+  const buffer = await runStep('엑셀 파일 저장', () => wb.xlsx.writeBuffer());
+  return { buffer, missingKeys };
+}
+
+async function exportFullExcel() {
+  const baseBuf = getPrevBuf() || getTemplateBuf();
+  if (!baseBuf) { alert('엑셀 양식이 없습니다.\n1번 탭의 "3) 지난달 지급조서"를 올리거나, "4) 엑셀 양식 등록"에 빈 서식을 올려주세요.'); return; }
+  if (typeof ExcelJS === 'undefined') { alert('ExcelJS를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.'); return; }
+
+  // ① 저장 안 한 수정값
+  const pp = pendingCount('pay'), pw = pendingCount('work');
+  if (pp || pw) {
+    alert(`저장하지 않은 수정값이 있습니다.\n${pp ? `• 지급조서 ${pp}건\n` : ''}${pw ? `• 근무내역 ${pw}건\n` : ''}\n해당 메뉴의 [✔ 수정] 버튼을 눌러 저장한 후 다시 다운로드하세요.`);
+    switchTab(pp ? 'tab-pay1' : 'tab-work');
+    return;
+  }
+
+  fillDefaultRates();
+  recalculateAll();
+
+  // ② 직원정보 누락
+  const missInfo = staffList.filter(s => s.name && !isExcluded(s)).map(s => {
+    const m = REQUIRED_STAFF.filter(([k]) => !String(s[k] || '').trim()).map(([, l]) => l);
+    return m.length ? `• ${s.name}: ${m.join(', ')}` : null;
+  }).filter(Boolean);
+  if (missInfo.length) {
+    alert(`직원정보가 빠진 직원이 있습니다.\n2번 탭에서 노란 칸을 입력하고 [💾 변경사항 저장 및 반영]을 누른 뒤 다시 다운로드하세요.\n\n${missInfo.join('\n')}`);
+    renderStaffTable(); switchTab('tab-staff');
+    return;
+  }
+
+  // ③ 근무내역 확인필요
+  const mis = computedWork.filter(w => w.isMismatch);
+  if (mis.length) {
+    alert(`근무내역에 확인필요 ${mis.length}건이 있습니다.\n휴가일수와 사용내역 일수 합이 맞지 않습니다.\n\n${mis.map(w => `• ${w.name}: 휴가일수 ${w.exclDays}일 / 사용내역 합 ${w.summaryDays}일`).join('\n')}\n\n4번 탭에서 값을 고치고 [✔ 수정]을 눌러 일치시킨 뒤 다시 다운로드하세요.`);
+    switchTab('tab-work');
+    return;
+  }
+
+  const noRate = [...computedGeneral, ...computedHyuneop].filter(r => !r.rate);
+  if (noRate.length && !confirm(`지급단가가 없는 직원이 있습니다:\n${noRate.map(r => `${r.name}(${r.grade}급)`).join(', ')}\n\n2번 탭에서 급수를 확인하세요. 그대로 진행할까요?`)) return;
+
+  const btn = document.getElementById('btn-export-excel'), orig = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ 엑셀 생성 중...';
+  let firstErr = null;
+  try {
+    const month = Number(cfg('cfg-month')) || 0, dept = cfg('cfg-dept');
+    let result;
+    try { result = await buildWorkbook(baseBuf, false); }
+    catch (e1) { console.error(e1.original || e1); firstErr = e1; result = await buildWorkbook(baseBuf, true); }
+
+    triggerBlobDownload(new Blob([result.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+      `${month ? month + '월 ' : ''}초과근무 지급조서${dept ? '(' + dept + ')' : ''}.xlsx`);
+    if (firstErr) alert(`양식의 조건부 서식·데이터 유효성 검사 때문에 저장 오류가 있어, 이 두 가지를 빼고 저장했습니다.\n(원래 오류: ${firstErr.message})`);
+    if (result.missingKeys.length) alert(`개인별현황 양식에 다음 열이 없어 입력하지 못했습니다: ${result.missingKeys.map(keyLabel).join(', ')}\n지급 구분(월 전체/1차분/2차분)을 확인해주세요.`);
+  } catch (err) {
+    console.error(err.original || err);
+    alert(`엑셀 생성 중 오류가 발생했습니다.\n\n${firstErr ? '1차: ' + firstErr.message + '\n2차: ' : ''}${err.message}`);
+  } finally {
+    btn.disabled = false; btn.textContent = orig;
+  }
+}
+</script>
+</body>
+</html>

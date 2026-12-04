@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>눈감아 - 근무지 외 출장여비 정산</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 45%, #ecfdf5 100%);
+            min-height: 100vh;
+            color: #4a3f55;
+        }
+
+        .pastel-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid #f3e8ff;
+            box-shadow: 0 10px 25px -5px rgba(216, 180, 254, 0.25), 0 8px 10px -6px rgba(251, 207, 232, 0.2);
+        }
+
+        .pastel-input {
+            background-color: #fffdfd;
+            border: 1.5px solid #e9d5ff;
+            transition: all 0.2s ease;
+        }
+        .pastel-input:focus {
+            outline: none;
+            border-color: #f472b6;
+            box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2);
+        }
+        .opinet-notice { width:100%; max-width:100%; position:relative; z-index:2; margin-top:7px; padding:8px 10px; border:1px solid #f4c7d7; border-radius:10px; background:#fff7fa; color:#9a4667; font-size:11px; line-height:1.55; }
+        .opinet-notice a { color:#8a4f9e; font-weight:700; text-decoration:underline; }
+
+        .official-form-wrapper {
+            background: #ffffff;
+            color: #111111;
+            width: 100%;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 5mm 6mm;
+            box-sizing: border-box;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #d1d5db;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .official-doc-no {
+            font-size: 9pt;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .official-title-main {
+            font-size: 18pt;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-align: center;
+            margin: 4px 0 8px 0;
+        }
+
+        .official-sub-note {
+            font-size: 8.5pt;
+            color: #222;
+            margin-bottom: 6px;
+        }
+
+        table.form-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.5px solid #111111;
+            font-size: 9.5pt;
+        }
+
+        table.form-table th,
+        table.form-table td {
+            border: 1px solid #111111;
+            padding: 6px 7px;
+            vertical-align: middle;
+            word-break: break-word;
+        }
+
+        table.form-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            text-align: center;
+        }
+        table.form-table { border-collapse:collapse; table-layout:fixed; width:100%; height:260mm; font-size:9.4pt; }
+        table.form-table th, table.form-table td { padding:7px 5px; line-height:1.4; overflow-wrap:anywhere; }
+        table.form-table .identity-row th, table.form-table .identity-row td { height:15.9mm; }
+        table.form-table tr:nth-child(2) th, table.form-table tr:nth-child(2) td,
+        table.form-table tr:nth-child(3) th, table.form-table tr:nth-child(3) td { height:10.3mm; }
+        table.form-table tr:nth-child(4) th, table.form-table tr:nth-child(4) td,
+        table.form-table tr:nth-child(5) th, table.form-table tr:nth-child(5) td,
+        table.form-table tr:nth-child(6) th, table.form-table tr:nth-child(6) td { height:14mm; }
+        table.form-table .fare-heading-row th { white-space:nowrap; }
+        table.form-table .fare-data-row td { height:16mm; }
+        table.form-table .fare-total-row th, table.form-table .fare-total-row td { height:18.9mm; font-weight:700; }
+        table.form-table .footer-block-row td { height:88mm; padding:7mm 3mm 5mm !important; vertical-align:top; }
+        table.form-table .money { text-align:right; white-space:nowrap; }
+        table.form-table td.editable-cell { text-align:center !important; vertical-align:middle !important; }
+        table.form-table td.money { text-align:center !important; }
+        .official-legal { margin-top:0; font-size:9pt; line-height:1.65; }
+        .official-attach { margin-top:5mm; font-size:9pt; }
+        .official-date { margin-top:10mm; font-size:9pt; text-align:center; }
+        .official-applicant { margin-top:9mm; font-size:10pt; text-align:right; padding-right:12mm; }
+        .official-recipient { margin-top:10mm; font-size:10.5pt; font-weight:700; text-align:left; }
+        .fare-money-cell { white-space:normal !important; line-height:1.2 !important; font-size:9pt !important; font-weight:700; }
+        .fare-breakdown { font-size:7.4pt; line-height:1.22; margin-top:2px; white-space:normal; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:break-all; }
+        @media print { .fare-money-cell { font-size:7.4pt !important; } .fare-breakdown { font-size:7pt !important; } }
+
+        table.form-table .fare-heading-row th { font-size:inherit !important; font-weight:600; height:14mm !important; }
+        table.form-table[data-fare-count="1"] .fare-money-cell { font-size:10pt !important; }
+        table.form-table .fare-data-row td { height:var(--fare-row-height,20mm) !important; min-height:20mm; vertical-align:middle; }
+        .fare-money-cell { font-size:10pt !important; line-height:1.2 !important; }
+        .fare-breakdown { font-size:8pt !important; line-height:1.18 !important; display:block; overflow:visible; }
+        table.form-table .footer-block-row td { height:var(--footer-height,88mm) !important; padding:5mm 3mm !important; }
+        table.form-table.fare-dense .footer-block-row td { padding:2mm 2mm !important; }
+        table.form-table.fare-dense .official-legal { font-size:7pt !important; line-height:1.15 !important; }
+        table.form-table.fare-dense .official-attach { margin-top:1mm !important; font-size:7pt !important; }
+        table.form-table.fare-dense .official-date,
+        table.form-table.fare-dense .official-applicant,
+        table.form-table.fare-dense .official-recipient { margin-top:1.5mm !important; font-size:8pt !important; }
+        table.form-table.fare-dense .fare-money-cell { font-size:7.6pt !important; }
+        table.form-table.fare-dense .fare-breakdown { font-size:6.4pt !important; line-height:1.05 !important; }
+        table.form-table.fare-dense th, table.form-table.fare-dense td { padding:2px 3px !important; line-height:1.08 !important; }
+        table.form-table.fare-dense .identity-row th, table.form-table.fare-dense .identity-row td,
+        table.form-table.fare-dense tr:nth-child(2) th, table.form-table.fare-dense tr:nth-child(2) td,
+        table.form-table.fare-dense tr:nth-child(3) th, table.form-table.fare-dense tr:nth-child(3) td,
+        table.form-table.fare-dense tr:nth-child(4) th, table.form-table.fare-dense tr:nth-child(4) td,
+        table.form-table.fare-dense tr:nth-child(5) th, table.form-table.fare-dense tr:nth-child(5) td,
+        table.form-table.fare-dense tr:nth-child(6) th, table.form-table.fare-dense tr:nth-child(6) td { height:auto !important; min-height:0 !important; }
+        .form-vertical-label {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 6px;
+            font-weight: 700;
+            background-color: #f8f9fa;
+            text-align: center;
+            padding: 4px 2px !important;
+        }
+
+        .schedule-label, .fare-side-label { text-align:center; white-space:normal; font-weight:700; padding:3px !important; }
+        .schedule-label { line-height:1.35 !important; }
+        .fare-side-label { writing-mode:horizontal-tb !important; letter-spacing:0 !important; }
+        table.form-table .fare-heading-row th { font-size:9.4pt !important; height:14mm !important; }
+        table.form-table td.editable-cell { text-align:center !important; vertical-align:middle !important; }
+        table.form-table td.money { text-align:center !important; }
+        table.form-table .fare-data-row td { min-height:20mm; }
+        table.form-table.fare-dense .fare-data-row td { height:18mm !important; min-height:18mm !important; }
+
+        .editable-cell {
+            outline: none;
+            border-radius: 3px;
+            transition: background-color 0.15s ease;
+        }
+        .editable-cell:hover {
+            background-color: #fdf2f8;
+        }
+        .editable-cell:focus {
+            background-color: #fce7f3;
+            box-shadow: inset 0 0 0 1.5px #ec4899;
+        }
+
+        .page-break-after {
+            page-break-after: always;
+            break-after: page;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-container {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .official-form-wrapper {
+                min-height: 275mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 2mm 2mm !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .editable-cell:hover,
+            .editable-cell:focus {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+            table.form-table tr { break-inside:avoid; page-break-inside:avoid; }
+            table.form-table { height:260mm !important; font-size:9pt !important; }
+            table.form-table th, table.form-table td { padding:6px 4px !important; }
+            .official-title-main { margin-bottom:6px !important; }
+        }
+    .route-menu summary{list-style:none}.route-menu summary::-webkit-details-marker{display:none}.route-preview{line-height:1.6;overflow-wrap:anywhere}
+</style>
+<style id="shared-shell-design">
+ body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)!important;color:#5d5266!important}
+ button,input,select,textarea{border-radius:12px!important}button{transition:transform .15s,box-shadow .15s}button:hover{box-shadow:0 5px 14px #c9b4cf33}
+ .panel,.card,.pastel-card,.modal-box,.box,.section{border-radius:18px!important;box-shadow:0 8px 22px #c9b4cf22!important}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#e6d5e4!important;background:#fffdfd!important}
+ th{background:#f6edf5!important;color:#68536c!important}
+ #home-link{position:fixed;left:14px;bottom:14px;z-index:9999;background:#fff;border:1px solid #eaddeb;border-radius:14px;padding:10px 15px;color:#785f79;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #c9b4cf44;font-family:'Noto Sans KR',sans-serif;font-size:14px}
+ @media print{#home-link{display:none!important}}
+</style></head>
+<body class="p-3 sm:p-6"><a id="home-link" href="index.html">← 처음 화면</a>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print">
+        <div class="bg-pink-500 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 text-sm font-medium">
+            <span>🌸</span>
+            <span id="toastText">알림</span>
+        </div>
+    </div>
+
+    <!-- 상단 헤더 & 모드 선택 -->
+    <div class="max-w-7xl mx-auto mb-6 no-print">
+        <div class="pastel-card rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-200 via-purple-200 to-emerald-200 flex items-center justify-center text-2xl shadow-sm">
+                    ✈️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-bold text-purple-900">국내여비 정산 신청서</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pink-100 text-pink-700">미리보기 직접 수정 가능</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-purple-700/80 mt-0.5">
+                        장소·주소 검색 → 도로 km 자동 계산 → 미리보기 확인·수정 → 인쇄
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="switchTab('single')" id="tab-single"
+                        class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-pink-500 text-white shadow-sm hover:bg-pink-600 transition">
+                    🙋 1명 신청
+                </button>
+                <button type="button" onclick="switchTab('group')" id="tab-group"
+                        class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-purple-100 text-purple-800 hover:bg-purple-200 transition">
+                    👥 여러명 일괄 신청
+                </button>
+                <button type="button" onclick="switchTab('settings')" id="tab-settings"
+                        class="px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">
+                    ⚙️ 설정
+                </button>
+            </div>
+        </div>
+
+        <!-- 간단 사용법 안내 -->
+        <div class="mt-3 pastel-card rounded-2xl px-4 py-3 text-xs text-purple-900/90 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <span class="font-bold text-pink-600">💡 사용법:</span>
+            <span>① 출발지·도착지 입력 후 <b>[검색]</b>(안 되면 도로명/지번 주소로 검색 후 후보 클릭 → 명칭 자동 반영)</span>
+            <span>② <b>[경로별 도로 km 계산]</b>으로 자가용 거리 자동 산출(철도·버스는 거리 대신 <b>등급</b> 선택)</span>
+            <span>③ 우측 <b>서식 미리보기</b>는 글자를 직접 클릭해 수정 가능하며, <b>[정산 신청서 인쇄]</b>로 출력합니다.</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. [설정] 메뉴 탭                                          -->
+    <!-- ========================================================= -->
+    <section id="section-settings" class="max-w-5xl mx-auto hidden no-print">
+        <div class="pastel-card rounded-3xl p-6 space-y-6">
+            <div class="flex items-center justify-between border-b border-purple-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-purple-900">⚙️ 여비 기준 및 유종별 단가/연비 설정</h2>
+                    <p class="text-xs text-purple-600 mt-0.5">기본단가, 지역별 숙박비 상한액, 유종별 연비 및 유류단가를 관리합니다.</p>
+                </div>
+                <button type="button" onclick="resetSettingsToDefault()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition">
+                    기본값 복원
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-pink-50/70 border border-pink-100 space-y-2">
+                    <label for="cfgDailyAllowance" class="block text-sm font-bold text-pink-900">일비 기본단가 (1일 기준, 원)</label>
+                    <input type="number" id="cfgDailyAllowance" step="500" min="0" onchange="saveSettings()"
+                           class="w-full px-3.5 py-2 rounded-xl pastel-input text-sm font-bold text-right">
+                    <p class="text-[11px] text-pink-700/80">공용차량 이용 시 50% 감액 적용됩니다.</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-100 space-y-2">
+                    <label for="cfgMealAllowance" class="block text-sm font-bold text-amber-900">식비 기본단가 (1일 기준, 원)</label>
+                    <input type="number" id="cfgMealAllowance" step="500" min="0" onchange="saveSettings()"
+                           class="w-full px-3.5 py-2 rounded-xl pastel-input text-sm font-bold text-right">
+                    <p class="text-[11px] text-amber-800/80">제공 식사 등 1식 공제 시 1일 식비의 1/3씩 차감됩니다.</p>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-100 space-y-3">
+                <h3 class="text-sm font-bold text-purple-900">🏨 지역별 숙박비 상한액 (1박 기준, 원)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="cfgLodgingSeoul" class="block text-xs font-semibold text-purple-800 mb-1">서울특별시</label>
+                        <input type="number" id="cfgLodgingSeoul" step="1000" min="0" onchange="saveSettings()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm font-bold text-right">
+                    </div>
+                    <div>
+                        <label for="cfgLodgingMetro" class="block text-xs font-semibold text-purple-800 mb-1">광역시</label>
+                        <input type="number" id="cfgLodgingMetro" step="1000" min="0" onchange="saveSettings()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm font-bold text-right">
+                    </div>
+                    <div>
+                        <label for="cfgLodgingEtc" class="block text-xs font-semibold text-purple-800 mb-1">그 밖의 지역</label>
+                        <input type="number" id="cfgLodgingEtc" step="1000" min="0" onchange="saveSettings()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm font-bold text-right">
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-3">
+                <div>
+                    <h3 class="text-sm font-bold text-emerald-900">⛽ 유종별 연비 설정</h3>
+                    <p class="text-[11px] text-emerald-700/80">유가단가는 출장 첫째날 기준으로 오피넷에서 자동 조회합니다. 이 설정에서는 연비만 관리합니다.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm bg-white rounded-2xl overflow-hidden">
+                        <thead><tr class="bg-emerald-100/80 text-emerald-950">
+                            <th class="p-3 font-bold">유종</th>
+                            <th class="p-3 font-bold">기본 연비 (km/L 또는 km/kWh)</th>
+                        </tr></thead>
+                        <tbody id="fuelConfigTableBody" class="divide-y divide-emerald-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 법령·지침 안내 문구 -->
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                <strong>📌 안내:</strong> 본 설정에 입력된 일비·식비·숙박비 단가 및 상한액, 유종별 연비·유류단가 기준은
+                <strong>「공무원 여비 규정」</strong> 및 <strong>「공무원보수 등의 업무지침」</strong> 등 관련 규정·지침에 따른 것이며,
+                <strong>관련 법령 및 지침이 개정될 경우에는 사용자가 직접 해당 항목을 수정해 반영해야 합니다.</strong>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="saveSettings(true)"
+                        class="px-6 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition">
+                    설정 저장하기
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. [1명 신청] 탭                                          -->
+    <!-- ========================================================= -->
+    <section id="section-single" class="max-w-7xl mx-auto space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 입력 폼 -->
+            <div class="lg:col-span-6 pastel-card rounded-3xl p-5 sm:p-6 space-y-5 no-print">
+                <h2 class="text-base font-bold text-purple-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-pink-200 text-pink-900 text-xs flex items-center justify-center font-bold">1</span>
+                    출장자 및 일정 정보
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">제출처 / 기관장</label>
+                        <input type="text" id="sHeadName" value="안동시장 귀하" oninput="renderSingleForm()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">첨부서류 비고 (선택)</label>
+                        <input type="text" id="sAttachNote" value="신용카드 매출전표 등 1부" oninput="renderSingleForm()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">소속</label>
+                        <input type="text" id="sOrg" placeholder="예: ○○과" oninput="renderSingleForm()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">직급 (직위)</label>
+                        <input type="text" id="sRank" placeholder="예: 행정7급" oninput="renderSingleForm()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">성명</label>
+                        <input type="text" id="sName" placeholder="예: 홍길동" oninput="renderSingleForm()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">출장 시작일 (첫째날)</label>
+                        <input type="date" id="sStartDate" onchange="onSingleDateChange()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">출장 종료일</label>
+                        <input type="date" id="sEndDate" onchange="onSingleDateChange()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                    </div>
+                </div>
+
+                <!-- 출발지 / 도착지 검색 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">출발지 (장소명·주소)</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="sOrigin" placeholder="장소명 또는 주소 입력"
+                                   oninput="singleCoords.origin = null; singleCoords.segmentKms=null; singleCoords.returnSegmentKms=null; renderSingleForm()"
+                                   class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
+                            <button type="button" onclick="searchPlaceFor('single', 'origin')"
+                                    class="px-3 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
+                                검색
+                            </button>
+                        </div>
+                        <div id="sOriginCandidates" class="mt-1.5 space-y-1"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-purple-800 mb-1">도착지 (장소명·주소)</label>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="sDest" placeholder="장소명 또는 주소 입력"
+                                   oninput="singleCoords.dest = null; singleCoords.segmentKms=null; singleCoords.returnSegmentKms=null; renderSingleForm()"
+                                   class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
+                            <button type="button" onclick="searchPlaceFor('single', 'dest')"
+                                    class="px-3 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
+                                검색
+                            </button>
+                        </div>
+                        <div id="sDestCandidates" class="mt-1.5 space-y-1"></div>
+                    </div>
+                </div>
+
+                <!-- 교통편 · 경로별 도로 km 계산 · 등급 선택 -->
+                <div class="p-3.5 rounded-2xl bg-pink-50/80 border border-pink-100 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-pink-900">🚗 교통편 및 경로별 도로 km 계산</span>
+                        <button type="button" id="sCalcKmBtn" onclick="calcDrivingKmFor('single')"
+                                class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
+                            경로별 도로 km 계산
+                        </button>
+                    </div>
+                    <div id="sRouteInfo" class="text-[11px] text-purple-800 bg-white/80 rounded-xl px-3 py-2 border border-pink-100">
+                        출발지와 도착지를 검색해 선택하거나 [경로별 도로 km 계산]을 누르면 도로 거리(km)가 입력됩니다.
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/80 border border-pink-100 space-y-2">
+                        <details class="route-menu" open>
+                          <summary class="cursor-pointer text-xs font-bold text-purple-900">＋ 경로 추가</summary>
+                          <div class="pt-2 space-y-2">
+                            <label class="flex items-center gap-2 text-xs font-bold text-pink-900"><input type="checkbox" id="sRoundTrip" checked onchange="toggleRoundTrip('single')"> 왕복 경로 추가</label>
+                            <div class="text-[11px] font-semibold text-purple-800">출발 경로 경유지 (최대 3개)</div>
+                            <div id="sViaList" class="space-y-1"></div>
+                            <button type="button" onclick="addRouteVia('single','out')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 출발 경유지 추가</button>
+                            <div id="sReturnFields" class="hidden space-y-2 border-t border-pink-100 pt-2">
+                              <div class="text-[11px] font-semibold text-purple-800">복귀 경로</div>
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <label class="text-[11px] font-semibold">복귀 출발지<input id="sReturnOrigin" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
+                                <label class="text-[11px] font-semibold">복귀 도착지<input id="sReturnDest" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
+                                <label class="text-[11px] font-semibold">복귀 거리(km)<input id="sReturnKm" type="number" min="0" step="0.01" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
+                              </div>
+                              <div class="text-[11px] font-semibold text-purple-800">복귀 경로 경유지 (최대 3개)</div>
+                              <div id="sReturnViaList" class="space-y-1"></div>
+                              <button type="button" onclick="addRouteVia('single','back')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 복귀 경유지 추가</button>
+                            </div>
+                          </div>
+                        </details>
+                        <div id="sRoutePreview" class="route-preview text-[11px] text-purple-800 bg-purple-50 rounded-lg p-2">출발지 → 도착지</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">교통편</label>
+                            <select id="sTransport" onchange="onSingleTransportChange()"
+                                    class="w-full px-2.5 py-2 rounded-xl pastel-input text-xs font-semibold">
+                                <option value="car">자가용(유류비)</option>
+                                <option value="train">철도</option>
+                                <option value="bus">시외/고속버스</option>
+                                <option value="official">공용차량</option>
+                            </select>
+                        </div>
+
+                        <!-- 자가용·공용차량일 때 거리(km) 표시 -->
+                        <div id="sDistanceWrap">
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">도로 거리 (km)</label>
+                            <input type="number" id="sDistanceKm" value="0" min="0" step="0.01" oninput="this.dataset.autoDefault='0';renderSingleForm()"
+                                   class="w-full px-2.5 py-2 rounded-xl pastel-input text-xs font-bold text-right">
+                        </div>
+
+                        <!-- 철도·시외버스일 때 등급 선택 표시 -->
+                        <div id="sGradeWrap" class="hidden">
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">등급 선택</label>
+                            <select id="sGradeSelect" onchange="renderSingleForm()"
+                                    class="w-full px-2.5 py-2 rounded-xl pastel-input text-xs font-semibold">
+                                <option value="일반실">일반실</option>
+                                <option value="특실">특실</option>
+                                <option value="실비">실비</option>
+                            </select>
+                        </div>
+
+                        <!-- 자가용일 때 유종 선택 표시 -->
+                        <div id="sFuelTypeWrap">
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">유종 선택</label>
+                            <select id="sFuelType" onchange="onSingleFuelTypeChange()"
+                                    class="w-full px-2.5 py-2 rounded-xl pastel-input text-xs font-semibold">
+                                <option value="gasoline">휘발유</option>
+                                <option value="diesel">경유</option>
+                                <option value="lpg">LPG</option>
+                                <option value="hybrid">하이브리드</option><option value="ev">전기</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="sCarDetailRow" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">유가단가 (원)</label>
+                            <input type="number" id="sFuelPrice" min="0" step="1" oninput="renderSingleForm()"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                            <div id="sOpinetNotice" class="opinet-notice hidden" role="status"></div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">연비 (km/단위)</label>
+                            <input type="number" id="sFuelEff" min="0.1" step="0.01" oninput="renderSingleForm()"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                        </div>
+                        <div class="sm:col-span-1 space-y-1">
+                            <label class="block text-[11px] font-semibold text-pink-900 mb-1">기타 운임</label>
+                            <div class="grid grid-cols-2 gap-1"><label class="text-[10px]">하이패스(원)<input type="number" id="sHiPass" value="0" min="0" oninput="renderSingleForm()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label><label class="text-[10px]">주차비(원)<input type="number" id="sParking" value="0" min="0" oninput="renderSingleForm()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label></div>
+                            <div class="grid grid-cols-2 gap-1"><label class="text-[10px]">기타 내역<input type="text" id="sOtherCostName" placeholder="" oninput="renderSingleForm()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs"></label><label class="text-[10px]">기타 금액(원)<input type="number" id="sOtherCost" value="0" min="0" oninput="renderSingleForm()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label></div>
+                        </div>
+                    </div>
+
+                    <div id="sPublicFareRow" class="hidden pt-1">
+                        <label class="block text-[11px] font-semibold text-pink-900 mb-1">운임 금액 (원)</label>
+                        <input type="number" id="sPublicFare" value="0" min="0" step="100" oninput="renderSingleForm()"
+                               class="w-full px-3 py-2 rounded-xl pastel-input text-xs font-bold text-right">
+                    </div>
+                </div>
+
+                <!-- 숙박비 · 식비 · 정산/결재 정보 -->
+                <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-100 space-y-3">
+                    <span class="text-xs font-bold text-purple-900">🏨 숙박비 · 식비 및 정산 기재 항목</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-purple-900 mb-1">숙박 일수 (박)</label>
+                            <input type="number" id="sNights" value="0" min="0" max="30" readonly title="출장 시작일과 종료일로 자동 계산됩니다"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-purple-900 mb-1">숙박 지역구분</label>
+                            <select id="sRegion" onchange="syncSingleLodgingDefault();renderSingleForm()"
+                                    class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-semibold">
+                                <option value="etc">그 밖의 지역</option>
+                                <option value="metro">광역시</option>
+                                <option value="seoul">서울특별시</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-purple-900 mb-1">실제 숙박 소요액</label>
+                            <input type="number" id="sActualLodging" placeholder="지역별 기본액 자동 입력" min="0" step="1000" oninput="this.dataset.autoDefault='0';renderSingleForm()"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-purple-900 mb-1">공제 끼니수</label>
+                            <input type="number" id="sDeductMeals" value="0" min="0" max="90" oninput="renderSingleForm()"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-purple-900 mb-1">지급받은 선금 (원)</label>
+                            <input type="number" id="sAdvance" value="0" min="0" step="1000" oninput="renderSingleForm()"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-purple-900 mb-1">초과지출 사유</label>
+                            <input type="text" id="sOverReason" placeholder="숙박비 상한 초과 시 기재" oninput="renderSingleForm()"
+                                   class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs">
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <div class="text-sm font-bold text-purple-950">
+                        총 산출여비: <span id="sTotalPreview" class="text-lg text-pink-600">0원</span>
+                    </div>
+                    <button type="button" onclick="printSingleForm()"
+                            class="px-5 py-2.5 rounded-2xl bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold shadow-sm transition">
+                        🖨️ 정산 신청서 인쇄
+                    </button>
+                </div>
+            </div>
+
+            <!-- 우측 서식 미리보기 (직접 수정 가능) -->
+            <div class="lg:col-span-6 print-only-container">
+                <div class="text-xs text-purple-700 mb-2 no-print flex items-center justify-between">
+                    <span>📄 출력 서식 미리보기 (표 안 글자를 직접 클릭해 수정할 수 있습니다)</span>
+                </div>
+                <div id="singleFormContainer"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. [여러명 일괄 신청] 탭                                    -->
+    <!-- ========================================================= -->
+    <section id="section-group" class="max-w-7xl mx-auto hidden space-y-6">
+        <div class="pastel-card rounded-3xl p-5 sm:p-6 space-y-5 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-purple-100 pb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-purple-900">👥 여러명 일괄 여비 정산 신청</h2>
+                    <p class="text-xs text-purple-600 mt-0.5">출발지·도착지를 검색해 도로 km를 계산하고, 인원별 운임·숙박을 체크한 뒤 한 번에 출력하세요.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="addGroupMember()"
+                            class="px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold transition">
+                        + 인원 추가
+                    </button>
+                    <button type="button" onclick="printGroupForms()"
+                            class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
+                        🖨️ 선택 인원 일괄 인쇄
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm bg-white rounded-2xl overflow-hidden">
+                    <thead>
+                        <tr class="bg-purple-100/90 text-purple-950">
+                            <th class="p-2.5 text-center">출력</th>
+                            <th class="p-2.5">직급</th>
+                            <th class="p-2.5">성명</th>
+                            <th class="p-2.5 text-center">운임 포함</th>
+                            <th class="p-2.5">차량 운임(원)</th>
+                            <th class="p-2.5">운임 귀속 차량</th>
+                            <th class="p-2.5 text-center">숙박 포함</th>
+                            <th class="p-2.5">숙박일수/지역/금액</th>
+                            <th class="p-2.5 text-right">합계</th>
+                            <th class="p-2.5 text-center">삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="groupMembersBody" class="divide-y divide-purple-100"></tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-purple-800 mb-1">제출처 / 기관장</label><input id="gHeadName" value="안동시장 귀하" oninput="renderGroupForms()" class="w-full px-3 py-2 rounded-xl pastel-input text-sm"></div>
+                    <div><label class="block text-xs font-bold text-purple-800 mb-1">첨부서류 비고 (선택)</label><input id="gAttachNote" value="신용카드 매출전표 등 1부" oninput="renderGroupForms()" class="w-full px-3 py-2 rounded-xl pastel-input text-sm"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-purple-800 mb-1">공통 소속</label>
+                    <input type="text" id="gOrg" placeholder="예: ○○과" oninput="renderGroupForms()"
+                           class="w-full px-3 py-2 rounded-xl pastel-input text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-purple-800 mb-1">출장 시작일 ~ 종료일</label>
+                    <div class="flex items-center gap-1">
+                        <input type="date" id="gStartDate" onchange="onGroupDateChange()" class="w-1/2 px-2 py-2 rounded-xl pastel-input text-xs">
+                        <input type="date" id="gEndDate" onchange="onGroupDateChange()" class="w-1/2 px-2 py-2 rounded-xl pastel-input text-xs">
+                    </div>
+                </div>
+                <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-purple-800 mb-1">출발지 (장소명·주소)</label>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="gOrigin" placeholder="장소명 또는 주소 입력"
+                               oninput="groupCoords.origin = null; groupCoords.segmentKms=null; groupCoords.returnSegmentKms=null; renderGroupForms()"
+                               class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
+                        <button type="button" onclick="searchPlaceFor('group', 'origin')"
+                                class="px-2.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
+                            검색
+                        </button>
+                    </div>
+                    <div id="gOriginCandidates" class="mt-1 space-y-1"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-purple-800 mb-1">도착지 (장소명·주소)</label>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="gDest" placeholder="장소명 또는 주소 입력"
+                               oninput="groupCoords.dest = null; groupCoords.segmentKms=null; groupCoords.returnSegmentKms=null; renderGroupForms()"
+                               class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
+                        <button type="button" onclick="searchPlaceFor('group', 'dest')"
+                                class="px-2.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
+                            검색
+                        </button>
+                    </div>
+                    <div id="gDestCandidates" class="mt-1 space-y-1"></div>
+                </div>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-pink-100 space-y-2">
+              <details class="route-menu" open>
+                <summary class="cursor-pointer text-xs font-bold text-purple-900">＋ 경로 추가</summary>
+                <div class="pt-2 space-y-2">
+                  <label class="flex items-center gap-2 text-xs font-bold text-pink-900"><input type="checkbox" id="gRoundTrip" checked onchange="toggleRoundTrip('group')"> 왕복 경로 추가</label>
+                  <div class="text-[11px] font-semibold text-purple-800">출발 경로 경유지 (최대 3개)</div>
+                  <div id="gViaList" class="space-y-1"></div>
+                  <button type="button" onclick="addRouteVia('group','out')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 출발 경유지 추가</button>
+                  <div id="gReturnFields" class="hidden space-y-2 border-t border-pink-100 pt-2">
+                    <div class="text-[11px] font-semibold text-purple-800">복귀 경로</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <label class="text-[11px] font-semibold">복귀 출발지<input id="gReturnOrigin" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="renderGroupForms()"></label>
+                      <label class="text-[11px] font-semibold">복귀 도착지<input id="gReturnDest" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="renderGroupForms()"></label>
+                      <label class="text-[11px] font-semibold">복귀 거리(km)<input id="gReturnKm" type="number" min="0" step="0.01" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="onGroupSharedInput()"></label>
+                    </div>
+                    <div class="text-[11px] font-semibold text-purple-800">복귀 경로 경유지 (최대 3개)</div>
+                    <div id="gReturnViaList" class="space-y-1"></div>
+                    <button type="button" onclick="addRouteVia('group','back')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 복귀 경유지 추가</button>
+                  </div>
+                </div>
+              </details>
+              <div id="gRoutePreview" class="route-preview text-[11px] text-purple-800 bg-purple-50 rounded-lg p-2">출발지 → 도착지</div>
+              <div class="text-[11px] text-purple-700">왕복만 선택하면 출발지↔도착지 경로가 자동 반전됩니다.</div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <label class="text-[10px]">하이패스(원)<input id="gHiPass" type="number" value="0" min="0" oninput="onGroupSharedInput()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label>
+                    <label class="text-[10px]">주차비(원)<input id="gParking" type="number" value="0" min="0" oninput="onGroupSharedInput()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label>
+                    <label class="text-[10px]">기타 내역<input id="gOtherCostName" class="w-full px-2 py-1 rounded-lg pastel-input text-xs" oninput="renderGroupForms()" placeholder=""></label>
+                    <label class="text-[10px]">기타 금액(원)<input id="gOtherCost" type="number" value="0" min="0" oninput="onGroupSharedInput()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label>
+                </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-pink-50/70 border border-pink-100 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                    <div>
+                        <button type="button" onclick="calcDrivingKmFor('group')"
+                                class="w-full py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
+                            경로별 도로 km 계산
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pink-900 mb-1">도로 거리 (km)</label>
+                        <input type="number" id="gDistanceKm" value="0" min="0" step="0.01" oninput="onGroupSharedInput()"
+                               class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pink-900 mb-1">유종</label>
+                        <select id="gFuelType" onchange="onGroupFuelChange()"
+                                class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-semibold">
+                            <option value="gasoline">휘발유</option>
+                            <option value="diesel">경유</option>
+                            <option value="lpg">LPG</option>
+                            <option value="hybrid">하이브리드</option><option value="ev">전기</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pink-900 mb-1">유가단가 (원)</label>
+                        <input type="number" id="gFuelPrice" min="0" step="1" oninput="onGroupSharedInput()"
+                               class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pink-900 mb-1">공제 끼니수</label>
+                        <input type="number" id="gDeductMeals" value="0" min="0" max="90" oninput="onGroupSharedInput()"
+                               class="w-full px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                    </div>
+                </div>
+                <div id="gOpinetNotice" class="opinet-notice hidden" role="status"></div>
+                <div id="gRouteInfo" class="text-[11px] text-purple-800">
+                    출발지·도착지 검색 후 [경로별 도로 km 계산]을 누르면 도로 거리(km)가 반영됩니다.
+                </div>
+            </div>
+
+
+        </div>
+
+        <div id="groupFormsContainer" class="space-y-6 print-only-container"></div>
+    </section>
+
+    <script>
+        const DEFAULT_SETTINGS = {
+            dailyAllowance: 25000,
+            mealAllowance: 25000,
+            lodging: {
+                seoul: 100000,
+                metro: 80000,
+                etc: 70000
+            },
+            fuels: {
+                gasoline: { label: '휘발유', eff: 11.97, opinetCd: 'B027' },
+                diesel:   { label: '경유',   eff: 12.52, opinetCd: 'D047' },
+                lpg:      { label: 'LPG',    eff: 8.83,  opinetCd: 'K015' },
+                hybrid:   { label: '하이브리드', eff: 15.37, opinetCd: '' },
+                ev:       { label: '전기', eff: 5.22, opinetCd: '' }
+            }
+        };
+
+        let appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        const singleCoords = { origin: null, dest: null, via: null, segmentKms: null };
+        const groupCoords = { origin: null, dest: null, via: null, segmentKms: null };
+        const placeSearchCache = new Map();
+
+        let groupMembers = [
+            { id: 1, checked: true, rank: '', name: '', includeFare: false, customFare: '', fareOwnerId: '', includeLodging: false, nights: 0, region: 'etc', lodgingAmt: '' }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            initDefaultDates();
+            syncTripNights('single');
+            syncTripNights('group');
+            syncFuelInputs('single');
+            syncFuelInputs('group');
+            onSingleTransportChange();
+            fetchOpinetPrice('single');
+            fetchOpinetPrice('group');
+            renderFuelConfigTable();
+            renderGroupMembersTable();
+            renderSingleForm();
+            renderGroupForms();
+            toggleRoundTrip('single');
+            toggleRoundTrip('group');
+        });
+
+        function toggleViaField(mode) { const p=mode==='single'?'s':'g'; const w=document.getElementById(p+'ViaWrap'); w.classList.toggle('hidden'); if(!w.classList.contains('hidden')) document.getElementById(p+'Via').focus(); }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function fmt(n) {
+            return Math.round(Number(n) || 0).toLocaleString('ko-KR');
+        }
+
+        function switchTab(tab) {
+            ['single', 'group', 'settings'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.classList.remove('bg-purple-100', 'text-purple-800', 'bg-emerald-100', 'text-emerald-800');
+                    btn.classList.add('bg-pink-500', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-pink-500', 'text-white', 'shadow-sm');
+                    if (t === 'group') btn.classList.add('bg-purple-100', 'text-purple-800');
+                    if (t === 'settings') btn.classList.add('bg-emerald-100', 'text-emerald-800');
+                    if (t === 'single') btn.classList.add('bg-purple-100', 'text-purple-800');
+                }
+            });
+            if (tab === 'single') renderSingleForm();
+            if (tab === 'group') renderGroupForms();
+        }
+
+        function initDefaultDates() {
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('sStartDate').value = today;
+            document.getElementById('sEndDate').value = today;
+            document.getElementById('gStartDate').value = today;
+            document.getElementById('gEndDate').value = today;
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem('travel_settlement_cfg_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appSettings = {
+                        ...DEFAULT_SETTINGS,
+                        ...parsed,
+                        lodging: { ...DEFAULT_SETTINGS.lodging, ...(parsed.lodging || {}) },
+                        fuels: Object.fromEntries(Object.entries(DEFAULT_SETTINGS.fuels).map(([k, v]) => [k, { ...v, ...(parsed.fuels?.[k] || {}), price: undefined }]))
+                    };
+                }
+            } catch (e) {
+                appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+            }
+            applySettingsToInputs();
+        }
+
+        function applySettingsToInputs() {
+            document.getElementById('cfgDailyAllowance').value = appSettings.dailyAllowance;
+            document.getElementById('cfgMealAllowance').value = appSettings.mealAllowance;
+            document.getElementById('cfgLodgingSeoul').value = appSettings.lodging.seoul;
+            document.getElementById('cfgLodgingMetro').value = appSettings.lodging.metro;
+            document.getElementById('cfgLodgingEtc').value = appSettings.lodging.etc;
+        }
+
+        function renderFuelConfigTable() {
+            const tbody = document.getElementById('fuelConfigTableBody');
+            tbody.innerHTML = '';
+            Object.entries(appSettings.fuels).forEach(([key, f]) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2.5 font-bold text-emerald-950">${f.label}</td>
+                    <td class="p-2.5">
+                        <input type="number" step="0.1" min="0.1" value="${f.eff}"
+                               onchange="updateFuelConfig('${key}', 'eff', this.value)"
+                               class="w-32 px-2.5 py-1.5 rounded-xl pastel-input text-xs font-bold text-right">
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateFuelConfig(key, field, val) {
+            appSettings.fuels[key][field] = parseFloat(val) || 0;
+            saveSettings();
+        }
+
+        function saveSettings(notify = false) {
+            appSettings.dailyAllowance = Math.max(0, parseFloat(document.getElementById('cfgDailyAllowance').value) || 0);
+            appSettings.mealAllowance = Math.max(0, parseFloat(document.getElementById('cfgMealAllowance').value) || 0);
+            appSettings.lodging.seoul = Math.max(0, parseFloat(document.getElementById('cfgLodgingSeoul').value) || 0);
+            appSettings.lodging.metro = Math.max(0, parseFloat(document.getElementById('cfgLodgingMetro').value) || 0);
+            appSettings.lodging.etc = Math.max(0, parseFloat(document.getElementById('cfgLodgingEtc').value) || 0);
+            try { localStorage.setItem('travel_settlement_cfg_v2', JSON.stringify(appSettings)); } catch (e) {}
+            syncFuelInputs('single');
+            syncFuelInputs('group');
+            renderSingleForm();
+            renderGroupForms();
+            if (notify) showToast('설정이 저장되었습니다.');
+        }
+
+        function resetSettingsToDefault() {
+            appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+            applySettingsToInputs();
+            renderFuelConfigTable();
+            saveSettings(true);
+        }
+
+        function ymdCompact(value) { return String(value || '').replaceAll('-', ''); }
+
+        function showOpinetNotice(mode, message) {
+            const single = mode === 'single';
+            const notice = document.getElementById(single ? 'sOpinetNotice' : 'gOpinetNotice');
+            if (!notice) return;
+            notice.innerHTML = `${escapeHtml(message)}<br><a href="https://www.opinet.co.kr/" target="_blank" rel="noopener noreferrer">오피넷에서 전국 평균 유가 확인하기 ↗</a>`;
+            notice.classList.remove('hidden');
+        }
+
+        async function fetchOpinetPrice(mode) {
+            const single = mode === 'single';
+            const date = document.getElementById(single ? 'sStartDate' : 'gStartDate').value;
+            const fuelKey = document.getElementById(single ? 'sFuelType' : 'gFuelType').value;
+            const priceEl = document.getElementById(single ? 'sFuelPrice' : 'gFuelPrice');
+            const notice = document.getElementById(single ? 'sOpinetNotice' : 'gOpinetNotice');
+            const fuel = appSettings.fuels[fuelKey];
+            if (notice) notice.classList.add('hidden');
+            if (!date || !fuel || !fuel.opinetCd) {
+                priceEl.value = '';
+                if (fuelKey === 'ev') priceEl.placeholder = '오피넷 조회 대상 아님';
+                return;
+            }
+            priceEl.value = '';
+            let localFileMode = window.location.protocol === 'file:';
+            try { localFileMode = localFileMode || window.parent.location.protocol === 'file:'; } catch (_) {}
+            if (localFileMode) {
+                priceEl.placeholder = '직접 입력 가능';
+                showOpinetNotice(mode, '현재 HTML 파일을 PC에서 직접 열어 실행 중이므로 오피넷 서버 조회 기능을 사용할 수 없습니다. Cloudflare Pages에 배포한 웹 주소로 접속해 주세요. 조회에 실패하면 오피넷에서 확인한 뒤 유가단가를 직접 입력해 주세요.');
+                return;
+            }
+            const tripDate = new Date(`${date}T00:00:00`);
+            const today = new Date(); today.setHours(0,0,0,0);
+            const ageDays = Math.floor((today - tripDate) / 86400000);
+            if (Number.isFinite(ageDays) && ageDays > 6) {
+                priceEl.placeholder = '직접 입력 가능';
+                showOpinetNotice(mode, '출장 시작일이 오피넷 최근 7일 조회 범위보다 오래된 날짜입니다. 오피넷에서 해당 날짜의 전국 평균 유가를 확인한 뒤 유가단가를 직접 입력해 주세요.');
+                return;
+            }
+            priceEl.placeholder = '조회 중...';
+            try {
+                const response = await fetch(`/api/opinet?date=${encodeURIComponent(ymdCompact(date))}&prodcd=${encodeURIComponent(fuel.opinetCd)}`);
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data?.error || '오피넷 API 요청에 실패했습니다.');
+                if (!data || !Number.isFinite(Number(data.price)) || Number(data.price) <= 0) throw new Error(data?.error || '해당 날짜의 전국 평균 유가 자료가 없습니다.');
+                priceEl.value = Math.round(Number(data.price));
+                priceEl.placeholder = '자동 조회';
+                if (notice) notice.classList.add('hidden');
+                if (single) renderSingleForm(); else onGroupSharedInput();
+            } catch (err) {
+                priceEl.value = '';
+                priceEl.placeholder = '직접 입력 가능';
+                showOpinetNotice(mode, `${err?.message || '오피넷 자료를 불러오지 못했습니다.'} 오피넷에서 확인한 뒤 유가단가를 직접 입력해 주세요.`);
+                if (single) renderSingleForm(); else onGroupSharedInput();
+            }
+        }
+
+        function tripNights(startStr, endStr) {
+            if (!startStr || !endStr) return 0;
+            const s = new Date(startStr + 'T00:00:00'), e = new Date(endStr + 'T00:00:00');
+            if (isNaN(s) || isNaN(e) || e < s) return 0;
+            return Math.max(0, Math.round((e - s) / 86400000));
+        }
+        function syncTripNights(mode) {
+            const p = mode === 'single' ? 's' : 'g';
+            const nights = tripNights(document.getElementById(p+'StartDate').value, document.getElementById(p+'EndDate').value);
+            if (mode === 'single') {
+                document.getElementById('sNights').value = nights;
+                const field = document.getElementById('sActualLodging');
+                field.dataset.autoDefault = '1';
+                field.value = nights > 0 ? appSettings.lodging[document.getElementById('sRegion').value] * nights : '';
+                renderSingleForm();
+            } else {
+                groupMembers.forEach(m => {
+                    m.nights = nights;
+                    if (m.includeLodging && m.lodgingAuto !== false) m.lodgingAmt = String((appSettings.lodging[m.region||'etc'] || appSettings.lodging.etc) * nights);
+                });
+                renderGroupMembersTable();
+                renderGroupForms();
+            }
+        }
+        function onGroupDateChange() {
+            syncTripNights('group');
+            fetchOpinetPrice('group');
+        }
+        function onSingleDateChange() {
+            syncTripNights('single');
+            fetchOpinetPrice('single');
+        }
+
+        // 장소명 검색 실패 시 주소 형태 정제/재검색 + 좌표 인식 시 명칭 선택 반영
+        async function queryPlaceWithFallback(rawQuery) {
+            const q = rawQuery.trim();
+            if (!q) throw new Error('검색어를 입력해 주세요.');
+            if (placeSearchCache.has(q)) return placeSearchCache.get(q);
+
+            const searchOnce = async (term) => {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=ko&q=${encodeURIComponent(term)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('장소 검색에 실패했습니다.');
+                return res.json();
+            };
+
+            let items = await searchOnce(q);
+            // 장소명으로 검색되지 않을 경우 괄호·부속명 제거 또는 주소 키워드 보완 재시도
+            if (!items.length) {
+                const cleaned = q.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+                if (cleaned && cleaned !== q) {
+                    items = await searchOnce(cleaned);
+                }
+            }
+            if (!items.length && !q.includes('대한민국')) {
+                items = await searchOnce(`${q} 대한민국`);
+            }
+
+            placeSearchCache.set(q, items);
+            return items;
+        }
+
+        function extractShortPlaceName(item, fallbackText) {
+            const addr = item.address || {};
+            const baseName = item.name || fallbackText;
+            const cityOrGu = addr.city || addr.county || addr.borough || addr.state || '';
+            const roadOrDong = addr.road || addr.suburb || addr.quarter || '';
+            const shortAddr = [cityOrGu, roadOrDong].filter(Boolean).join(' ');
+            return shortAddr ? `${baseName} (${shortAddr})` : (item.display_name || fallbackText);
+        }
+
+        function lodgingRegionFromAddress(addr) {
+            const parts = [addr.city, addr.county, addr.state, addr.province, addr.city_district].filter(Boolean).join(' ');
+            if (/서울특별시|서울시/.test(parts)) return 'seoul';
+            if (/부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시/.test(parts)) return 'metro';
+            return 'etc';
+        }
+        function officialPlaceLabel(value, coord) {
+            const a = coord?.address || {};
+            const sido = a.state || a.province || a.region || '';
+            const sigungu = a.city || a.county || a.city_district || a.municipality || a.town || a.borough || '';
+            const name = coord?.displayName || String(value || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+            const area = [sido, sigungu].filter(Boolean).join(' ');
+            return area ? `${name} (${area})` : (value || name);
+        }
+        function buildScheduleRouteSummary(origin, dest, outVia, backVia, originCoord, destCoord, mode, isRoundTrip = false) {
+            const normalize = value => String(value || '').replace(/\s*\([^)]*\)\s*/g, '').replace(/\s+/g, '').toLowerCase();
+            const out = (outVia || []).filter(Boolean);
+            const backSet = new Set((backVia || []).filter(Boolean).map(normalize));
+            const common = isRoundTrip ? out.filter(v => backSet.has(normalize(v))) : out;
+            const outMeta = getRouteViaMeta(mode, 'out');
+            const points = [officialPlaceLabel(origin, originCoord)];
+            common.forEach(v => {
+                const idx = out.findIndex(x => normalize(x) === normalize(v));
+                points.push(officialPlaceLabel(v, outMeta[idx] || null));
+            });
+            points.push(officialPlaceLabel(dest, destCoord));
+            return points.filter(Boolean).join(' → ');
+        }
+
+        async function fetchOsrmDriving(originCoord, destCoord) {
+            const url = `https://router.project-osrm.org/route/v1/driving/${originCoord.lon},${originCoord.lat};${destCoord.lon},${destCoord.lat}?overview=false`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('도로 거리 계산에 실패했습니다.');
+            const data = await res.json();
+            if (data.code !== 'Ok' || !data.routes || !data.routes.length) {
+                throw new Error('자동차 경로를 찾지 못했습니다.');
+            }
+            return {
+                km: Number((data.routes[0].distance / 1000).toFixed(2)),
+                minutes: Math.round(data.routes[0].duration / 60)
+            };
+        }
+
+        function getModeRefs(mode) {
+            if (mode === 'single') {
+                return {
+                    coords: singleCoords,
+                    originInputId: 'sOrigin',
+                    destInputId: 'sDest',
+                    originCandId: 'sOriginCandidates',
+                    destCandId: 'sDestCandidates',
+                    distInputId: 'sDistanceKm',
+                    infoId: 'sRouteInfo',
+                    onUpdated: () => renderSingleForm()
+                };
+            }
+            return {
+                coords: groupCoords,
+                originInputId: 'gOrigin',
+                destInputId: 'gDest',
+                originCandId: 'gOriginCandidates',
+                destCandId: 'gDestCandidates',
+                distInputId: 'gDistanceKm',
+                infoId: 'gRouteInfo',
+                onUpdated: () => onGroupSharedInput()
+            };
+        }
+
+        async function searchPlaceFor(mode, target) {
+            const refs = getModeRefs(mode);
+            const inputEl = document.getElementById(target === 'origin' ? refs.originInputId : refs.destInputId);
+            const candEl = document.getElementById(target === 'origin' ? refs.originCandId : refs.destCandId);
+
+            candEl.innerHTML = `<div class="text-[11px] text-purple-700">장소·주소 검색 중...</div>`;
+            try {
+                const items = await queryPlaceWithFallback(inputEl.value);
+                candEl.innerHTML = '';
+                if (!items.length) {
+                    candEl.innerHTML = `<div class="text-[11px] text-rose-600">검색 결과가 없습니다. 도로명·지번 주소로 다시 검색해 주세요.</div>`;
+                    return;
+                }
+
+                items.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left text-[11px] bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg px-2 py-1.5 text-purple-950 transition';
+                    btn.textContent = `${item.display_name} (좌표: ${Number(item.lat).toFixed(4)}, ${Number(item.lon).toFixed(4)})`;
+                    btn.addEventListener('click', async () => {
+                        const chosenLabel = extractShortPlaceName(item, inputEl.value.trim());
+                        inputEl.value = chosenLabel;
+                        refs.coords[target] = {
+                            lat: parseFloat(item.lat),
+                            lon: parseFloat(item.lon),
+                            label: chosenLabel, address: item.address || {}, displayName: item.name || inputEl.value.trim()
+                        };
+                        if (target === 'dest' && mode === 'single') {
+                            const region = lodgingRegionFromAddress(item.address || {});
+                            const regionEl = document.getElementById('sRegion');
+                            const changed = regionEl.value !== region; regionEl.value = region;
+                            if (changed) syncSingleLodgingDefault();
+                        }
+                        if (target === 'dest' && mode === 'group') {
+                            const region = lodgingRegionFromAddress(item.address || {});
+                            groupMembers.forEach(member => {
+                                member.region = region;
+                                if (member.includeLodging && member.lodgingAuto !== false) {
+                                    member.lodgingAmt = String((appSettings.lodging[region] || appSettings.lodging.etc) * (Number(member.nights) || 0));
+                                }
+                            });
+                            renderGroupMembersTable();
+                        }
+                        candEl.innerHTML = '';
+                        refs.onUpdated();
+
+                        if (refs.coords.origin && refs.coords.dest && (mode === 'group' || document.getElementById('sTransport').value !== 'train' && document.getElementById('sTransport').value !== 'bus')) {
+                            await calcDrivingKmFor(mode, true);
+                        }
+                    });
+                    candEl.appendChild(btn);
+                });
+            } catch (err) {
+                candEl.innerHTML = `<div class="text-[11px] text-rose-600">${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        async function resolveRoutePoint(text, existing=null) {
+            if (existing) return existing;
+            const found = await queryPlaceWithFallback(text);
+            if (!found.length) throw new Error(`위치를 찾지 못했습니다: ${text}`);
+            return {lat:parseFloat(found[0].lat),lon:parseFloat(found[0].lon),label:text};
+        }
+        async function calcDrivingKmFor(mode, silentToast = false) {
+            const refs = getModeRefs(mode);
+            const p = mode === 'single' ? 's' : 'g';
+            const infoEl = document.getElementById(refs.infoId);
+            const originText = document.getElementById(refs.originInputId).value.trim();
+            const destText = document.getElementById(refs.destInputId).value.trim();
+            if (!originText || !destText) { showToast('출발지와 도착지를 모두 입력해 주세요.'); return; }
+            infoEl.textContent = '경로별 좌표 확인 및 경로별 도로 km 계산 중...';
+            try {
+                const origin = await resolveRoutePoint(originText, refs.coords.origin);
+                const dest = await resolveRoutePoint(destText, refs.coords.dest);
+                refs.coords.origin = origin; refs.coords.dest = dest;
+                const outViaTexts = getRouteViaValues(mode,'out');
+                const backViaTexts = document.getElementById(p+'RoundTrip').checked ? getRouteViaValues(mode,'back') : [];
+                const outPoints = [origin];
+                for (const [i,text] of outViaTexts.entries()) outPoints.push(await resolveRoutePoint(text, getRouteViaMeta(mode,'out')[i]));
+                outPoints.push(dest);
+                const backOriginText = document.getElementById(p+'ReturnOrigin').value.trim() || destText;
+                const backDestText = document.getElementById(p+'ReturnDest').value.trim() || originText;
+                const backPoints = [];
+                if (document.getElementById(p+'RoundTrip').checked) {
+                    backPoints.push(await resolveRoutePoint(backOriginText, backOriginText===destText?dest:null));
+                    for (const [i,text] of backViaTexts.entries()) backPoints.push(await resolveRoutePoint(text, getRouteViaMeta(mode,'back')[i]));
+                    backPoints.push(await resolveRoutePoint(backDestText, backDestText===originText?origin:null));
+                }
+                const calcLegs = async points => {
+                    const kms=[]; let total=0, minutes=0;
+                    for(let i=0;i<points.length-1;i++){const seg=await fetchOsrmDriving(points[i],points[i+1]);kms.push(seg.km);total+=seg.km;minutes+=seg.minutes;}
+                    return {kms,total:Number(total.toFixed(2)),minutes};
+                };
+                const out=await calcLegs(outPoints);
+                refs.coords.segmentKms=out.kms;
+                document.getElementById(refs.distInputId).value=out.total;
+                let info=`출발 경로 ${out.total}km`;
+                if(backPoints.length>1){
+                    const back=await calcLegs(backPoints);
+                    refs.coords.returnSegmentKms=back.kms;
+                    document.getElementById(p+'ReturnKm').value=back.total;
+                    info+=` · 복귀 경로 ${back.total}km`;
+                } else refs.coords.returnSegmentKms=null;
+                infoEl.textContent=info+' (구간별 도로거리 합산 완료)';
+                refs.onUpdated();
+                if (!silentToast) showToast('경로별 도로 거리가 반영되었습니다.');
+            } catch (err) {
+                infoEl.textContent = `계산 안내: ${err.message} (거리 칸에 직접 입력할 수도 있습니다.)`;
+                if (!silentToast) showToast(err.message);
+            }
+        }
+
+        function syncFuelInputs(mode) {
+            const fuelKey = document.getElementById(mode === 'single' ? 'sFuelType' : 'gFuelType').value;
+            const f = appSettings.fuels[fuelKey] || appSettings.fuels.gasoline;
+            if (mode === 'single') {
+                document.getElementById('sFuelEff').value = f.eff;
+            }
+        }
+
+        function onSingleFuelTypeChange() {
+            document.getElementById('sFuelPrice').value = '';
+            syncFuelInputs('single');
+            fetchOpinetPrice('single');
+            renderSingleForm();
+        }
+
+        function onGroupFuelChange() {
+            document.getElementById('gFuelPrice').value = '';
+            syncFuelInputs('group');
+            fetchOpinetPrice('group');
+            onGroupSharedInput();
+        }
+
+        function onGroupSharedInput() {
+            groupMembers.forEach(m => updateMemberRowSubtotal(m.id));
+            renderGroupForms();
+        }
+
+        function onSingleTransportChange() {
+            const t = document.getElementById('sTransport').value;
+            const isPublicTransit = (t === 'train' || t === 'bus');
+            const isCar = (t === 'car');
+
+            document.getElementById('sDistanceWrap').classList.toggle('hidden', isPublicTransit);
+            document.getElementById('sGradeWrap').classList.toggle('hidden', !isPublicTransit);
+            document.getElementById('sFuelTypeWrap').classList.toggle('hidden', !isCar);
+            document.getElementById('sCarDetailRow').classList.toggle('hidden', !isCar);
+            document.getElementById('sPublicFareRow').classList.toggle('hidden', !isPublicTransit);
+            document.getElementById('sCalcKmBtn').classList.toggle('hidden', isPublicTransit);
+
+            const gradeSel = document.getElementById('sGradeSelect');
+            if (t === 'train') {
+                gradeSel.innerHTML = `<option value="일반실">일반실</option><option value="특실">특실</option><option value="실비">실비</option>`;
+            } else if (t === 'bus') {
+                gradeSel.innerHTML = `<option value="실비">실비</option><option value="일반">일반</option><option value="우등">우등</option>`;
+            }
+
+            renderSingleForm();
+        }
+
+        function calcTripDays(startStr, endStr) {
+            if (!startStr || !endStr) return 1;
+            const s = new Date(startStr + 'T00:00:00');
+            const e = new Date(endStr + 'T00:00:00');
+            if (isNaN(s) || isNaN(e) || e < s) return 1;
+            return Math.max(1, Math.round((e - s) / 86400000) + 1);
+        }
+
+        function syncSingleLodgingDefault() {
+            const nights=Number(document.getElementById('sNights').value||0), region=document.getElementById('sRegion').value;
+            const field=document.getElementById('sActualLodging');
+            if (!field.value || field.dataset.autoDefault==='1') { field.value=nights>0?appSettings.lodging[region]*nights:''; field.dataset.autoDefault='1'; }
+        }
+        function calcLodging(nights, region, actualInput) {
+            const n = Math.max(0, parseInt(nights, 10) || 0);
+            if (n === 0) return { amount: 0, cap: 0, actual: 0, nights: 0 };
+            const unitCap = appSettings.lodging[region] ?? appSettings.lodging.etc;
+            const capTotal = unitCap * n;
+            const hasActual = actualInput !== '' && actualInput !== null && actualInput !== undefined && !isNaN(parseFloat(actualInput));
+            const actualVal = hasActual ? Math.max(0, parseFloat(actualInput)) : capTotal;
+            const payable = Math.min(actualVal, capTotal);
+            return { amount: Math.round(payable), cap: Math.round(capTotal), actual: Math.round(actualVal), nights: n };
+        }
+
+        function calcMeal(days, deductMeals) {
+            const base = appSettings.mealAllowance * days;
+            const meals = Math.max(0, parseInt(deductMeals, 10) || 0);
+            const deduction = Math.round((appSettings.mealAllowance / 3) * meals);
+            return Math.max(0, Math.round(base - deduction));
+        }
+
+        function calcDaily(days, isOfficialCar) {
+            const unit = isOfficialCar ? appSettings.dailyAllowance * 0.5 : appSettings.dailyAllowance;
+            return Math.round(unit * days);
+        }
+
+        function buildAllowanceRemark(unit, days, amount, people = 1) {
+            const d = Math.max(0, Number(days) || 0);
+            const count = Math.max(1, Number(people) || 1);
+            if (d < 2) return '';
+            const base = Math.round((Number(unit) || 0) * d * count);
+            const actual = Math.floor(Number(amount) || 0);
+            const head = `${fmt(unit)}원 × ${d}일${count > 1 ? ` × ${count}명` : ''}`;
+            const deduction = Math.max(0, base - actual);
+            return deduction > 0 ? `${head} - 공제 ${fmt(deduction)}원 = ${fmt(actual)}원` : `${head} = ${fmt(actual)}원`;
+        }
+
+        function calcCarFare(km, price, eff, toll) {
+            const d = Math.max(0, parseFloat(km) || 0);
+            const p = Math.max(0, parseFloat(price) || 0);
+            const e = Math.max(0.1, parseFloat(eff) || 1);
+            const t = Math.max(0, parseFloat(toll) || 0);
+            const fuelCost = Math.round((d / e) * p);
+            return { total: fuelCost + t, fuelCost, toll: t };
+        }
+
+        function formatDateParts(dateStr) {
+            if (!dateStr) return { y: '    ', m: '  ', d: '  ' };
+            const [y, m, d] = dateStr.split('-');
+            return { y, m, d };
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function lineHtml(value) {
+            return escapeHtml(value).replace(/\n/g, '<br>');
+        }
+
+        function buildOfficialFormHTML(data, isPageBreak = false) {
+            const st = formatDateParts(data.startDate);
+            const en = formatDateParts(data.endDate);
+            const issue = formatDateParts(new Date().toLocaleDateString('sv-SE'));
+            const fareRows = [...(data.fareRows || [{
+                date: st.m && st.d ? `${st.m}.${st.d}` : '',
+                transport: data.transportLabel || '',
+                origin: data.origin || '',
+                dest: data.dest || '',
+                grade: data.grade || '',
+                amount: data.fareAmount || 0
+            }])];
+            const otherFareItems = (data.otherFareItems || []).filter(x => Number(x.amount) > 0);
+            const otherFareTotal = otherFareItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+            if (otherFareTotal > 0) fareRows.push({ isOtherFare: true, date: '기타운임', amount: otherFareTotal, breakdown: otherFareItems.map(x => `${x.label} ${fmt(x.amount)}원`).join(' + ') });
+            const fareCount = fareRows.length;
+            const fareRowHeight = fareCount <= 4 ? '20mm' : '18mm';
+            const footerHeight = `${Math.max(24, 88 - Math.max(0, fareCount - 1) * (fareCount <= 4 ? 10 : 7))}mm`;
+            const fareTableClass = fareCount >= 5 ? 'fare-dense' : '';
+            const faresHtml = fareRows.map(row => row.isOtherFare ? `
+                <tr class="fare-data-row other-fare-row">
+                    <td class="editable-cell" contenteditable="true">기타운임</td>
+                    <td colspan="4" class="editable-cell" contenteditable="true">${escapeHtml(row.breakdown || '')}</td>
+                    <td class="editable-cell money fare-money-cell" contenteditable="true">${fmt(row.amount)}원</td>
+                </tr>` : `
+                <tr class="fare-data-row">
+                    <td class="editable-cell" contenteditable="true">${escapeHtml(row.date || '')}</td>
+                    <td class="editable-cell" contenteditable="true">${escapeHtml(row.transport || '')}</td>
+                    <td class="editable-cell" contenteditable="true">${escapeHtml(row.origin || '')}</td>
+                    <td class="editable-cell" contenteditable="true">${escapeHtml(row.dest || '')}</td>
+                    <td class="editable-cell" contenteditable="true">${escapeHtml(row.grade || '')}</td>
+                    <td class="editable-cell money fare-money-cell" contenteditable="true">${fmt(row.amount)}원${row.breakdown ? `<div class="fare-breakdown">${escapeHtml(row.breakdown)}</div>` : ''}</td>
+                </tr>`).join('');
+            const lodgingActual = data.lodgingActual ?? data.lodgingPayable ?? 0;
+            const fareTotal = fareRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+            return `
+            <div class="official-form-wrapper ${isPageBreak ? 'page-break-after' : ''}">
+                <div class="official-doc-no editable-cell" contenteditable="true">[별지 제3호 서식]</div>
+                <div class="official-title-main editable-cell" contenteditable="true">국내여비 정산 신청서</div>
+                <table class="form-table ${fareTableClass}" data-fare-count="${fareCount}" style="--fare-row-height:${fareRowHeight};--footer-height:${footerHeight}">
+                    <colgroup>
+                        <col style="width:11%"><col style="width:12%"><col style="width:12%">
+                        <col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:29%">
+                    </colgroup>
+                    <tbody>
+                    <tr class="identity-row">
+                        <th>소　속</th><td colspan="2" class="editable-cell" contenteditable="true">${lineHtml(data.org || '')}</td>
+                        <th>직　급</th><td class="editable-cell" contenteditable="true">${lineHtml(data.rank || '')}</td>
+                        <th>성　명</th><td class="editable-cell" contenteditable="true">${lineHtml(data.name || '')}</td>
+                    </tr>
+                    <tr>
+                        <th rowspan="2" class="schedule-label">출장<br>일정</th><th>일　시</th>
+                        <td colspan="5" class="editable-cell" contenteditable="true">${st.y}년 ${st.m}월 ${st.d}일 ~ ${en.y}년 ${en.m}월 ${en.d}일</td>
+                    </tr>
+                    <tr><th>출장지</th><td colspan="5" class="editable-cell" contenteditable="true">${escapeHtml(data.routeSummary || ((data.origin || data.dest) ? `${data.origin || ''} → ${data.dest || ''}` : ''))}</td></tr>
+                    <tr>
+                        <th>일　비</th><th>신청액</th><td colspan="3" class="editable-cell money" contenteditable="true">${fmt(data.dailyAmount)}원</td>
+                        <th>비　고</th><td class="editable-cell" contenteditable="true">${lineHtml(data.dailyRemark || '')}</td>
+                    </tr>
+                    <tr>
+                        <th>식　비</th><th>신청액</th><td colspan="3" class="editable-cell money" contenteditable="true">${fmt(data.mealAmount)}원</td>
+                        <th>비　고</th><td class="editable-cell" contenteditable="true">${lineHtml(data.mealRemark || '')}</td>
+                    </tr>
+                    <tr>
+                        <th>숙박비</th><th>상한액</th><td class="editable-cell money" contenteditable="true">${fmt(data.lodgingCap)}원</td>
+                        <th>실제 소요액</th><td class="editable-cell money" contenteditable="true">${fmt(lodgingActual)}원</td>
+                        <th>초과지출 사유</th><td class="editable-cell" contenteditable="true">${lineHtml(data.overReason || '')}</td>
+                    </tr>
+                    <tr class="fare-heading-row">
+                        <th rowspan="${Math.max(2, fareRows.length + 1)}" class="fare-side-label">운임</th>
+                        <th>일　자</th><th>교통편</th><th>출발지</th><th>도착지</th><th>등　급</th><th>금　액</th>
+                    </tr>
+                    ${faresHtml}
+                    <tr class="fare-total-row"><th colspan="6">신청액</th><td class="editable-cell money" contenteditable="true">${fmt(data.fareApplyAmount ?? Math.floor(fareTotal / 10) * 10)}원</td></tr>
+                    <tr class="footer-block-row"><td colspan="7">
+                        <div class="editable-cell official-legal" contenteditable="true">｢공무원여비규정｣ 제16조 제1항․제2항에 의하여 관계서류를 첨부하여 위와 같이 여비의 정산을 신청합니다.</div>
+                        ${data.attachNote ? `<div class="editable-cell official-attach" contenteditable="true">첨 부 : ${escapeHtml(data.attachNote)}</div>` : ''}
+                        <div class="editable-cell official-date" contenteditable="true">${issue.y}년 ${issue.m}월 ${issue.d}일</div>
+                        <div class="editable-cell official-applicant" contenteditable="true">신 청 인　성 명　<strong>${escapeHtml(data.applicantName || data.name || '')}</strong>　(인)</div>
+                        <div class="editable-cell official-recipient" contenteditable="true">${escapeHtml(data.headName || '안동시장 귀하')}</div>
+                    </td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+        }
+
+        function getSingleOtherCosts() {
+            const items = [
+                { label: '하이패스', amount: Number(document.getElementById('sHiPass')?.value || 0) },
+                { label: '주차비', amount: Number(document.getElementById('sParking')?.value || 0) }
+            ];
+            const otherAmount = Number(document.getElementById('sOtherCost')?.value || 0);
+            const otherName = document.getElementById('sOtherCostName')?.value.trim() || '기타';
+            if (otherAmount > 0) items.push({ label: otherName, amount: otherAmount });
+            return { total: items.reduce((s, x) => s + x.amount, 0), items: items.filter(x => x.amount > 0) };
+        }
+        function getGroupOtherCosts() {
+            const items = [
+                { label: '하이패스', amount: Number(document.getElementById('gHiPass')?.value || 0) },
+                { label: '주차비', amount: Number(document.getElementById('gParking')?.value || 0) }
+            ];
+            const amount = Number(document.getElementById('gOtherCost')?.value || 0);
+            if (amount > 0) items.push({ label: document.getElementById('gOtherCostName')?.value.trim() || '기타', amount });
+            return { total: items.reduce((s, x) => s + x.amount, 0), items: items.filter(x => x.amount > 0) };
+        }
+        const routeViaState = {
+            single: { out: [], back: [], outMeta: [], backMeta: [] },
+            group: { out: [], back: [], outMeta: [], backMeta: [] }
+        };
+        function renderRouteViaInputs(mode, direction) {
+            const p = mode === 'single' ? 's' : 'g';
+            const key = direction === 'out' ? 'out' : 'back';
+            const box = document.getElementById(p + (key === 'out' ? 'ViaList' : 'ReturnViaList'));
+            if (!box) return;
+            box.innerHTML = '';
+            routeViaState[mode][key].forEach((value, i) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap items-center gap-2';
+                row.innerHTML = `<span class="text-xs text-purple-700 font-bold">경유 ${i+1}</span><input type="text" value="${escapeHtml(value)}" data-via-index="${i}" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg pastel-input text-xs" placeholder="경유지 장소명 또는 주소"><button type="button" class="px-2 py-1 rounded-lg bg-purple-500 text-white text-[11px] font-bold">검색</button><button type="button" class="rounded-full w-7 h-7 bg-rose-100 text-rose-600 font-bold" aria-label="경유지 삭제">−</button><div class="basis-full text-[10px] text-purple-700 via-candidate"></div>`;
+                const input = row.querySelector('input');
+                input.addEventListener('input', e => { routeViaState[mode][key][i] = e.target.value; routeViaState[mode][key][key+'Meta'][i] = null;
+                    const coords = mode === 'single' ? singleCoords : groupCoords;
+                    if (key === 'out') coords.segmentKms = null; else coords.returnSegmentKms = null;
+                });
+                row.querySelector('button').addEventListener('click', async () => {
+                    const cand = row.querySelector('.via-candidate'); cand.textContent = '장소 검색 중...';
+                    try {
+                        const items = await queryPlaceWithFallback(input.value);
+                        cand.innerHTML = '';
+                        if (!items.length) { cand.textContent = '검색 결과가 없습니다. 주소를 확인해 주세요.'; return; }
+                        items.forEach(item => {
+                            const b = document.createElement('button'); b.type='button';
+                            b.className='block w-full text-left rounded bg-purple-50 border border-purple-100 px-2 py-1 my-1';
+                            b.textContent = `${item.name || input.value} (${[item.address?.state || item.address?.province, item.address?.city || item.address?.county || item.address?.city_district].filter(Boolean).join(' ')})`;
+                            b.addEventListener('click', () => {
+                                const label = extractShortPlaceName(item, input.value.trim());
+                                input.value = label; routeViaState[mode][key][i] = label;
+                                routeViaState[mode][key][key+'Meta'][i] = {lat:+item.lat,lon:+item.lon,label,address:item.address||{},displayName:item.name||input.value};
+                                cand.textContent = `확인된 위치: ${officialPlaceLabel(label, routeViaState[mode][key][key+'Meta'][i])}`;
+                                const coords = mode === 'single' ? singleCoords : groupCoords;
+                                if (key === 'out') coords.segmentKms = null; else coords.returnSegmentKms = null;
+                                if (mode === 'single') renderSingleForm(); else renderGroupForms();
+                            }); cand.appendChild(b);
+                        });
+                    } catch(err) { cand.textContent = err.message; }
+                });
+                row.querySelectorAll('button')[1].addEventListener('click', () => {
+                    routeViaState[mode][key].splice(i, 1); routeViaState[mode][key+'Meta'].splice(i, 1);
+                    const coords = mode === 'single' ? singleCoords : groupCoords;
+                    if (key === 'out') coords.segmentKms = null; else coords.returnSegmentKms = null;
+                    renderRouteViaInputs(mode, direction);
+                    if (mode === 'single') renderSingleForm(); else renderGroupForms();
+                });
+                box.appendChild(row);
+            });
+        }
+        function addRouteVia(mode, direction) {
+            const key = direction === 'out' ? 'out' : 'back';
+            if (routeViaState[mode][key].length >= 3) { showToast('경유지는 경로별 최대 3개까지 추가할 수 있습니다.'); return; }
+            routeViaState[mode][key].push(''); routeViaState[mode][key+'Meta'].push(null);
+            renderRouteViaInputs(mode, direction);
+            const box = document.getElementById((mode === 'single' ? 's' : 'g') + (key === 'out' ? 'ViaList' : 'ReturnViaList'));
+            box?.lastElementChild?.querySelector('input')?.focus();
+        }
+        function getRouteViaValues(mode, direction) {
+            const key = direction === 'out' ? 'out' : 'back';
+            return routeViaState[mode][key].map(x => String(x || '').trim()).filter(Boolean);
+        }
+        function getRouteViaMeta(mode, direction) { return routeViaState[mode][direction === 'out' ? 'outMeta' : 'backMeta'] || []; }
+        function toggleRoundTrip(mode) {
+            const p = mode === 'single' ? 's' : 'g';
+            const checked = document.getElementById(p + 'RoundTrip').checked;
+            document.getElementById(p + 'ReturnFields').classList.toggle('hidden', !checked);
+            if (checked) {
+                const origin = document.getElementById(p + 'Origin').value;
+                const dest = document.getElementById(p + 'Dest').value;
+                const km = Number(document.getElementById(p + 'DistanceKm').value || 0);
+                const ro = document.getElementById(p + 'ReturnOrigin');
+                const rd = document.getElementById(p + 'ReturnDest');
+                const rk = document.getElementById(p + 'ReturnKm');
+                if (!ro.value) ro.value = dest;
+                if (!rd.value) rd.value = origin;
+                if (!rk.value) rk.value = km;
+                renderRouteViaInputs(mode, 'back');
+            }
+            if (mode === 'single') renderSingleForm(); else renderGroupForms();
+        }
+        function fareFormula(price, km, eff, extras) {
+            const extraText = (extras || []).map(x => `${x.label} ${fmt(x.amount)}원`).join(' + ');
+            const base = `${fmt(price)}원×${Number(km).toLocaleString('ko-KR')}km/${Number(eff).toLocaleString('ko-KR')}km`;
+            return `${base}${extraText ? ' + ' + extraText : ''} = ${fmt(Math.round((Number(price) || 0) * (Number(km) || 0) / Math.max(0.1, Number(eff) || 1) + (extras || []).reduce((s,x)=>s+x.amount,0)))}원`;
+        }
+
+
+        function getRouteLegs(origin, dest, via, totalKm, returnTrip=false, segmentKms=null) {
+            const vias = Array.isArray(via) ? via : (via ? [via] : []);
+            const points=[origin, ...vias, dest];
+            const count=points.length-1;
+            const kmEach=count ? Number(totalKm||0)/count : Number(totalKm||0);
+            const legs=Array.from({length:count},(_,i)=>({origin:displayPlace(points[i]),dest:displayPlace(points[i+1]),km:Number(segmentKms?.[i] ?? kmEach)}));
+            return returnTrip ? [...legs].reverse().map(x=>({origin:x.dest,dest:x.origin,km:x.km})) : legs;
+        }
+        function displayPlace(value) {
+            return String(value || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+        }
+        function buildCarFareRows({date, returnDate, label, origin, dest, via, km, roundTrip, returnOrigin, returnDest, returnKm, returnVia=[], price, eff, extras, segmentKms, returnSegmentKms}) {
+            const outLegs=getRouteLegs(origin,dest,via,km,false,segmentKms);
+            const backLegs=roundTrip?getRouteLegs(returnOrigin,returnDest,returnVia,returnKm,false,returnSegmentKms):[];
+            const all=[...outLegs,...backLegs];
+            return all.map((leg,i)=>{
+                const cost=calcCarFare(leg.km,price,eff,0);
+                return {date:i>=outLegs.length?(returnDate || date):date,transport:label+(i>=outLegs.length?'(복귀)':''),origin:leg.origin,dest:leg.dest,grade:'',amount:cost.total,breakdown:fareFormula(price,leg.km,eff,[])};
+            });
+        }
+
+        function updateRoutePreview(mode, origin, dest, roundTrip, returnOrigin, returnDest, outVia, backVia) {
+            const el = document.getElementById((mode === 'single' ? 's' : 'g') + 'RoutePreview');
+            if (!el) return;
+            const outbound = [origin, ...(outVia || []), dest].filter(Boolean).map(displayPlace).join(' → ');
+            const returning = roundTrip ? [returnOrigin, ...(backVia || []), returnDest].filter(Boolean).map(displayPlace).join(' → ') : '';
+            el.textContent = returning ? `${outbound || '출발지 → 도착지'}  |  ${returning}` : (outbound || '출발지 → 도착지');
+        }
+
+        function renderSingleForm() {
+            const org = document.getElementById('sOrg').value;
+            const rank = document.getElementById('sRank').value;
+            const name = document.getElementById('sName').value;
+            const startDate = document.getElementById('sStartDate').value;
+            const endDate = document.getElementById('sEndDate').value;
+            const fareStartDate = startDate ? `${startDate.slice(5,7)}.${startDate.slice(8,10)}` : '';
+            const fareEndDate = endDate ? `${endDate.slice(5,7)}.${endDate.slice(8,10)}` : '';
+            const origin = document.getElementById('sOrigin').value;
+            const dest = document.getElementById('sDest').value;
+            const transport = document.getElementById('sTransport').value;
+            const km = parseFloat(document.getElementById('sDistanceKm').value) || 0;
+            const fuelType = document.getElementById('sFuelType').value;
+            const fuelPrice = parseFloat(document.getElementById('sFuelPrice').value) || 0;
+            const fuelEff = parseFloat(document.getElementById('sFuelEff').value) || 1;
+            const otherCosts = getSingleOtherCosts();
+            const toll = otherCosts.total;
+            const roundTrip = document.getElementById('sRoundTrip').checked;
+            const returnOrigin = document.getElementById('sReturnOrigin').value || dest;
+            const returnDest = document.getElementById('sReturnDest').value || origin;
+            const returnKm = roundTrip ? (parseFloat(document.getElementById('sReturnKm').value) || km) : 0;
+            const via = getRouteViaValues('single','out');
+            const returnVia = getRouteViaValues('single','back');
+            updateRoutePreview('single',origin,dest,roundTrip,returnOrigin,returnDest,via,returnVia);
+            const publicFare = parseFloat(document.getElementById('sPublicFare').value) || 0;
+            const nights = parseInt(document.getElementById('sNights').value, 10) || 0;
+            const region = document.getElementById('sRegion').value;
+            const actualLodging = document.getElementById('sActualLodging').value;
+            const deductMeals = parseInt(document.getElementById('sDeductMeals').value, 10) || 0;
+            const advance = parseFloat(document.getElementById('sAdvance').value) || 0;
+            const overReason = document.getElementById('sOverReason').value;
+            const headName = document.getElementById('sHeadName').value || '안동시장 귀하';
+            const attachNote = document.getElementById('sAttachNote').value.trim();
+
+            const days = calcTripDays(startDate, endDate);
+            const isOfficialCar = transport === 'official';
+
+            let fareAmount = 0;
+            let transportLabel = '자가용';
+            let grade = '';
+
+            let fareRows = [];
+            if (transport === 'car') {
+                const fLabel = appSettings.fuels[fuelType]?.label || '차량';
+                transportLabel = `자가용(${fLabel})`;
+                const outboundExtras = roundTrip ? otherCosts.items.map(x => ({...x, amount: Math.round(x.amount / 2)})) : otherCosts.items;
+                const returnExtras = roundTrip ? otherCosts.items.map(x => ({...x, amount: x.amount - Math.round(x.amount / 2)})) : [];
+                const outbound = calcCarFare(km, fuelPrice, fuelEff, outboundExtras.reduce((s,x)=>s+x.amount,0));
+                const ret = roundTrip ? calcCarFare(returnKm, fuelPrice, fuelEff, returnExtras.reduce((s,x)=>s+x.amount,0)) : null;
+                fareAmount = 0;
+                fareRows = buildCarFareRows({date:fareStartDate,returnDate:fareEndDate,label:transportLabel,origin,dest,via,km,roundTrip,returnOrigin,returnDest,returnKm,returnVia,price:fuelPrice,eff:fuelEff,extras:otherCosts.items,segmentKms:singleCoords.segmentKms,returnSegmentKms:singleCoords.returnSegmentKms});
+                fareRows.forEach(r=>{ r.grade=''; });
+            } else if (transport === 'train') {
+                transportLabel = '철도';
+                grade = document.getElementById('sGradeSelect').value;
+                fareAmount = publicFare * (roundTrip ? 2 : 1);
+                fareRows = [{ date: fareStartDate, transport: transportLabel, origin, dest, grade, amount: fareAmount }];
+                if (roundTrip) fareRows.push({ date: fareEndDate, transport: transportLabel + '(귀로)', origin: returnOrigin, dest: returnDest, grade, amount: 0 });
+            } else if (transport === 'bus') {
+                transportLabel = '시외/고속버스';
+                grade = document.getElementById('sGradeSelect').value;
+                fareAmount = publicFare * (roundTrip ? 2 : 1);
+                fareRows = [{ date: fareStartDate, transport: transportLabel, origin, dest, grade, amount: fareAmount }];
+                if (roundTrip) fareRows.push({ date: fareEndDate, transport: transportLabel + '(귀로)', origin: returnOrigin, dest: returnDest, grade, amount: 0 });
+            } else if (transport === 'official') {
+                transportLabel = `공용차량(${km}km)`;
+                fareAmount = 0;
+                fareRows = [{ date: fareStartDate, transport: transportLabel, origin, dest, grade: via ? `경유: ${via}` : '', amount: 0 }];
+                if (roundTrip) fareRows.push({ date: fareEndDate, transport: transportLabel + '(귀로)', origin: returnOrigin, dest: returnDest, grade: returnVia?.length ? `경유: ${returnVia.join(', ')}` : '', amount: 0 });
+            }
+
+            if (transport === 'car') fareAmount = fareRows.reduce((s,r)=>s+r.amount,0) + otherCosts.total;
+            const dailyAmount = calcDaily(days, isOfficialCar);
+            const mealAmount = calcMeal(days, deductMeals);
+            const lodgingInfo = calcLodging(nights, region, actualLodging);
+            const totalAmount = fareAmount + dailyAmount + mealAmount + lodgingInfo.amount;
+            // 신청액은 일비 + 식비 + 상한액/실제소요액 중 작은 숙박비 + 운임 전체 합계
+            const fareApplyAmount = Math.floor(totalAmount / 10) * 10;
+            const dailyUnit = isOfficialCar ? appSettings.dailyAllowance * 0.5 : appSettings.dailyAllowance;
+            const dailyRemark = buildAllowanceRemark(dailyUnit, days, dailyAmount);
+            const mealRemark = buildAllowanceRemark(appSettings.mealAllowance, days, mealAmount);
+
+            document.getElementById('sTotalPreview').textContent = `${fmt(totalAmount)}원`;
+
+            document.getElementById('singleFormContainer').innerHTML = buildOfficialFormHTML({
+                org, rank, name, startDate, endDate, days, origin, dest,
+                routeSummary: buildScheduleRouteSummary(origin,dest,via,roundTrip?returnVia:[],singleCoords.origin,singleCoords.dest,'single',roundTrip),
+                transportLabel, grade, fareAmount, fareRows, otherFareItems: transport === 'car' ? otherCosts.items : [], fareApplyAmount, dailyAmount, mealAmount, dailyRemark, mealRemark,
+                lodgingCap: lodgingInfo.cap, lodgingPayable: lodgingInfo.amount, lodgingActual: lodgingInfo.actual,
+                advance, overReason, headName, attachNote, totalAmount
+            }, false);
+        }
+
+        function printSingleForm() {
+            window.print();
+        }
+
+        function addGroupMember() {
+            const nextId = groupMembers.length ? Math.max(...groupMembers.map(m => m.id)) + 1 : 1;
+            groupMembers.push({
+                id: nextId,
+                checked: true,
+                rank: '',
+                name: '',
+                includeFare: false,
+                customFare: '',
+                fareOwnerId: '',
+                includeLodging: false,
+                nights: 0,
+                region: 'etc',
+                lodgingAmt: ''
+            });
+            renderGroupMembersTable();
+            renderGroupForms();
+        }
+
+        function removeGroupMember(id) {
+            if (groupMembers.length <= 1) {
+                showToast('최소 1명 이상 남겨두어야 합니다.');
+                return;
+            }
+            groupMembers = groupMembers.filter(m => m.id !== id);
+            renderGroupMembersTable();
+            renderGroupForms();
+        }
+
+        function updateMemberField(id, field, value) {
+            const m = groupMembers.find(item => item.id === id);
+            if (!m) return;
+            m[field] = value;
+            if (field === 'lodgingAmt') m.lodgingAuto = false;
+            if (field === 'includeLodging' && value && (!m.lodgingAmt || Number(m.lodgingAmt)===0)) {
+                m.lodgingAmt=String((appSettings.lodging[m.region||'etc']||appSettings.lodging.etc)*(Number(m.nights)||0));
+                m.lodgingAuto=true;
+            }
+            if ((field === 'nights' || field === 'region') && m.includeLodging) {
+                m.lodgingAmt=String((appSettings.lodging[m.region||'etc']||appSettings.lodging.etc)*(Number(m.nights)||0));
+                m.lodgingAuto=true;
+            }
+            if (field === 'includeFare' || field === 'checked') {
+                const drivers = groupMembers.filter(x => x.checked && x.includeFare);
+                groupMembers.forEach(x => {
+                    if (x.id !== m.id && x.fareOwnerId && !drivers.some(d => String(d.id) === String(x.fareOwnerId))) x.fareOwnerId = '';
+                });
+                if (field === 'includeFare' && value && drivers.length === 1) {
+                    groupMembers.filter(x => x.checked && !x.includeFare && !x.fareOwnerId).forEach(x => x.fareOwnerId = String(m.id));
+                }
+                renderGroupMembersTable();
+            }
+            renderGroupForms();
+            updateMemberRowSubtotal(id);
+        }
+
+        function getGroupSharedFare() {
+            const km = parseFloat(document.getElementById('gDistanceKm').value) || 0;
+            const roundTrip = document.getElementById('gRoundTrip').checked;
+            const returnKm = roundTrip ? (parseFloat(document.getElementById('gReturnKm').value) || km) : 0;
+            const fuelKey = document.getElementById('gFuelType').value;
+            const price = parseFloat(document.getElementById('gFuelPrice').value) || 0;
+            const eff = appSettings.fuels[fuelKey]?.eff || 12;
+            const toll = getGroupOtherCosts().total;
+            return calcCarFare(km + returnKm, price, eff, toll).total;
+        }
+
+        function calcMemberExpense(m) {
+            const startDate = document.getElementById('gStartDate').value;
+            const endDate = document.getElementById('gEndDate').value;
+            const fareStartDate = startDate ? `${startDate.slice(5,7)}.${startDate.slice(8,10)}` : '';
+            const fareEndDate = endDate ? `${endDate.slice(5,7)}.${endDate.slice(8,10)}` : '';
+            const deductMeals = parseInt(document.getElementById('gDeductMeals').value, 10) || 0;
+            const days = calcTripDays(startDate, endDate);
+
+            const dailyAmount = calcDaily(days, false);
+            const mealAmount = calcMeal(days, deductMeals);
+
+            let fareAmount = 0;
+            if (m.includeFare) {
+                if (m.customFare !== '' && m.customFare !== null && m.customFare !== undefined && !isNaN(parseFloat(m.customFare))) {
+                    fareAmount = Math.max(0, parseFloat(m.customFare)) + getGroupOtherCosts().total;
+                } else {
+                    fareAmount = getGroupSharedFare();
+                }
+            }
+
+            let lodgingInfo = { amount: 0, cap: 0 };
+            if (m.includeLodging) {
+                lodgingInfo = calcLodging(m.nights || 1, m.region || 'etc', m.lodgingAmt);
+            }
+
+            return {
+                days,
+                dailyAmount,
+                mealAmount,
+                fareAmount: Math.round(fareAmount),
+                lodgingCap: lodgingInfo.cap,
+                lodgingPayable: lodgingInfo.amount,
+                totalAmount: Math.floor(fareAmount + dailyAmount + mealAmount + lodgingInfo.amount)
+            };
+        }
+
+        function updateMemberRowSubtotal(id) {
+            const m = groupMembers.find(item => item.id === id);
+            const el = document.getElementById(`memberSub_${id}`);
+            if (m && el) {
+                el.textContent = `${fmt(calcMemberExpense(m).totalAmount)}원`;
+            }
+        }
+
+        function renderGroupMembersTable() {
+            const tbody = document.getElementById('groupMembersBody');
+            tbody.innerHTML = '';
+            const selectedDrivers = groupMembers.filter(m => m.checked && m.includeFare);
+            groupMembers.forEach(m => {
+                const sub = calcMemberExpense(m).totalAmount;
+                const tr = document.createElement('tr');
+                const ownerOptions = [`<option value="">차량 선택</option>`].concat(selectedDrivers.map(d =>
+                    `<option value="${d.id}" ${String(m.fareOwnerId) === String(d.id) ? 'selected' : ''}>${escapeHtml(d.name || '이름 미입력')} 차량</option>`
+                )).join('');
+                tr.innerHTML = `
+                    <td class="p-2 text-center"><input type="checkbox" ${m.checked ? 'checked' : ''} onchange="updateMemberField(${m.id}, 'checked', this.checked)" class="w-4 h-4 accent-pink-500"></td>
+                    <td class="p-2"><input type="text" value="${escapeHtml(m.rank)}" placeholder="직급" oninput="updateMemberField(${m.id}, 'rank', this.value)" class="w-24 px-2 py-1 rounded-lg pastel-input text-xs"></td>
+                    <td class="p-2"><input type="text" value="${escapeHtml(m.name)}" placeholder="성명" oninput="updateMemberField(${m.id}, 'name', this.value)" class="w-24 px-2 py-1 rounded-lg pastel-input text-xs font-semibold"></td>
+                    <td class="p-2 text-center"><input type="checkbox" ${m.includeFare ? 'checked' : ''} onchange="updateMemberField(${m.id}, 'includeFare', this.checked)" class="w-4 h-4 accent-pink-500"></td>
+                    <td class="p-2"><input type="number" value="${escapeHtml(m.customFare)}" placeholder="자동(유류)" min="0" step="100" oninput="updateMemberField(${m.id}, 'customFare', this.value)" class="w-28 px-2 py-1 rounded-lg pastel-input text-xs text-right"></td>
+                    <td class="p-2"><select onchange="updateMemberField(${m.id}, 'fareOwnerId', this.value)" class="w-28 px-1.5 py-1 rounded-lg pastel-input text-xs" ${m.includeFare ? 'disabled' : ''}>${m.includeFare ? '<option>본인 차량</option>' : ownerOptions}</select></td>
+                    <td class="p-2 text-center"><input type="checkbox" ${m.includeLodging ? 'checked' : ''} onchange="updateMemberField(${m.id}, 'includeLodging', this.checked)" class="w-4 h-4 accent-purple-500"></td>
+                    <td class="p-2"><div class="flex items-center gap-1">
+                        <input type="number" value="${m.nights}" min="0" max="30" title="출장일자로 자동 계산" readonly class="w-12 px-1.5 py-1 rounded-lg pastel-input text-xs text-right">
+                        <select onchange="updateMemberField(${m.id}, 'region', this.value)" class="px-1.5 py-1 rounded-lg pastel-input text-xs">
+                            <option value="etc" ${m.region === 'etc' ? 'selected' : ''}>그외</option><option value="metro" ${m.region === 'metro' ? 'selected' : ''}>광역</option><option value="seoul" ${m.region === 'seoul' ? 'selected' : ''}>서울</option>
+                        </select>
+                        <input type="number" value="${escapeHtml(m.lodgingAmt)}" placeholder="금액" min="0" step="1000" oninput="updateMemberField(${m.id}, 'lodgingAmt', this.value)" class="w-24 px-2 py-1 rounded-lg pastel-input text-xs text-right">
+                    </div></td>
+                    <td class="p-2 text-right font-bold text-purple-900" id="memberSub_${m.id}">${fmt(sub)}원</td>
+                    <td class="p-2 text-center"><button type="button" onclick="removeGroupMember(${m.id})" class="text-rose-500 hover:text-rose-700 font-bold text-xs">✕</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderGroupForms() {
+            const org = document.getElementById('gOrg').value;
+            const startDate = document.getElementById('gStartDate').value;
+            const endDate = document.getElementById('gEndDate').value;
+            const fareStartDate = startDate ? `${startDate.slice(5,7)}.${startDate.slice(8,10)}` : '';
+            const fareEndDate = endDate ? `${endDate.slice(5,7)}.${endDate.slice(8,10)}` : '';
+            const origin = document.getElementById('gOrigin').value;
+            const dest = document.getElementById('gDest').value;
+            const km = parseFloat(document.getElementById('gDistanceKm').value) || 0;
+            const roundTrip = document.getElementById('gRoundTrip').checked;
+            const returnOrigin = document.getElementById('gReturnOrigin').value || dest;
+            const returnDest = document.getElementById('gReturnDest').value || origin;
+            const returnKm = roundTrip ? (parseFloat(document.getElementById('gReturnKm').value) || km) : 0;
+            const via = getRouteViaValues('group','out');
+            const returnVia = getRouteViaValues('group','back');
+            updateRoutePreview('group',origin,dest,roundTrip,returnOrigin,returnDest,via,returnVia);
+            const groupExtras = getGroupOtherCosts();
+            const headName = document.getElementById('gHeadName').value || '안동시장 귀하';
+            const attachNote = document.getElementById('gAttachNote').value.trim();
+            if (roundTrip) {
+                if (!document.getElementById('gReturnOrigin').value) document.getElementById('gReturnOrigin').value = dest;
+                if (!document.getElementById('gReturnDest').value) document.getElementById('gReturnDest').value = origin;
+            }
+            const fuelKey = document.getElementById('gFuelType').value;
+            const fuelLabel = appSettings.fuels[fuelKey]?.label || '차량';
+            const selected = groupMembers.filter(m => m.checked);
+            const container = document.getElementById('groupFormsContainer');
+            if (!selected.length) {
+                container.innerHTML = `<div class="pastel-card rounded-3xl p-8 text-center text-sm text-purple-700 no-print">출력할 인원을 체크해 주세요.</div>`;
+                return;
+            }
+
+            const expenses = selected.map(m => ({ member: m, exp: calcMemberExpense(m) }));
+            const sameAllowance = expenses.every(({exp}) =>
+                exp.dailyAmount === expenses[0].exp.dailyAmount &&
+                exp.mealAmount === expenses[0].exp.mealAmount &&
+                exp.lodgingPayable === expenses[0].exp.lodgingPayable &&
+                exp.lodgingCap === expenses[0].exp.lodgingCap
+            );
+
+            if (sameAllowance) {
+                const names = selected.map(m => m.name || '(성명 미입력)').join('\n');
+                const ranks = selected.map(m => m.rank || '').join('\n');
+                const drivers = selected.filter(m => m.includeFare);
+                const fareRows = drivers.flatMap(driver => {
+                    const exp = calcMemberExpense(driver);
+                    const passengers = selected.filter(m => !m.includeFare && String(m.fareOwnerId) === String(driver.id)).map(m => m.name).filter(Boolean);
+                    const vehiclePeople = [driver.name, ...passengers].filter(Boolean).join(', ');
+                    const fuelPrice = Number(document.getElementById('gFuelPrice').value || 0);
+                    const fuelEff = appSettings.fuels[fuelKey]?.eff || 12;
+                    const oneWayExtras = roundTrip ? groupExtras.items.map(x => ({...x, amount: Math.round(x.amount / 2)})) : groupExtras.items;
+                    const returnExtras = roundTrip ? groupExtras.items.map(x => ({...x, amount: x.amount - Math.round(x.amount / 2)})) : [];
+                    const outboundFare = calcCarFare(km, fuelPrice, fuelEff, oneWayExtras.reduce((s,x)=>s+x.amount,0));
+                    const rows = buildCarFareRows({date:fareStartDate,returnDate:fareEndDate,label:`자가용(${fuelLabel})`,origin,dest,via,km,roundTrip,returnOrigin,returnDest,returnKm,returnVia,price:fuelPrice,eff:fuelEff,extras:groupExtras.items,segmentKms:groupCoords.segmentKms,returnSegmentKms:groupCoords.returnSegmentKms});
+                    rows.forEach(r=>{ r.grade = vehiclePeople ? `탑승: ${vehiclePeople}` : ''; });
+                    return rows;
+                });
+                const dailyTotal = expenses.reduce((sum, x) => sum + x.exp.dailyAmount, 0);
+                const mealTotal = expenses.reduce((sum, x) => sum + x.exp.mealAmount, 0);
+                const lodgingTotal = expenses.reduce((sum, x) => sum + x.exp.lodgingPayable, 0);
+                const fareTotal = fareRows.reduce((sum, x) => sum + x.amount, 0) + groupExtras.total;
+                const days = calcTripDays(startDate, endDate);
+                const lodgingCapTotal = expenses.reduce((sum, x) => sum + x.exp.lodgingCap, 0);
+                const totalAmount = dailyTotal + mealTotal + lodgingTotal + fareTotal;
+                container.innerHTML = buildOfficialFormHTML({
+                    org, rank: ranks, name: names, applicantName: selected[0].name || '',
+                    startDate, endDate, days, origin, dest, fareRows, otherFareItems: groupExtras.items,
+                    transportLabel: '', grade: '', fareAmount: fareTotal,
+                    dailyAmount: dailyTotal, mealAmount: mealTotal,
+                    dailyRemark: buildAllowanceRemark(appSettings.dailyAllowance, days, dailyTotal, selected.length),
+                    mealRemark: buildAllowanceRemark(appSettings.mealAllowance, days, mealTotal, selected.length),
+                    lodgingCap: lodgingCapTotal, lodgingPayable: lodgingTotal, lodgingActual: lodgingTotal,
+                    fareApplyAmount: Math.floor(totalAmount / 10) * 10,
+                    overReason: '', advance: 0, headName, attachNote,
+                    totalAmount, routeSummary: buildScheduleRouteSummary(origin,dest,via,roundTrip?returnVia:[],groupCoords.origin,groupCoords.dest,'group',roundTrip)
+                }, false);
+            } else {
+                container.innerHTML = expenses.map(({member:m, exp}, idx) => {
+                    const owner = selected.find(d => String(d.id) === String(m.fareOwnerId));
+                    const passengers = selected.filter(p => !p.includeFare && String(p.fareOwnerId) === String(m.id)).map(p => p.name).filter(Boolean);
+                    const groupFuelPrice = Number(document.getElementById('gFuelPrice').value || 0);
+                    const groupFuelEff = appSettings.fuels[fuelKey]?.eff || 12;
+                    const outExtras = roundTrip ? groupExtras.items.map(x => ({...x, amount: Math.round(x.amount / 2)})) : groupExtras.items;
+                    const backExtras = roundTrip ? groupExtras.items.map(x => ({...x, amount: x.amount - Math.round(x.amount / 2)})) : [];
+                    const outFare = calcCarFare(km, groupFuelPrice, groupFuelEff, outExtras.reduce((s,x)=>s+x.amount,0));
+                    const backFare = roundTrip ? calcCarFare(returnKm, groupFuelPrice, groupFuelEff, backExtras.reduce((s,x)=>s+x.amount,0)) : null;
+                    const memberFareRows = m.includeFare ? buildCarFareRows({date:fareStartDate,returnDate:fareEndDate,label:`자가용(${fuelLabel})`,origin,dest,via,km,roundTrip,returnOrigin,returnDest,returnKm,returnVia,price:groupFuelPrice,eff:groupFuelEff,extras:groupExtras.items,segmentKms:groupCoords.segmentKms,returnSegmentKms:groupCoords.returnSegmentKms}) : [];
+                    return buildOfficialFormHTML({
+                        org, rank: m.rank, name: m.name, applicantName: m.name,
+                        startDate, endDate, days: exp.days, origin, dest, fareRows: memberFareRows, otherFareItems: m.includeFare ? groupExtras.items : [],
+                        grade: m.includeFare && passengers.length ? `탑승: ${passengers.join(', ')}` : '',
+                        fareAmount: exp.fareAmount, dailyAmount: exp.dailyAmount,
+                        dailyRemark: buildAllowanceRemark(appSettings.dailyAllowance, exp.days, exp.dailyAmount),
+                        mealRemark: buildAllowanceRemark(appSettings.mealAllowance, exp.days, exp.mealAmount),
+                        fareApplyAmount: Math.floor(exp.totalAmount / 10) * 10,
+                        mealAmount: exp.mealAmount, lodgingCap: exp.lodgingCap,
+                        lodgingPayable: exp.lodgingPayable, lodgingActual: exp.lodgingPayable,
+                        lodgingRemark: '', advance: 0, overReason: '', headName,
+                        attachNote, totalAmount: exp.totalAmount,
+                        routeSummary: buildScheduleRouteSummary(origin,dest,via,roundTrip?returnVia:[],groupCoords.origin,groupCoords.dest,'group',roundTrip)
+                    }, idx < expenses.length - 1);
+                }).join('');
+            }
+        }
+
+        function printGroupForms() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
