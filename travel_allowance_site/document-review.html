@@ -71,6 +71,8 @@ background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c7
 .paper:has(.hwpx-document){background:#e8e5eb;padding:16px;overflow:auto}.hwpx-page{box-sizing:border-box;background:white;color:#000;margin:0 auto 16px;box-shadow:0 2px 8px #0002;font-family:Batang,serif;font-size:10pt;line-height:1.6}.hwpx-paragraph.unit{white-space:pre-wrap;overflow-wrap:break-word;margin:0;min-height:1em}.hwpx-paragraph.unit.hit{border:0;padding:0;background:#fff4d9}.hwpx-table{border-collapse:collapse;table-layout:fixed;max-width:100%;margin:0}.hwpx-table td{border:1px solid #888;padding:2pt;overflow-wrap:anywhere}.hwpx-unsupported{color:#888;font-size:10pt}
 
 .shell{max-width:1600px}.layout{grid-template-columns:minmax(290px,.65fr) minmax(0,1.75fr)}.hwpx-page{max-width:none;flex:none;box-shadow:0 12px 30px #00000014;border:1px solid #d1d5db}.hwpx-table{max-width:none;table-layout:fixed;border-collapse:collapse}.hwpx-table td{box-sizing:border-box;overflow-wrap:break-word}.hwpx-document{width:max-content;min-width:100%}.preview-tools{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.preview-tools output{font-size:12px}.hwpx-paragraph.unit{word-break:keep-all;overflow-wrap:break-word}.paper:has(.hwpx-document){padding:12px}@media(max-width:780px){.layout{grid-template-columns:1fr}}
+
+.original-sheet.hwpx-page{width:794px;min-height:0;padding:0;line-height:0}.original-sheet img{display:block;width:100%;height:auto}.hwpx-document[hidden],.preview-tools button[hidden]{display:none!important}.preview-tools button[aria-pressed="true"]{background:#e9d9f5;color:#59416c}
 </style>
 </head>
 <body>
@@ -121,7 +123,7 @@ background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c7
       </div>
     </section>
 
-    <aside class="panel preview"><h2>문서 미리보기</h2><p class="desc">HWPX는 표와 문단 서식을 재구성합니다. 실제 인쇄 레이아웃과 다를 수 있습니다.</p><div class="preview-tools"><button class="secondary" id="zoomOut" type="button">−</button><output id="zoomLabel">100%</output><button class="secondary" id="zoomIn" type="button">＋</button><button class="secondary" id="zoomFit" type="button">너비 맞춤</button></div><div id="paper" class="paper">파일을 선택하면 여기에 문서 내용이 표시됩니다.</div></aside>
+    <aside class="panel preview"><h2>문서 미리보기</h2><p class="desc">HWPX 저장 원본 미리보기를 우선 표시합니다(전체 페이지가 아닐 수 있음). 검토 결과를 클릭하면 재구성 화면에서 해당 문단으로 이동합니다.</p><div class="preview-tools"><button id="originalMode" type="button" class="secondary" hidden>원본 미리보기</button><button id="reconstructedMode" type="button" class="secondary" hidden>검토 위치 보기</button><button class="secondary" id="zoomOut" type="button">−</button><output id="zoomLabel">100%</output><button class="secondary" id="zoomIn" type="button">＋</button><button class="secondary" id="zoomFit" type="button">너비 맞춤</button></div><div id="paper" class="paper">파일을 선택하면 여기에 문서 내용이 표시됩니다.</div></aside>
   </div>
 
   <section class="panel admin-panel" id="adminPanel">
