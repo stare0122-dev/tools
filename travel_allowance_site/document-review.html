@@ -74,6 +74,7 @@ background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c7
 
 .original-sheet.hwpx-page{width:794px;min-height:0;padding:0;line-height:0}.original-sheet img{display:block;width:100%;height:auto}.hwpx-document[hidden],.preview-tools button[hidden]{display:none!important}.preview-tools button[aria-pressed="true"]{background:#e9d9f5;color:#59416c}
 </style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 </head>
 <body>
 <main class="shell">
@@ -126,12 +127,11 @@ background:linear-gradient(135deg,#c99bb8,#a99bd0);box-shadow:0 6px 14px #c4a8c7
     <aside class="panel preview"><h2>문서 미리보기</h2><p class="desc">HWPX 저장 원본 미리보기를 우선 표시합니다(전체 페이지가 아닐 수 있음). 검토 결과를 클릭하면 재구성 화면에서 해당 문단으로 이동합니다.</p><div class="preview-tools"><button id="originalMode" type="button" class="secondary" hidden>원본 미리보기</button><button id="reconstructedMode" type="button" class="secondary" hidden>검토 위치 보기</button><button class="secondary" id="zoomOut" type="button">−</button><output id="zoomLabel">100%</output><button class="secondary" id="zoomIn" type="button">＋</button><button class="secondary" id="zoomFit" type="button">너비 맞춤</button></div><div id="paper" class="paper">파일을 선택하면 여기에 문서 내용이 표시됩니다.</div></aside>
   </div>
 
-  <section class="panel admin-panel" id="adminPanel">
+  <section class="panel"><h3>보안 및 초기화</h3><button id="offlinePrepare" class="secondary">오프라인 준비</button><button id="clearCache" class="secondary">캐시 초기화</button><button id="clearAll" class="secondary">전체 초기화</button><p id="privacyStatus" role="status">문서와 결과는 서버로 전송하지 않습니다. 초기화는 운영체제 흔적까지 삭제하지 않습니다.</p></section><section class="panel admin-panel" id="adminPanel">
     <h2>관리자 설정</h2>
-    <p class="desc">업무 목록은 <b>config/index.json</b>, 업무별 검토 규칙은 해당 JSON 파일에서 관리하는 방식입니다. 이 화면에서는 설정 파일의 연결 상태만 확인합니다.</p>
-    <div class="stat"><span>업무 목록 설정</span><b id="configStatus">확인 중</b></div>
-    <pre id="configPreview">config/index.json을 불러오는 중입니다.</pre>
-    <p class="notice">브라우저 화면에서 규칙을 직접 저장하지 않습니다. 규칙 파일은 호스팅에 직접 올려 관리하도록 구성합니다.</p>
+    <form id="adminLogin"><label class="field-label" for="adminPassword">관리자 비밀번호</label><input id="adminPassword" type="password" required autocomplete="current-password"><button class="primary" type="submit">로그인</button></form>
+    <div id="adminControls" hidden><button class="secondary" id="adminLogout">로그아웃</button><h3>개별규칙 등록</h3><input type="file" id="ruleFile" accept=".json"><button class="primary" id="registerRule">등록</button><p>등록 후 일반 이용자는 삭제할 수 없습니다. 관리자만 삭제할 수 있습니다.</p><h3>등록된 개별규칙</h3><div id="adminWorks"></div></div>
+    <p id="adminMessage" role="status"></p><div class="stat"><span>업무 목록 설정</span><b id="configStatus">확인 중</b></div><pre id="configPreview"></pre>
   </section>
 
   <p class="footer">눈감아 · 문서 자동 검토</p>

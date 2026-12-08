@@ -1,15 +1,1 @@
-
-{
-  "works": [
-    {
-      "id": "weekly-work",
-      "name": "주간업무",
-      "rules": "config/rules/weekly-work.json"
-    },
-    {
-      "id": "council-work-plan",
-      "name": "의회 주요업무 계획",
-      "rules": "config/rules/council-work-plan.json"
-    }
-  ]
-}
+{"works": [{"id": "annual-work-plan", "name": "연도별 주요업무계획", "rules": "./config/rules/annual-work-plan.json"}]}
