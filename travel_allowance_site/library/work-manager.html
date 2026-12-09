@@ -288,5 +288,5 @@ $('loadDataFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
 let saved=JSON.parse(localStorage.getItem('wm_data')||'null');
 if(saved&&Array.isArray(saved.templates)){templates=saved.templates;completions=saved.completions||{};weekendAnchor=saved.weekendAnchor||'';holidayMap=saved.holidayMap||{};dayOverrides=saved.dayOverrides||{};dayStyles=saved.dayStyles||{};$('fileStatus').textContent='자동 저장된 데이터를 불러왔습니다.'}
 render();
-</script><a href="index.html" aria-label="사서업무 목록으로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 사서업무 목록</a>
+</script><a href="../index.html" aria-label="메인페이지로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 메인페이지</a>
 </body></html>
