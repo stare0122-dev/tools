@@ -113,7 +113,7 @@ dialog::backdrop{background:#3a30442e}
 <div class="grid2"><div class="field"><label>변경할 날짜</label><input id="overrideDate" type="date"></div><div class="field"><label>해당 날짜 상태</label><select id="overrideType"><option value="work">근무일로 지정</option><option value="off">휴일로 지정</option></select></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="addOverride">예외 적용</button><button class="secondary" id="clearOverride">선택 날짜 예외 해제</button></div>
 <div id="overrideList" class="holidaylist"></div>
-<h3 style="font-size:15px;margin-top:22px">공휴일 관리</h3>
+<h3 style="font-size:15px;margin-top:22px">공휴일 관리</h3><div class="rule"><b>대한민국 공휴일 자동 연동</b><div id="holidaySyncStatus" role="status"></div><button class="secondary" id="holidaySync" style="margin-top:8px">선택 연도 다시 불러오기</button><div class="hint">자동 공휴일과 직접 등록한 공휴일은 별도로 관리됩니다.</div></div>
 <div class="grid2"><div class="field"><label>날짜</label><input id="holidayDate" type="date"></div><div class="field"><label>공휴일 이름</label><input id="holidayName" placeholder="예: 설날"></div></div><button id="addHoliday" style="margin-top:9px">공휴일 추가</button><div id="holidayList" class="holidaylist"></div></section>
 <section id="styleView" class="view panel"><h2 style="margin-top:0">꾸미기</h2><div class="grid2"><div class="field"><label>글자 크기</label><input id="fontSize" type="range" min="13" max="19" value="15"></div><div class="field"><label>글자 색상</label><input id="fontColor" type="color" value="#39353d"></div><div class="field"><label>배경 색상</label><input id="bgColor" type="color" value="#f5f2ee"></div><div class="field"><label>포인트 색상</label><input id="accentColor" type="color" value="#8e79a8"></div></div><div style="margin-top:17px"><label>테마</label><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><button class="secondary" data-theme="lavender">라벤더</button><button class="secondary" data-theme="rose">로즈</button><button class="secondary" data-theme="mint">민트</button><button class="secondary" data-theme="cream">크림</button></div></div></section>
 </main></div>
@@ -145,10 +145,17 @@ const mkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
 const firstMon=(y,m)=>1+((8-new Date(y,m,1).getDay())%7);
 let month=new Date(today.getFullYear(),today.getMonth(),1), selected=fmt(today), workMonth=new Date(today.getFullYear(),today.getMonth(),1), editId=null;
 let templates=[], completions={}, weekendAnchor='', holidayMap={}, dayOverrides={}, dayStyles={};
+let autoYears={};try{autoYears=JSON.parse(localStorage.getItem('wm_kr_holidays')||'{}')||{}}catch(e){}
+const pendingYears=new Set(), failedYears=new Set();let holidayModule;
+function autoMap(){return Object.assign({},...Object.values(autoYears).map(x=>x.days||{}))}
+function holidayName(k){return holidayMap[k]||autoYears[k.slice(0,4)]?.days?.[k]||''}
+function holidayStatus(){let y=String(workMonth.getFullYear()), c=autoYears[y];$('holidaySyncStatus').textContent=pendingYears.has(y)?'공휴일 불러오는 중…':failedYears.has(y)?(c?'갱신 실패 · 저장된 공휴일 사용 중':'공휴일 자료를 불러오지 못했습니다. 직접 추가하거나 다시 시도하세요.'):c?'자동 공휴일 '+Object.keys(c.days).length+'일 · '+new Date(c.time).toLocaleDateString('ko-KR')+' 갱신':'공휴일 자료 확인 중';}
+async function syncYear(y,force=false){y=String(y);if(pendingYears.has(y)||(!force&&(failedYears.has(y)||Date.now()-(autoYears[y]?.time||0)<86400000)))return;pendingYears.add(y);holidayStatus();try{holidayModule ||= import('https://cdn.jsdelivr.net/npm/@hyunbinseo/holidays-kr@5/+esm');let lib=await holidayModule;let data=await lib.getHolidayPreset(y);let days={};for(let [k,v] of Object.entries(data)){if(k.startsWith(y+'-')&&Array.isArray(v)&&v.length)days[k]=v.join(' · ')}if(!Object.keys(days).length)throw Error('empty');autoYears[y]={days,time:Date.now()};failedYears.delete(y);try{localStorage.setItem('wm_kr_holidays',JSON.stringify(autoYears))}catch(e){} }catch(e){holidayModule=null;failedYears.add(y)}finally{pendingYears.delete(y);render();holidayStatus()}}
+function syncVisible(){let y=today.getFullYear();let years=new Set([y-1,y,y+1,y+2,y+3,month.getFullYear()-1,month.getFullYear(),month.getFullYear()+1,workMonth.getFullYear(),dt(selected).getFullYear()]);for(let t of templates)if(t.due){let a=dt(t.due).getFullYear();if(Number.isFinite(a))years.add(a)}for(let a of years)syncYear(a)}
 function weekStart(d){let x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x}
 function isWorkday(d){
  let k=fmt(d);
- if(holidayMap[k]) return false;
+ if(holidayName(k)) return false;
  if(dayOverrides[k]) return dayOverrides[k]==='work';
  let wd=d.getDay();
  if(wd===0||wd===6){if(!weekendAnchor)return false;let sat=wd===6?d:addDays(d,-1),diff=Math.round((sat-dt(weekendAnchor))/86400000);return diff>=0&&diff%28===0}
@@ -173,7 +180,7 @@ function instancesBetween(from,to){let out=[];for(let t of templates){
 }return out}
 function makeInstance(t,i,s,d){let id=t.id+'#'+i,c=completions[id];return {...t,instanceId:id,index:i,start:fmt(s),due:fmt(d),done:!!c,doneAt:typeof c==='string'?c:''}}
 function allInstances(){return instancesBetween(new Date(today.getFullYear()-1,0,1),new Date(today.getFullYear()+3,11,31))}
-function save(){localStorage.setItem('wm_data',JSON.stringify(currentData()));render()}
+function save(){localStorage.setItem('wm_data',JSON.stringify(currentData()));render();syncVisible()}
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const repeatName={none:'수시',daily:'매일',weekly:'매주',monthly:'매월',quarterly:'분기',halfyear:'반기',yearly:'매년'};
@@ -187,7 +194,7 @@ function renderCalendar(){
  let inst=instancesBetween(start,addDays(start,rows*7)),tk=fmt(today);
  let html=['일','월','화','수','목','금','토'].map(x=>`<div class="dow">${x}</div>`).join('');
  for(let i=0;i<rows*7;i++){
-  let d=addDays(start,i),k=fmt(d),wd=d.getDay(),hol=holidayMap[k],work=isWorkday(d),st=dayStyles[k]||{},ev=inst.filter(t=>t.due===k),cls=['day'];
+  let d=addDays(start,i),k=fmt(d),wd=d.getDay(),hol=holidayName(k),work=isWorkday(d),st=dayStyles[k]||{},ev=inst.filter(t=>t.due===k),cls=['day'];
   if(d.getMonth()!==m)cls.push('other');if(k===tk)cls.push('today');if(!work)cls.push('holiday');if(wd===0)cls.push('sun');if(wd===6)cls.push('sat');if(k===selected)cls.push('selected');if(st.color)cls.push('cc');if(st.underline)cls.push('ul');
   let tag=hol||(!work?'휴일':(wd===0||wd===6?'근무':''));
   let css=(st.bg?`background:${st.bg};`:'')+(st.color?`color:${st.color};`:'');
@@ -199,7 +206,7 @@ function checkHTML(t,label,cls){return `<label class="check ${cls} ${t.done?'don
 function renderSide(){
  let d=dt(selected),k=selected,tk=fmt(today),isT=k===tk;
  $('sideTitle').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
- $('sideSub').textContent=(isT?'오늘 · ':'')+(holidayMap[k]||(isWorkday(d)?'근무일':'휴일'));
+ $('sideSub').textContent=(isT?'오늘 · ':'')+(holidayName(k)||(isWorkday(d)?'근무일':'휴일'));
  let items=[];instancesBetween(d,d).forEach(t=>{if(t.due===k)items.push(checkHTML(t,'마감',''));else if(t.start===k)items.push(checkHTML(t,'시작','start'))});
  let html=items.length?`<div class="sec">${isT?'오늘 할 일 · 알림':'이 날의 업무'}</div>`+items.join(''):'<div class="hint" style="padding:14px 4px">등록된 업무가 없습니다.<br>달력의 날짜를 더블클릭해 업무를 등록하세요.</div>';
  if(isT){let late=allInstances().filter(t=>!t.done&&t.due<tk).sort((a,b)=>a.due.localeCompare(b.due));if(late.length)html+='<div class="sec">⚠ 기한 초과</div>'+late.map(t=>checkHTML(t,'마감 '+t.due.slice(5).replace('-','/'),'late')).join('')}
@@ -220,14 +227,14 @@ function renderWork(){
  $('weekSelect').innerHTML='<option value="">기준 주말 선택 안 함</option>'+opts.map(o=>`<option value="${o.v}">${o.label}</option>`).join('');
  $('weekSelect').value=opts.some(o=>o.v===weekendAnchor)?weekendAnchor:'';
  $('weekInfo').textContent=weekendAnchor?`기준 주말 ${weekendAnchor}부터 28일마다 토·일이 근무일입니다.`:'4주 주기의 기준 주말이 설정되지 않았습니다.';
- let hol=Object.entries(holidayMap).filter(([k])=>k.startsWith(mk)).sort();
- $('holidayList').innerHTML=hol.length?hol.map(([k,n])=>`<div class="taskcard"><div class="info"><b>${k}</b> · ${esc(n)}</div><button class="danger" data-hdel="${k}">삭제</button></div>`).join(''):'<div class="hint">등록된 공휴일이 없습니다.</div>';
+ let hol=Object.entries({...autoMap(),...holidayMap}).filter(([k])=>k.startsWith(mk)).sort();
+ $('holidayList').innerHTML=hol.length?hol.map(([k,n])=>`<div class="taskcard"><div class="info"><b>${k}</b> · ${esc(n)}</div>${holidayMap[k]?`<button class="danger" data-hdel="${k}">직접 등록 삭제</button>`:'<span class="pill">자동</span>'}</div>`).join(''):'<div class="hint">등록된 공휴일이 없습니다.</div>';
  $('holidayList').querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{delete holidayMap[b.dataset.hdel];save();toast(`${b.dataset.hdel} 공휴일을 삭제했습니다.`)});
  let ov=Object.entries(dayOverrides).filter(([k])=>k.startsWith(mk)).sort();
  $('overrideList').innerHTML=ov.length?ov.map(([k,v])=>`<div class="taskcard"><div class="info"><b>${k}</b> · ${v==='work'?'근무일':'휴일'}</div><button class="danger" data-odel="${k}">해제</button></div>`).join(''):'<div class="hint">이번 달에 지정된 예외가 없습니다.</div>';
  $('overrideList').querySelectorAll('[data-odel]').forEach(b=>b.onclick=()=>{delete dayOverrides[b.dataset.odel];save();toast(`✓ ${b.dataset.odel} 예외를 해제했습니다.`)});
 }
-function render(){renderCalendar();renderSide();renderStats();renderList();renderWork()}
+function render(){renderCalendar();renderSide();renderStats();renderList();renderWork();holidayStatus()}
 
 /* 이벤트 */
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(b.dataset.view).classList.add('active')});
@@ -236,7 +243,7 @@ $('allTasks').onclick=e=>{let b=e.target.closest('[data-remove]');if(!b)return;i
 $('calendar').onclick=e=>{let c=e.target.closest('.day');if(!c)return;selected=c.dataset.date;$('calendar').querySelectorAll('.day.selected').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');renderSide()};
 $('calendar').ondblclick=e=>{let ev=e.target.closest('.ev');if(ev)return openModal(null,ev.dataset.id);let c=e.target.closest('.day');if(c)openModal(c.dataset.date)};
 $('todayBtn').onclick=()=>{month=new Date(today.getFullYear(),today.getMonth(),1);selected=fmt(today);document.querySelector('[data-view="calendarView"]').click();renderCalendar();renderSide()};
-$('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
+$('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar();syncVisible()};$('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar();syncVisible()};
 $('sideAdd').onclick=()=>openModal(selected);
 function updDay(){let s={bg:$('dsBg').value,color:$('dsColor').value,underline:$('dsUl').checked,star:$('dsStar').checked};if(!s.bg&&!s.color&&!s.underline&&!s.star)delete dayStyles[selected];else dayStyles[selected]=s;save()}
 ['dsBg','dsColor','dsUl','dsStar'].forEach(id=>$(id).addEventListener('change',updDay));
@@ -261,7 +268,7 @@ $('exportBtn').onclick=()=>{let arr=listData();if(!arr.length)return alert('내�
  let csv='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
  let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
  a.href=url;a.download=`업무목록_${$('fromDate').value||'전체'}~${$('toDate').value||'전체'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('workPrev').onclick=()=>{workMonth.setMonth(workMonth.getMonth()-1);renderWork()};$('workNext').onclick=()=>{workMonth.setMonth(workMonth.getMonth()+1);renderWork()};
+$('workPrev').onclick=()=>{workMonth.setMonth(workMonth.getMonth()-1);renderWork();syncVisible()};$('workNext').onclick=()=>{workMonth.setMonth(workMonth.getMonth()+1);renderWork();syncVisible()};
 $('weekSelect').onchange=()=>{weekendAnchor=$('weekSelect').value;save();toast(weekendAnchor?`✓ 기준 주말을 ${weekendAnchor}로 설정했습니다.`:'기준 주말 설정을 해제했습니다.')};
 $('addOverride').onclick=()=>{let d=$('overrideDate').value,v=$('overrideType').value;if(!d)return alert('변경할 날짜를 선택해 주세요.');dayOverrides[d]=v;save();toast(`✓ ${d} 날짜를 ${v==='work'?'근무일':'휴일'}로 적용했습니다.`)};
 $('clearOverride').onclick=()=>{let d=$('overrideDate').value;if(!d)return alert('예외를 해제할 날짜를 선택해 주세요.');if(!dayOverrides[d])return toast(`${d} 날짜에는 지정된 예외가 없습니다.`);delete dayOverrides[d];save();toast(`✓ ${d} 예외를 해제했습니다.`)};
@@ -287,6 +294,7 @@ $('loadDataFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
  e.target.value=''};
 let saved=JSON.parse(localStorage.getItem('wm_data')||'null');
 if(saved&&Array.isArray(saved.templates)){templates=saved.templates;completions=saved.completions||{};weekendAnchor=saved.weekendAnchor||'';holidayMap=saved.holidayMap||{};dayOverrides=saved.dayOverrides||{};dayStyles=saved.dayStyles||{};$('fileStatus').textContent='자동 저장된 데이터를 불러왔습니다.'}
-render();
-</script><a href="../index.html" aria-label="메인페이지로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 메인페이지</a>
+$('holidaySync').onclick=()=>syncYear(workMonth.getFullYear(),true);
+render();syncVisible();
+</script><a href="index.html" aria-label="사서업무 목록으로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 사서업무 목록</a>
 </body></html>
