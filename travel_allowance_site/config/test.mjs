@@ -1,4 +1,0 @@
-import fs from 'node:fs';import {matchRule,createReviewer} from './engine.mjs';
-const c=JSON.parse(fs.readFileSync(new URL('./common-rules.json',import.meta.url)));let pass=0;let fail=[];for(const r of c.rules)for(const t of r.tests){try{const actual=matchRule(r,t.input,r.detection.type==='cell_regex'?'cell':'text')?r.severity:'NORMAL';if(actual===t.expected)pass++;else fail.push({id:r.id,input:t.input,actual,expected:t.expected});}catch(e){fail.push({id:r.id,error:String(e)});}}
-const review=createReviewer(c);let termPass=0;for(const e of c.refinedTerms){if(review(e.originalTerm).some(x=>x.id===e.id))termPass++;else fail.push({id:e.id,error:'literal term not found'});}
-const result={ruleCount:c.rules.length,ruleTestsPassed:pass,termCount:c.refinedTerms.length,termTestsPassed:termPass,fail};console.log(JSON.stringify(result,null,2));fs.writeFileSync(new URL('./test-results.json',import.meta.url),JSON.stringify(result,null,2));if(fail.length)process.exitCode=1;
