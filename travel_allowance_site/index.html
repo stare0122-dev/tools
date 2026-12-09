@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>눈감아</title>
+<title>도서관</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#65566b;
@@ -41,10 +41,13 @@ box-shadow:0 12px 30px rgba(183,155,190,.16);transition:.2s;display:flex;flex-di
 </head>
 <body>
 <main class="shell">
-  <div class="brand"><div class="brand-icon">👁️</div></div>
-  <h1>눈감아</h1>
-  <p class="subtitle">눈 아픈 건 여기 맡기고, 넌 어려운 것만 해.</p>
   <section class="chooser">
+    <a class="choice library wide" href="library/index.html">
+      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="m15 5 4-1 4 15-4 1zM3 8h4m2 8h4"/></svg></span>
+      <strong>사서업무</strong>
+      <small>장서점검 · MARC 일괄변경 · 등록번호 및 제어번호 매칭</small>
+      <span class="pill">사서업무 선택하기 →</span>
+    </a>
     <a class="choice in" href="travel-in.html">
       <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg></span>
       <strong>근무지 내 출장여비 정산</strong>
@@ -81,14 +84,7 @@ box-shadow:0 12px 30px rgba(183,155,190,.16);transition:.2s;display:flex;flex-di
       <small>업무 일정 · 할 일 · 근무일 관리<br>업무 파일 백업 및 복원</small>
       <span class="pill">업무매니저 열기 →</span>
     </a>
-    <a class="choice library wide" href="library/index.html">
-      <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="m15 5 4-1 4 15-4 1zM3 8h4m2 8h4"/></svg></span>
-      <strong>사서업무</strong>
-      <small>장서점검 · MARC 일괄변경 · 등록번호 및 제어번호 매칭</small>
-      <span class="pill">사서업무 선택하기 →</span>
-    </a>
   </section>
-  <p class="footnote">다양한 업무 도구를 부드러운 파스텔 디자인으로 한곳에 모았습니다.</p>
 </main>
 </body>
 </html>
