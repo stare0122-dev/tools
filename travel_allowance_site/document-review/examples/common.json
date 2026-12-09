@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "common",
+  "name": "공통규칙",
+  "fileTypes": [
+    "hwpx",
+    "xlsx"
+  ],
+  "rules": [
+    {
+      "ruleId": "C-01",
+      "group": "내용",
+      "title": "테스트 규칙",
+      "type": "forbiddenText",
+      "params": {
+        "words": [
+          "금번"
+        ],
+        "suggest": "이번"
+      },
+      "reason": "동작 확인용 예시"
+    }
+  ]
+}

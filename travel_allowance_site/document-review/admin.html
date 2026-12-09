@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>관리자</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="bar"><a href="index.html" class="back">← 목록</a><h1>⚙️ 관리자</h1></header>
+<section class="panel narrow" id="login"><input type="password" id="pw" placeholder="관리자 비밀번호">
+  <button id="loginBtn" class="btn">확인</button><p id="loginMsg" class="err"></p></section>
+<section id="admin" hidden>
+  <div class="panel narrow"><h2>규칙 등록</h2>
+    <p class="hint">JSON 파일 선택(여러 개 가능). 같은 id는 덮어씁니다. 공통규칙은 id "common".</p>
+    <input type="file" id="jsonFile" accept=".json" multiple><ul id="log" class="log"></ul></div>
+  <div class="panel narrow"><h2>등록된 규칙</h2><ul id="list" class="list"></ul></div>
+</section>
+<script src="js/util.js"></script><script src="js/admin.js"></script>
+</body></html>

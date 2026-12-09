@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>문서검토</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="bar"><a href="index.html" class="back">← 목록</a><h1 id="title">문서검토</h1></header>
+<section class="panel drop" id="drop">
+  <input type="file" id="file" hidden><label for="file" class="btn">📂 파일 선택</label>
+  <p class="hint" id="hint">파일을 여기로 끌어다 놓으세요</p></section>
+<main class="split" id="work" hidden>
+  <aside class="panel scroll"><div class="summary" id="summary"></div>
+    <div class="filters" id="filters"></div><ol class="results" id="results"></ol></aside>
+  <section class="panel scroll"><button id="diagBtn" class="btn small">🔧 진단 모드</button>
+    <div id="preview"></div><div id="diag" hidden></div></section>
+</main>
+<script src="js/lib/jszip.min.js"></script><script src="js/util.js"></script>
+<script src="js/parser-hwpx.js"></script><script src="js/parser-xlsx.js"></script>
+<script src="js/engine.js"></script><script src="js/preview.js"></script>
+<script src="js/diagnose.js"></script><script src="js/review.js"></script>
+</body></html>

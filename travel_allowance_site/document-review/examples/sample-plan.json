@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-plan",
+  "name": "테스트 업무계획",
+  "fileTypes": [
+    "hwpx"
+  ],
+  "rules": [
+    {
+      "ruleId": "S-01",
+      "group": "서식",
+      "title": "테스트 규칙",
+      "type": "paragraphStyle",
+      "params": {
+        "match": "^□",
+        "size": 15,
+        "bold": true
+      },
+      "reason": "동작 확인용 예시"
+    }
+  ]
+}
