@@ -1,0 +1,36 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사서업무 | 눈감아</title><style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#65566b;
+background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)}
+.shell{max-width:1380px;margin:0 auto;padding:28px 20px 48px}
+.brand{display:flex;justify-content:center;margin:10px 0 8px}
+.brand-icon{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:28px;
+background:linear-gradient(135deg,#f8dbe8,#e5dcf8,#d9f0e6);box-shadow:0 8px 22px #cdb7d733}
+h1{margin:0;font-size:clamp(23px,4vw,34px);letter-spacing:-1px;color:#725b78;text-align:center}
+.subtitle{text-align:center;color:#95839a;font-size:13px;margin:8px 0 30px}
+.chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:980px;margin:0 auto}
+.choice{min-height:230px;padding:26px;border-radius:30px;border:1px solid #fff;text-decoration:none;color:inherit;
+box-shadow:0 12px 30px rgba(183,155,190,.16);transition:.2s;display:flex;flex-direction:column;gap:10px}
+.choice:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(183,155,190,.23)}
+.choice.in{background:linear-gradient(145deg,#fff5f8,#f9eff7)}
+.choice.out{background:linear-gradient(145deg,#f7f4ff,#f1efff)}
+.choice.overtime{background:linear-gradient(145deg,#f0f8ff,#eaf4ff)}
+.choice.promo{background:linear-gradient(145deg,#f2fbf5,#e9f7f0)}
+.choice.review{background:linear-gradient(145deg,#fffbee,#fff8df)}
+.choice.library{background:linear-gradient(145deg,#effaf8,#e3f2ed)}
+.choice.library .pill{color:#628e82}
+.choice.review .test-tag{background:#f8dbe8;color:#9b5877}
+.choice.review .pill{color:#92738e}
+.emoji{font-size:38px}
+.choice strong{font-size:20px;color:#6c5972}
+.test-tag{display:inline-block;vertical-align:middle;margin-left:5px;padding:2px 6px;border-radius:999px;background:#fff8df;color:#a58a51;font-size:10px;font-weight:600}
+.choice small{font-size:13px;color:#927f98;line-height:1.7}
+.pill{margin-top:auto;align-self:flex-start;padding:8px 14px;border-radius:999px;background:#fff;color:#8c6d86;font-size:12px;font-weight:700}
+.choice.out .pill{color:#776aa0}.choice.overtime .pill{color:#6687a8}.choice.promo .pill{color:#628e7a}
+.footnote{text-align:center;color:#a191a5;font-size:11px;margin:22px 0}
+@media(max-width:680px){.shell{padding:18px 14px 32px}.chooser{grid-template-columns:1fr;gap:12px}.choice{min-height:185px;padding:22px}}
+
+.back{display:inline-block;text-decoration:none;color:#725b78;background:#fff;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700} .backwrap{max-width:980px;margin:auto}</style></head><body><main class="shell"><div class="backwrap"><a class="back" href="../index.html">← 메인페이지</a></div><div class="brand"><div class="brand-icon">📚</div></div><h1>사서업무</h1><p class="subtitle">필요한 사서업무 시스템을 선택하세요.</p><section class="chooser"><a class="choice in" href="inventory.html"><span class="emoji">📚</span><strong>장서점검기</strong><small>바코드 스캔 · 서가 배열 확인<br>분실 의심 자료 및 점검 결과 관리</small><span class="pill">시스템 열기 →</span></a>
+<a class="choice out" href="marc-editor.html"><span class="emoji">📝</span><strong>MARC 일괄변경기</strong><small>KORMARC 가변장 태그 일괄 편집<br>ISO 2709 파일 처리</small><span class="pill">시스템 열기 →</span></a>
+<a class="choice overtime" href="marc-matcher.html"><span class="emoji">🔗</span><strong>MARC 등록번호·제어번호 매칭기</strong><small>MARC 및 엑셀 파일 매칭<br>등록번호 · 서명 · 청구기호 추출</small><span class="pill">시스템 열기 →</span></a>
+<a class="choice promo" href="work-manager.html"><span class="emoji">🗓️</span><strong>업무매니저</strong><small>업무 일정 · 할 일 · 근무일 관리<br>업무 파일 백업 및 복원</small><span class="pill">시스템 열기 →</span></a></section><p class="footnote">눈감아 · 사서업무 도구</p></main></body></html>

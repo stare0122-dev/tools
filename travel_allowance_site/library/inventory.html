@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>장서점검</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+body{font-family:'Malgun Gothic',sans-serif;margin:0;background:#f4f5f7}
+nav{background:#2c3e50;display:flex}
+nav button{background:none;border:0;color:#fff;padding:14px 20px;font-size:16px;cursor:pointer}
+nav button.on{background:#1abc9c}
+section{display:none;padding:16px}section.on{display:block}
+.card{background:#fff;border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+#scan{font-size:28px;width:100%;padding:10px;box-sizing:border-box;margin-bottom:6px;ime-mode:disabled}
+#bigCur{padding:18px;border-radius:8px;border:3px solid #1abc9c;margin:8px 0;min-height:60px;font-size:20px}
+#bigCur .head{font-size:30px;font-weight:bold}
+#bigCur .call{font-size:40px;font-weight:bold;margin:6px 0}
+#bigCur .pos{font-size:26px;font-weight:bold;color:#c0392b;margin:6px 0}
+#bigCur .nb{font-size:17px;color:#2c3e50;margin-top:6px}
+.ok{background:#d4f5dd}.warn{background:#fff3c4}.err{background:#ffd6d6}
+#bigCur.err{border-color:#c0392b}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+td,th{border:1px solid #ddd;padding:4px 6px}
+table.mini td,table.mini th{font-size:12px;padding:2px 5px;color:#444}
+tr.next{background:#eef6ff}
+tr.cur{background:#bfeee2;font-weight:bold}tr.done{color:#999}
+tr.excl{background:#eee;color:#999}
+.small{font-size:13px;color:#666}button{padding:6px 12px;cursor:pointer}
+#modal{display:none;position:fixed;inset:0;background:#0006;align-items:center;justify-content:center;z-index:9}
+#manual h3{margin:4px 0 8px;color:#2c3e50}
+#manual li{margin:5px 0;line-height:1.6}
+#manual .tag{font-size:13px;background:#1abc9c;color:#fff;padding:2px 8px;border-radius:10px;margin-left:6px}
+#manual .tag.staff{background:#2c3e50}
+#manual .tip{background:#fff3c4;padding:8px 12px;border-radius:6px;margin-top:6px}
+</style></head><body>
+<nav><button data-t="work">작업기록</button><button data-t="check" class="on">장서점검</button><button data-t="list">목록 관리</button><button data-t="set">설정</button><button data-t="out">결과·백업</button><button data-t="manual">매뉴얼</button></nav>
+
+<section id="work">
+<div class="card"><b>작업 선택</b><br><br>
+ <select id="sesSel" style="font-size:15px;padding:4px"></select>
+ <button onclick="showTab('check')" style="font-weight:bold">장서점검 시작 ▶</button>
+ <button onclick="rejudge()">현재 작업 다시 판정</button>
+ <button onclick="delSession()">작업 삭제</button>
+ <div id="workInfo" class="small" style="margin-top:8px"></div>
+</div>
+<div class="card"><b>새 작업 만들기</b><p>
+ 자료실 <select id="newRoom" onchange="showPrev()"></select>
+ 이름 <input id="newName" placeholder="예: 1일차 오전"><br><br>
+ 시작 청구기호 <input id="newStart" size="34" placeholder="참고용 (판정은 첫 스캔부터)">
+ <button onclick="fillPrev()">이전 종료 위치에서 이어하기</button>
+ <div id="prevBox" class="small"></div><br>
+ <button onclick="newSession()" style="font-weight:bold">작업 시작</button></p>
+</div>
+</section>
+
+<section id="check" class="on">
+<div class="card">
+ <input id="scan" placeholder="여기를 클릭하고 바코드를 찍으세요 (한/영 상관없음)" autocomplete="off" lang="en">
+ <div id="sesInfo" class="small" style="margin-bottom:8px"></div>
+ <b>이전 스캔 10건</b> <span class="small">(취소할 항목을 체크하세요)</span>
+ <table id="prevTbl" class="mini"></table>
+ <div id="bigCur"></div>
+ <b>다음에 찍을 책</b>
+ <table id="nextTbl" class="mini"></table><br>
+ <button onclick="cancelChecked()">✔ 선택한 스캔 취소</button>
+ <button onclick="rebase()">마지막 책을 순서 기준으로 재설정</button>
+</div>
+<div style="display:flex;gap:12px">
+ <div class="card" style="flex:1"><b>서가 위치</b> <span id="prog" class="small"></span><table id="shelf"></table></div>
+ <div class="card" style="flex:1"><b>전체 스캔 기록</b> <span class="small">(체크 후 '선택한 스캔 취소')</span><table id="log"></table></div>
+</div>
+</section>
+
+<section id="list">
+<div class="card"><input type="file" id="file" accept=".xlsx,.xls,.csv" multiple>
+ <button onclick="exportSorted()">청구기호순 엑셀 다운로드</button>
+ <button onclick="clearItems()">전체 목록 삭제</button>
+ <div class="small">'등록번호'와 '청구기호'가 있는 행을 머리글로 자동 인식합니다. 등록번호가 같으면(앞자리 0 개수 무관) 최신 내용으로 갱신합니다.</div>
+ <div id="listStat" style="margin-top:8px"></div></div>
+<div class="card"><b>청구기호 검토 대상</b> (형식을 해석하지 못한 자료)<table id="odd"></table></div>
+</section>
+
+<section id="set">
+<div class="card"><b>바코드 형식(정규식)</b> <input id="setRe" size="30">
+ <label><input type="checkbox" id="setSound"> 알림음</label>
+ <div class="small">기본값 ^[A-Z]{2}\d+$ : 영문 2자 + 숫자(자릿수 무관). 앞자리 0은 비교할 때 자동으로 무시합니다.</div></div>
+<div class="card"><b>정상(서가 배가) 자료상태</b>: 체크한 상태의 자료만 서가 배열 순서에 포함됩니다. 나머지는 '자료상태 확인'으로 표시됩니다.<div id="setStatus"></div></div>
+<div class="card"><b>별치기호 ↔ 자료실 / 배열 순서</b>
+ <div class="small">순서: 같은 자료실 안에서 별치기호 그룹의 배열 순서입니다.<br>(없음): 별치기호가 없는 자료를 둘 수 있는 자료실입니다(복수 선택 가능, 선택하지 않으면 검사하지 않음).<br>등록번호: 해당 별치기호·자료실 자료의 등록번호를 청구기호순으로 보여주거나 텍스트 파일로 저장합니다.<br>제외처리: [제외]를 누르면 해당 별치기호 자료를 장서점검 대상에서 즉시 제외합니다. [포함]을 누르면 다시 대상이 됩니다.<br>자동 추정된 값이 들어 있으니 반드시 확인하세요.</div>
+ <input id="newSep" placeholder="별치기호 추가"> <button onclick="addSep()">추가</button>
+ <table id="setSep"></table></div>
+<button onclick="saveSettings(true)" style="font-size:16px">설정 저장</button>
+</section>
+
+<section id="out">
+<div class="card"><button onclick="exportXlsx()">결과 엑셀 저장</button> (스캔기록 / 오류목록 / 분실의심)</div>
+<div class="card"><button onclick="backup()">백업 파일 저장</button> &nbsp; 복원: <input type="file" id="restore" accept=".json"></div>
+<div class="card" style="border:2px solid #c0392b"><b style="color:#c0392b">초기화</b> (삭제한 내용은 되돌릴 수 없습니다. 먼저 백업 파일을 저장하세요)<br><br>
+ <label><input type="checkbox" id="rsWork" checked> 작업기록 (스캔 기록 전체)</label><br>
+ <label><input type="checkbox" id="rsItems" checked> 목록 (업로드한 자료 목록)</label><br>
+ <label><input type="checkbox" id="rsSet" checked> 설정 (자료상태·별치기호·제외처리·바코드 형식 등)</label><br><br>
+ <button onclick="resetAll()" style="background:#c0392b;color:#fff;border:0;border-radius:4px;font-size:15px">선택한 항목 초기화</button></div>
+<div class="card"><b>분실 의심</b>: 점검한 범위 안에서 찍히지 않은 배가자료<table id="missTbl"></table></div>
+</section>
+
+<section id="manual">
+<div class="card"><h3>0. 사용 순서 한눈에 보기</h3>
+ <ol>
+  <li><b>[직원]</b> 목록관리에서 목록 업로드 → 설정 확인 및 저장</li>
+  <li><b>[점검자]</b> 작업기록에서 작업 시작 → 장서점검에서 바코드 스캔</li>
+  <li><b>[직원]</b> 결과·백업에서 결과 엑셀 저장 및 백업</li>
+ </ol></div>
+
+<div class="card"><h3>1. 작업기록<span class="tag">기간제 선생님용</span></h3>
+ <ul>
+  <li>처음 시작할 때는 <b>자료실을 선택</b>하고 <b>[작업 시작]</b>만 누르면 됩니다. 이름은 비워 두면 자동으로 정해집니다.</li>
+  <li>작업이 중단되었다가 다시 시작할 때는 <b>작업 선택</b>에서 해당 작업을 고른 뒤 <b>[장서점검 시작 ▶]</b>을 누릅니다.</li>
+  <li>새 작업으로 이어서 하려면 <b>[이전 종료 위치에서 이어하기]</b>를 눌러 마지막 위치를 확인할 수 있습니다.</li>
+ </ul></div>
+
+<div class="card"><h3>2. 장서점검<span class="tag">기간제 선생님용</span></h3>
+ <ul>
+  <li>목록관리에 대상 목록이 업로드되어 있어야 사용할 수 있습니다.</li>
+  <li>서가에 꽂혀 있는 순서대로 등록번호 바코드를 찍습니다. 한/영 전환 상태는 상관없습니다.</li>
+  <li><b>처음 찍은 책이 시작 위치</b>가 되고, 두 번째 책부터 청구기호 순서를 검사합니다.</li>
+  <li>판정 결과
+   <ul>
+    <li><b>✔ 정상</b>: 소리 없음</li>
+    <li><b>⚠ 확인 필요</b>(중복 스캔, 자료상태 확인, 점검 제외 등): 1초 알림음</li>
+    <li><b>✖ 오배열 / 오류</b>: 2초 경고음과 함께 제자리의 [앞] 책 / [뒤] 책 청구기호 표시</li>
+   </ul></li>
+  <li>오배열된 책은 화면에 표시된 제자리를 찾아 다시 꽂아 줍니다. 그다음 프로그램에서 해당 자료를 체크하고 <b>[선택한 스캔 취소]</b>를 누른 뒤, 정상 순서에 따라 작업을 다시 이어갑니다.</li>
+  <li>'다음에 찍을 책'이 서가에 없으면 그 책은 건너뛰고 다음 책을 찍습니다. 찍히지 않은 책은 결과의 '분실 의심'에 표시됩니다.</li>
+  <li>서가 중간을 일부러 건너뛰고 다른 위치에서 시작할 때는, 새 위치의 첫 책을 찍은 뒤 <b>[마지막 책을 순서 기준으로 재설정]</b>을 누릅니다.</li>
+  <li>바코드가 입력되지 않으면 맨 위 입력칸을 한 번 클릭한 뒤 다시 찍습니다.</li>
+ </ul></div>
+
+<div class="card"><h3>3. 목록관리<span class="tag staff">직원용</span></h3>
+ <ul>
+  <li>KLAS 소장자료관리에서 별치기호, 자료실 구분, 분류번호를 조합해 점검할 목록을 엑셀 파일로 다운로드합니다. <b>등록번호, 청구기호, 자료실, 자료상태, 서명</b> 항목이 포함되어야 합니다.</li>
+  <li>목록관리에서 <b>[파일 선택]</b>을 눌러 엑셀 파일을 업로드합니다. 여러 파일을 한꺼번에 올릴 수 있습니다.</li>
+  <li>'청구기호 검토 대상'에는 청구기호 형식에 맞지 않는 자료가 표시됩니다. KLAS에서 수정한 뒤 <b>[전체 목록 삭제]</b>를 누르고 다시 업로드하세요.</li>
+  <li><b>[청구기호순 엑셀 다운로드]</b>로 프로그램이 판단한 배열 순서를 미리 확인할 수 있습니다.</li>
+ </ul></div>
+
+<div class="card"><h3>4. 설정<span class="tag staff">직원용</span></h3>
+ <ul>
+  <li>표시되는 자료상태 중 서가에 꽂혀 있어야 하는 정상 상태(예: 배가자료)만 체크합니다. 체크하지 않은 상태의 자료(대출 중 등)는 배열 순서에서 빠집니다.</li>
+  <li>'별치기호 ↔ 자료실 / 배열 순서'에서 별치기호와 자료실의 연결을 확인합니다. 잘못 연결된 자료가 있으면 등록번호를 다운로드해 KLAS에서 수정합니다.</li>
+  <li>한 자료실에 별치기호가 여러 개이면 ▲▼ 버튼으로 서가 배열 순서를 정합니다.</li>
+  <li>이번 점검에서 다루지 않을 별치기호는 '제외처리' 칸의 <b>[제외]</b>를 누릅니다. 해당 자료는 서가 순서, 진행률, 분실 의심에서 빠지고, 찍더라도 '점검 제외'로만 표시됩니다. 다시 점검하려면 <b>[포함]</b>을 누릅니다.</li>
+  <li>이미 진행 중인 작업이 있을 때 제외처리나 자료상태를 바꿨다면, 작업기록에서 <b>[현재 작업 다시 판정]</b>을 누릅니다.</li>
+  <li>변경한 뒤에는 반드시 <b>[설정 저장]</b>을 누릅니다. 제외처리는 누르는 즉시 저장됩니다.</li>
+ </ul></div>
+
+<div class="card"><h3>5. 결과·백업<span class="tag staff">직원용</span></h3>
+ <ul>
+  <li><b>[결과 엑셀 저장]</b>을 누르면 스캔기록, 오류목록, 분실의심 자료를 엑셀로 저장합니다.</li>
+  <li>작업 내용은 백업 파일로 저장하거나 복원할 수 있습니다. 다른 PC에서 이어서 작업할 때도 백업 파일을 사용합니다.</li>
+  <li>모든 자료를 지우고 새로 시작할 때는 <b>[선택한 항목 초기화]</b>를 사용합니다.</li>
+ </ul>
+ <div class="tip">⚠ 데이터는 이 PC의 브라우저에 저장됩니다. 브라우저 인터넷 기록(사이트 데이터)을 삭제하면 함께 지워지니, 작업이 끝날 때마다 <b>백업 파일을 저장</b>하세요.</div></div>
+</section>
+
+<div id="modal"><div class="card" style="width:460px;max-width:92%">
+ <b id="mTitle"></b>
+ <textarea id="mText" readonly style="width:100%;height:55vh;font-size:15px;margin:8px 0;box-sizing:border-box"></textarea>
+ <button id="mDown">다운로드</button> <button onclick="navigator.clipboard.writeText($('mText').value)">복사</button>
+ <button onclick="$('modal').style.display='none'">닫기</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+const safeName=s=>String(s).replace(/[\\/:*?"<>|]/g,'_');
+const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+let items={},sessions=[],curId=null;
+const OLD_RE='^[A-Z]{2}\\d{10}$',NEW_RE='^[A-Z]{2}\\d+$';
+const defSettings=()=>({barcodeRe:NEW_RE,okStatuses:['배가자료(소장자료)'],statuses:[],sepMap:{},sepOrder:['(없음)'],noSepRooms:[],excludedSeps:[],sound:true});
+let settings=defSettings();
+const shelfCache={},pcache=new Map();
+const invalidate=()=>{for(const k in shelfCache)delete shelfCache[k]};
+
+/* ---------- 바코드 정규화 (한글→영문, 앞자리 0 무시) ---------- */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JONG=' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const KEY={'ㄱ':'r','ㄲ':'R','ㄴ':'s','ㄷ':'e','ㄸ':'E','ㄹ':'f','ㅁ':'a','ㅂ':'q','ㅃ':'Q','ㅅ':'t','ㅆ':'T','ㅇ':'d','ㅈ':'w','ㅉ':'W','ㅊ':'c','ㅋ':'z','ㅌ':'x','ㅍ':'v','ㅎ':'g',
+ 'ㅏ':'k','ㅐ':'o','ㅑ':'i','ㅒ':'O','ㅓ':'j','ㅔ':'p','ㅕ':'u','ㅖ':'P','ㅗ':'h','ㅘ':'hk','ㅙ':'ho','ㅚ':'hl','ㅛ':'y','ㅜ':'n','ㅝ':'nj','ㅞ':'np','ㅟ':'nl','ㅠ':'b','ㅡ':'m','ㅢ':'ml','ㅣ':'l',
+ 'ㄳ':'rt','ㄵ':'sw','ㄶ':'sg','ㄺ':'fr','ㄻ':'fa','ㄼ':'fq','ㄽ':'ft','ㄾ':'fx','ㄿ':'fv','ㅀ':'fg','ㅄ':'qt'};
+function toEng(s){return [...String(s??'')].map(ch=>{const c=ch.charCodeAt(0)-0xAC00;
+ if(c>=0&&c<11172)return KEY[CHO[c/588|0]]+KEY[JUNG[(c%588)/28|0]]+(c%28?KEY[JONG[c%28]]:'');
+ return KEY[ch]??ch;}).join('').toUpperCase();}
+function normReg(s){const t=toEng(s).replace(/[^A-Z0-9]/g,'');const m=t.match(/^([A-Z]+)0*(\d+)$/);return m?m[1]+m[2]:t;}
+const RG=it=>it.regRaw||it.reg;
+function migrate(){
+ const fx={};for(const it of Object.values(items)){const raw=it.regRaw||it.reg,k=normReg(raw);fx[k]={...it,reg:k,regRaw:raw};}items=fx;
+ sessions.forEach(s=>{if(s.lastOk)s.lastOk=normReg(s.lastOk);if(s.alt)s.alt=normReg(s.alt);s.scans.forEach(r=>{r.raw=r.raw||r.reg;r.reg=normReg(r.reg)})});
+ if(!settings.barcodeRe||settings.barcodeRe===OLD_RE)settings.barcodeRe=NEW_RE;
+ if(!Array.isArray(settings.excludedSeps))settings.excludedSeps=[];}
+
+/* ---------- 저장소 ---------- */
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('shelfcheck',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ get(k){return new Promise(res=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result)})},
+ set(k,v){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
+const save=()=>{DB.set('sessions',sessions);DB.set('curId',curId)};
+
+/* ---------- 청구기호 해석 ---------- */
+function parseCall(raw){
+ if(pcache.has(raw))return pcache.get(raw);
+ const s=String(raw||'').trim().replace(/\s+/g,' ');
+ const r={raw:s,sep:'',ok:false,odd:false};
+ const m=s.match(/^(?:(.*?)\s+)?(\d{1,3}(?:\.\d+)?)\s*-\s*(.+)$/);
+ if(m){
+  r.ok=true;r.sep=(m[1]||'').trim();
+  const [i,f]=m[2].split('.');r.cls=i.padStart(3,'0')+(f?'.'+f:'');
+  let rest=m[3].replace(/\s/g,'');
+  const c=rest.match(/=(\d+)$/);r.copy=c?+c[1]:1;if(c)rest=rest.slice(0,c.index);
+  const parts=rest.split('-');r.vols=parts.slice(1).filter(x=>x!=='');
+  const b=parts[0].match(/^(.*?)(\d*)([\u3131-\u314E])(\d*)$/);
+  if(b&&b[1]){r.author=b[1];r.aNum=+b[2]||0;r.work=b[3];r.wNum=+b[4]||0;}
+  else{r.author=parts[0];r.aNum=0;r.work='';r.wNum=0;r.odd=true;}
+ }else{const m2=s.match(/^(\D+?)\s+\d/);if(m2)r.sep=m2[1].trim();}
+ pcache.set(raw,r);return r;
+}
+function cmpA(a,b){for(let i=0;;i++){const x=a[i],y=b[i];
+ if(x===y){if(x===undefined)return 0;continue;}
+ if(x===undefined)return -1;if(y===undefined)return 1;
+ if(x===',')return -1;if(y===',')return 1;return x<y?-1:1;}}
+const VW={상:1,중:2,하:3};
+const vk=v=>/^\d+$/.test(v)?[0,+v]:(v in VW?[0,VW[v]]:[1,v]);
+function cmpVols(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){
+ if(a[i]===undefined)return -1;if(b[i]===undefined)return 1;
+ const x=vk(a[i]),y=vk(b[i]);if(x[0]!==y[0])return x[0]-y[0];if(x[1]!==y[1])return x[1]<y[1]?-1:1;}return 0;}
+function sepRank(s){const i=settings.sepOrder.indexOf(s||'(없음)');return i<0?9999:i;}
+function cmpCall(a,b){
+ let d=sepRank(a.sep)-sepRank(b.sep);if(d)return d;
+ if(a.sep!==b.sep)return a.sep<b.sep?-1:1;
+ if(a.ok!==b.ok)return a.ok?-1:1;
+ if(!a.ok)return a.raw<b.raw?-1:a.raw>b.raw?1:0;
+ if(a.cls!==b.cls)return a.cls<b.cls?-1:1;
+ d=cmpA(a.author,b.author);if(d)return d;
+ if(a.aNum!==b.aNum)return a.aNum-b.aNum;
+ if(a.work!==b.work)return a.work<b.work?-1:1;
+ if(a.wNum!==b.wNum)return a.wNum-b.wNum;
+ d=cmpVols(a.vols,b.vols);if(d)return d;
+ return a.copy-b.copy;
+}
+const cmpItem=(x,y)=>cmpCall(parseCall(x.call),parseCall(y.call))||(x.reg<y.reg?-1:1);
+const cmpRoomItem=(a,b)=>a.room<b.room?-1:a.room>b.room?1:cmpItem(a,b);
+
+/* ---------- 서가 목록 ---------- */
+const sepOf=it=>parseCall(it.call).sep||'(없음)';
+const isExcl=it=>settings.excludedSeps.includes(sepOf(it));
+function getShelf(room){
+ if(!shelfCache[room])shelfCache[room]=Object.values(items)
+  .filter(it=>it.room===room&&settings.okStatuses.includes(it.status)&&!isExcl(it)).sort(cmpItem);
+ return shelfCache[room];}
+function neighbors(it){
+ const sh=getShelf(it.room).filter(x=>x.reg!==it.reg),p=parseCall(it.call);
+ let lo=0,hi=sh.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(cmpCall(parseCall(sh[m].call),p)<=0)lo=m+1;else hi=m;}
+ return [sh[lo-1],sh[lo]];}
+const nbText=it=>{const [a,b]=neighbors(it);return `[앞] ${a?a.call:'(맨 앞)'}  /  [뒤] ${b?b.call:'(맨 뒤)'}`;};
+function nextAfter(room,reg,seen,cnt=1){const sh=getShelf(room),out=[];
+ const i=reg?sh.findIndex(x=>x.reg===reg):-1;
+ for(let j=i+1;j<sh.length&&out.length<cnt;j++)if(!seen.has(sh[j].reg))out.push([j,sh[j]]);return out;}
+const rooms=()=>[...new Set(Object.values(items).map(i=>i.room).filter(Boolean))].sort();
+const cur=()=>sessions.find(s=>s.id===curId);
+function seenSet(room){const s=new Set();sessions.filter(x=>x.room===room).forEach(x=>x.scans.forEach(r=>s.add(r.reg)));return s;}
+
+/* ---------- 스캔 판정 (바로 다음 책이 아니면 무조건 오배열) ---------- */
+const lvl=r=>r.msgs.some(m=>m.lv==='err')?'err':r.msgs.some(m=>m.lv==='warn')?'warn':'ok';
+const isMis=r=>r.msgs.some(m=>m.t==='오배열');
+function accept(ses,code,rec){ses.lastOk=code;ses.alt=null;rec.ordered=true;}
+function judge(ses,code,time,reb,raw){
+ const rec={reg:code,raw:raw||code,time,msgs:[]};
+ const add=(lv,t,d='')=>rec.msgs.push({lv,t,d});
+ let re;try{re=new RegExp(settings.barcodeRe)}catch{re=/.*/}
+ const it=items[code],prev=ses.scans.at(-1);
+ const seen=new Set(ses.scans.map(r=>r.reg));
+ if(!re.test(code))add('err','바코드 문제','형식 불일치: '+rec.raw+(rec.raw!==code?' → '+code:''));
+ else if(!it)add('err','목록에 없음','업로드되지 않았거나 목록에 없는 등록번호');
+ else if(prev&&prev.reg===code)add('warn','중복 스캔','같은 책을 연속으로 찍었습니다 (순서 판정 안 함)');
+ else if(isExcl(it))add('warn','점검 제외',`별치기호 [${sepOf(it)}]는 장서점검 제외 대상입니다 (순서 판정 안 함)`);
+ else{
+  if(seen.has(code))add('warn','중복 스캔','이번 작업에서 이미 찍은 자료');
+  const p=parseCall(it.call),stOk=settings.okStatuses.includes(it.status);
+  if(!stOk)add('warn','자료상태 확인','현재 상태: '+it.status);
+  const exp=settings.sepMap[p.sep];
+  if(p.sep&&exp&&exp!==it.room)add('err','별치기호/자료실 불일치',`[${p.sep}] → [${exp}]이어야 하나 목록상 [${it.room}]`);
+  if(p.sep&&!exp)add('warn','별치기호 미설정',`[${p.sep}]의 자료실 연결을 설정하세요`);
+  if(!p.sep&&settings.noSepRooms.length&&!settings.noSepRooms.includes(it.room))add('err','별치기호/자료실 불일치',`별치기호 없는 자료인데 자료실이 [${it.room}]`);
+  if(!p.ok||p.odd)add('warn','청구기호 확인','해석할 수 없는 형식: '+it.call);
+  if(reb){if(it.room===ses.room&&stOk){accept(ses,code,rec);rec.rebase=true;add('info','기준 재설정','이 책부터 순서를 비교합니다');}}
+  else if(it.room!==ses.room){
+   add('err','다른 자료실 자료','목록상 자료실: '+it.room);
+   if(ses.lastOk){const e=nextAfter(ses.room,ses.lastOk,seen)[0];
+    add('err','오배열','이 서가에 있으면 안 되는 자료입니다');
+    add('info','와야 할 책',e?e[1].call:'(서가 끝)');}
+  }else if(stOk){
+   if(!ses.lastOk){accept(ses,code,rec);add('info','시작 위치','이 책부터 순서를 확인합니다');}
+   else{
+    const e1=nextAfter(ses.room,ses.lastOk,seen)[0],e2=ses.alt?nextAfter(ses.room,ses.alt,seen)[0]:null;
+    if((e1&&e1[1].reg===code)||(e2&&e2[1].reg===code))accept(ses,code,rec);
+    else{
+     add('err','오배열','정상 위치 → '+nbText(it));
+     add('info','와야 할 책',`${items[ses.lastOk].call} 다음에는 ${e1?e1[1].call:'(서가 끝)'} 이(가) 와야 합니다`);
+     ses.alt=code;}
+   }
+  }
+ }
+ rec.level=lvl(rec);
+ ses.scans.push(rec);return rec;
+}
+function scan(input){
+ const raw=String(input||'').trim();if(!raw)return;
+ const code=normReg(raw);if(!code)return;
+ let ses=cur();
+ if(!ses){const it=items[code];
+  if(!it){beep('err');return alert(`목록에 없는 자료입니다 (${code}). 작업기록 메뉴에서 작업을 먼저 선택하거나 새로 만드세요`);}
+  ses={id:Date.now()+'',room:it.room,name:`${it.room} ${new Date().toLocaleString()}`,startCall:'',lastOk:null,alt:null,scans:[]};
+  sessions.push(ses);curId=ses.id;}
+ const rec=judge(ses,code,Date.now(),false,raw);
+ save();beep(rec.level);renderSessions();renderCheck();
+}
+function replay(ses,keep){ses.lastOk=null;ses.alt=null;ses.scans=[];for(const r of keep)judge(ses,r.reg,r.time,r.rebase,r.raw);}
+function rejudge(){const s=cur();if(!s)return alert('작업을 선택하세요');replay(s,[...s.scans]);save();renderSessions();renderCheck();alert('현재 작업을 다시 판정했습니다');}
+function cancelChecked(){
+ const s=cur();if(!s)return;
+ const idx=new Set([...document.querySelectorAll('.cx:checked')].map(x=>+x.value));
+ if(!idx.size)return alert('취소할 스캔을 체크하세요');
+ if(!confirm(`선택한 ${idx.size}건의 스캔을 취소할까요?`))return;
+ replay(s,s.scans.filter((r,i)=>!idx.has(i)));save();renderSessions();renderCheck();$('scan').focus();}
+
+/* ---------- 알림음: 정상 무음 / 확인 1초 / 오류·오배열 2초 ---------- */
+let ac,curOsc;
+function beep(lv){if(!settings.sound||lv==='ok')return;try{
+ ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();
+ if(curOsc)try{curOsc.stop()}catch(e){}
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;curOsc=o;
+ o.connect(g).connect(ac.destination);
+ const dur=lv==='err'?2:1,hi=lv==='err'?700:780,lo=lv==='err'?350:520;
+ o.type=lv==='err'?'square':'sine';g.gain.value=.2;
+ for(let k=0;k<dur/.25;k++)o.frequency.setValueAtTime(k%2?lo:hi,t+k*.25);
+ o.start(t);o.stop(t+dur);}catch(e){}}
+function rebase(){const s=cur();if(!s||!s.scans.length)return;const r=s.scans.at(-1),it=items[r.reg];
+ if(!it||it.room!==s.room||!settings.okStatuses.includes(it.status)||isExcl(it))return alert('이 자료는 기준이 될 수 없습니다');
+ s.lastOk=r.reg;s.alt=null;r.ordered=true;r.rebase=true;
+ r.msgs=r.msgs.filter(m=>m.t!=='오배열'&&m.t!=='와야 할 책');r.msgs.push({lv:'info',t:'기준 재설정',d:'이 책부터 순서를 비교합니다'});r.level=lvl(r);
+ save();renderCheck();$('scan').focus();}
+
+/* ---------- 작업 ---------- */
+function newSession(){const room=$('newRoom').value;if(!room)return alert('목록을 먼저 업로드하세요');
+ const s={id:Date.now()+'',room,name:$('newName').value||`${room} ${new Date().toLocaleString()}`,startCall:$('newStart').value.trim(),lastOk:null,alt:null,scans:[]};
+ sessions.push(s);curId=s.id;save();$('newName').value=$('newStart').value='';renderAll();showTab('check');}
+function delSession(){const s=cur();if(!s)return alert('삭제할 작업을 선택하세요');if(!confirm(`[${s.name}] 작업과 스캔 기록을 삭제할까요?`))return;
+ sessions=sessions.filter(x=>x!==s);curId=null;save();renderAll();}
+function lastEnd(room){let best=null;for(const s of sessions.filter(s=>s.room===room&&s.lastOk)){const it=items[s.lastOk];if(it&&(!best||cmpItem(it,best)>0))best=it;}return best;}
+function fillPrev(){const b=lastEnd($('newRoom').value);if(!b)return alert('이 자료실의 이전 작업 기록이 없습니다');$('newStart').value=b.call;}
+function showPrev(){const room=$('newRoom').value,b=lastEnd(room);
+ if(!b){$('prevBox').textContent='이전 작업 기록 없음';return;}
+ const sh=getShelf(room),i=sh.findIndex(x=>x.reg===b.reg);
+ $('prevBox').textContent=`이전 종료 위치: ${b.call}  →  다음 책: ${i>=0&&sh[i+1]?sh[i+1].call:'(끝)'}`;}
+
+/* ---------- 화면 ---------- */
+function showTab(t){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+ if(t==='out')renderOut();if(t==='check')$('scan').focus();}
+function renderSessions(){
+ $('sesSel').innerHTML='<option value="">-- 작업 선택 --</option>'+sessions.map(s=>`<option value="${s.id}" ${s.id===curId?'selected':''}>${esc(s.name)} | ${esc(s.room)} | ${s.scans.length}건</option>`).join('');
+ const nr=$('newRoom').value;
+ $('newRoom').innerHTML=rooms().map(r=>`<option ${r===nr?'selected':''}>${esc(r)}</option>`).join('');showPrev();}
+const msgText=r=>r.msgs.map(m=>esc(m.t+(m.d?': '+m.d:''))).join('<br>')||'정상';
+function renderCheck(){
+ const s=cur();
+ const info=s?`현재 작업 <b>${esc(s.name)}</b> · 자료실 <b>${esc(s.room)}</b> · 비교 기준(마지막 정상 위치): <b>${esc(s.lastOk&&items[s.lastOk]?items[s.lastOk].call:'첫 스캔이 시작 위치')}</b>`:'선택된 작업이 없습니다. 작업기록 메뉴에서 작업을 선택하거나 새로 만드세요. (작업 없이 바코드를 찍으면 해당 자료실 작업이 자동으로 만들어집니다)';
+ $('sesInfo').innerHTML=info;$('workInfo').innerHTML=info;
+ if(!s){['shelf','log','prevTbl','nextTbl'].forEach(k=>$(k).innerHTML='');$('prog').textContent='';
+  $('bigCur').className='';$('bigCur').textContent='바코드를 찍으면 이 자리에 크게 표시됩니다';return;}
+ const sh=getShelf(s.room),seenAll=seenSet(s.room),done=sh.filter(x=>seenAll.has(x.reg)).length;
+ const seen=new Set(s.scans.map(r=>r.reg));
+ $('prog').textContent=`배가자료 ${sh.length}권 중 ${done}권 확인 (${sh.length?(done*100/sh.length).toFixed(1):0}%)`;
+ const c=s.lastOk?sh.findIndex(x=>x.reg===s.lastOk):-1;
+ const n=s.scans.length,last=s.scans[n-1];
+ const row=(r,i)=>{const it=items[r.reg];return `<tr class="${r.level}"><td><input type="checkbox" class="cx" value="${i}"></td><td>${new Date(r.time).toLocaleTimeString()}</td><td>${esc(it?it.call:'')}</td><td>${esc(it?RG(it):r.raw||r.reg)}</td><td>${esc(it?it.title:'')}</td><td>${msgText(r)}</td></tr>`};
+ const head='<tr><th>취소</th><th>시각</th><th>청구기호</th><th>등록번호</th><th>서명</th><th>결과</th></tr>';
+ const st=Math.max(0,n-11);
+ $('prevTbl').innerHTML=head+s.scans.slice(st,Math.max(0,n-1)).map((r,k)=>row(r,st+k)).join('');
+ const b=$('bigCur');
+ if(last){const it=items[last.reg];b.className=last.level;
+  const mis=last.msgs.find(m=>m.t==='오배열');
+  const title=mis?'✖ 오배열':{ok:'✔ 정상',warn:'⚠ 확인 필요',err:'✖ 오류'}[last.level];
+  b.innerHTML=`<label style="float:right;font-size:14px"><input type="checkbox" class="cx" value="${n-1}"> 취소 선택</label>
+  <div class="head">${title}</div>
+  <div class="call">${esc(it?it.call:last.raw||last.reg)}</div>
+  <div>${esc(it?RG(it):last.raw||last.reg)}${it?' · '+esc(it.title):''}</div>
+  ${mis?`<div class="pos">${esc(mis.d)}</div>`:''}
+  ${last.msgs.filter(m=>m!==mis).map(m=>`<div style="font-size:18px">[${esc(m.t)}] ${esc(m.d)}</div>`).join('')}
+  ${!mis&&it&&it.room===s.room&&settings.okStatuses.includes(it.status)&&!isExcl(it)?`<div class="nb">서가 순서 → ${esc(nbText(it))}</div>`:''}`;}
+ else{b.className='';b.textContent='아직 스캔한 자료가 없습니다. 첫 바코드를 찍으면 그 위치부터 시작합니다.';}
+ const nx=s.lastOk?nextAfter(s.room,s.lastOk,seen,2):[];
+ $('nextTbl').innerHTML='<tr><th>#</th><th>청구기호</th><th>등록번호</th><th>서명</th></tr>'+
+  (s.lastOk?(nx.map(([i,x])=>`<tr class="next"><td>${i+1}</td><td>${esc(x.call)}</td><td>${esc(RG(x))}</td><td>${esc(x.title)}</td></tr>`).join('')||'<tr><td colspan=4>(서가 끝)</td></tr>'):'<tr><td colspan=4>첫 책을 찍으면 표시됩니다</td></tr>');
+ const from=Math.max(0,c-10),to=Math.min(sh.length,Math.max(c,0)+30);
+ $('shelf').innerHTML='<tr><th>#</th><th>청구기호</th><th>등록번호</th><th>서명</th><th>확인</th></tr>'+sh.slice(from,to).map((x,k)=>{const i=from+k;
+  return `<tr class="${i===c?'cur':''} ${seenAll.has(x.reg)?'done':''}"><td>${i+1}</td><td>${esc(x.call)}</td><td>${esc(RG(x))}</td><td>${esc(x.title)}</td><td>${seenAll.has(x.reg)?'✔':''}</td></tr>`}).join('');
+ const ls=Math.max(0,n-300);
+ $('log').innerHTML=head+s.scans.slice(ls).map((r,k)=>row(r,ls+k)).reverse().join('');}
+function renderList(){
+ const all=Object.values(items),cnt={};all.forEach(i=>cnt[i.room]=(cnt[i.room]||0)+1);
+ $('listStat').innerHTML=`전체 <b>${all.length}</b>권<br>`+Object.entries(cnt).map(([r,n])=>`${esc(r)}: ${n}`).join(' · ');
+ const odd=all.filter(i=>{const p=parseCall(i.call);return !p.ok||p.odd});
+ $('odd').innerHTML=`<tr><th>등록번호</th><th>청구기호</th><th>자료실</th></tr>`+odd.slice(0,300).map(i=>`<tr><td>${esc(RG(i))}</td><td>${esc(i.call)}</td><td>${esc(i.room)}</td></tr>`).join('')+(odd.length>300?`<tr><td colspan=3>외 ${odd.length-300}건</td></tr>`:'');}
+function renderSettings(){
+ $('setRe').value=settings.barcodeRe;$('setSound').checked=settings.sound;
+ $('setStatus').innerHTML=settings.statuses.map(x=>`<label><input type="checkbox" value="${esc(x)}" ${settings.okStatuses.includes(x)?'checked':''}> ${esc(x)}</label><br>`).join('')||'목록을 업로드하면 표시됩니다';
+ const R=rooms();
+ $('setSep').innerHTML='<tr><th>순서</th><th>별치기호</th><th>자료실</th><th>등록번호</th><th>제외처리</th></tr>'+settings.sepOrder.map((sp,i)=>{const ex=settings.excludedSeps.includes(sp);
+  return `<tr class="${ex?'excl':''}"><td>${i+1} <button onclick="mv(${i},-1)">▲</button><button onclick="mv(${i},1)">▼</button></td><td>${esc(sp)}</td><td>${
+  sp==='(없음)'?R.map(r=>`<label><input type="checkbox" class="nsr" value="${esc(r)}" ${settings.noSepRooms.includes(r)?'checked':''}>${esc(r)}</label> `).join('')
+  :`<select class="sm" data-sep="${esc(sp)}"><option value="">(미설정)</option>${R.map(r=>`<option ${settings.sepMap[sp]===r?'selected':''}>${esc(r)}</option>`).join('')}</select>`
+ }</td><td style="white-space:nowrap"><button onclick="regView(${i})">바로보기</button> <button onclick="regDown(${i})">다운로드</button></td><td style="white-space:nowrap">${ex?'<b>제외됨</b> ':''}<button onclick="exclSep(${i})">${ex?'포함':'제외'}</button></td></tr>`}).join('');}
+function readSettings(){
+ settings.barcodeRe=$('setRe').value.trim()||NEW_RE;settings.sound=$('setSound').checked;
+ if(settings.statuses.length)settings.okStatuses=[...$('setStatus').querySelectorAll('input:checked')].map(x=>x.value);
+ document.querySelectorAll('.sm').forEach(s=>{if(s.value)settings.sepMap[s.dataset.sep]=s.value;else delete settings.sepMap[s.dataset.sep]});
+ settings.noSepRooms=[...document.querySelectorAll('.nsr:checked')].map(x=>x.value);}
+function mv(i,d){readSettings();const o=settings.sepOrder,j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];renderSettings();}
+async function exclSep(i){readSettings();const sp=settings.sepOrder[i],a=settings.excludedSeps,k=a.indexOf(sp);
+ if(k<0){if(!confirm(`[${sp}] 자료를 장서점검 대상에서 제외할까요?`))return;a.push(sp);}
+ else{if(!confirm(`[${sp}] 자료를 다시 장서점검 대상에 포함할까요?`))return;a.splice(k,1);}
+ invalidate();await DB.set('settings',settings);renderAll();}
+function addSep(){readSettings();const v=$('newSep').value.trim();if(v&&!settings.sepOrder.includes(v))settings.sepOrder.push(v);$('newSep').value='';renderSettings();}
+async function saveSettings(fromUI){if(fromUI)readSettings();invalidate();await DB.set('settings',settings);renderAll();if(fromUI)alert('설정을 저장했습니다');}
+
+/* ---------- 별치기호별 등록번호 ---------- */
+function regList(i){
+ const sp=settings.sepOrder[i];let rms;
+ if(sp==='(없음)')rms=[...document.querySelectorAll('.nsr:checked')].map(x=>x.value);
+ else{const s=[...document.querySelectorAll('.sm')].find(x=>x.dataset.sep===sp);rms=s&&s.value?[s.value]:[];}
+ const list=Object.values(items).filter(it=>sepOf(it)===sp&&(!rms.length||rms.includes(it.room))).sort(cmpRoomItem);
+ const roomTxt=rms.join('+')||'전체자료실';
+ return {list,title:`${sp} / ${roomTxt}`,file:safeName(`${today()}_${sp}_${roomTxt}.txt`)};}
+function regDown(i){const r=regList(i);if(!r.list.length)return alert('해당 자료가 없습니다');
+ dl(new Blob(['\uFEFF'+r.list.map(RG).join('\r\n')],{type:'text/plain;charset=utf-8'}),r.file);}
+function regView(i){const r=regList(i);
+ $('mTitle').textContent=`${r.title} · ${r.list.length}건`;
+ $('mText').value=r.list.map(RG).join('\n')||'(해당 자료 없음)';
+ $('mDown').onclick=()=>regDown(i);$('modal').style.display='flex';}
+
+function missing(room){
+ const sh=getShelf(room),idx=new Map(sh.map((x,i)=>[x.reg,i])),cover=new Uint8Array(sh.length),seen=new Set();
+ for(const s of sessions.filter(s=>s.room===room)){let mn=Infinity,mx=-1;
+  for(const r of s.scans){seen.add(r.reg);if(r.ordered&&idx.has(r.reg)){const i=idx.get(r.reg);mn=Math.min(mn,i);mx=Math.max(mx,i);}}
+  for(let i=mn;i<=mx;i++)cover[i]=1;}
+ return sh.filter((x,i)=>cover[i]&&!seen.has(x.reg));}
+function renderOut(){const rs=[...new Set(sessions.map(s=>s.room))];let h='<tr><th>자료실</th><th>등록번호</th><th>청구기호</th><th>서명</th></tr>';
+ for(const r of rs)for(const it of missing(r))h+=`<tr><td>${esc(r)}</td><td>${esc(RG(it))}</td><td>${esc(it.call)}</td><td>${esc(it.title)}</td></tr>`;
+ $('missTbl').innerHTML=h;}
+function renderAll(){renderSessions();renderCheck();renderList();renderSettings();renderOut();}
+
+/* ---------- 목록 업로드 ---------- */
+function collectMeta(){const st=new Set(),cnt={};
+ for(const it of Object.values(items)){st.add(it.status);const sp=sepOf(it);(cnt[sp]=cnt[sp]||{})[it.room]=(cnt[sp][it.room]||0)+1;}
+ settings.statuses=[...st].filter(Boolean).sort();
+ for(const sp of Object.keys(cnt)){
+  if(!settings.sepOrder.includes(sp))sp==='(없음)'?settings.sepOrder.unshift(sp):settings.sepOrder.push(sp);
+  if(sp!=='(없음)'&&!(sp in settings.sepMap))settings.sepMap[sp]=Object.entries(cnt[sp]).sort((a,b)=>b[1]-a[1])[0][0];}}
+async function upload(files){let add=0,upd=0;
+ for(const f of files){const wb=XLSX.read(await f.arrayBuffer());
+  for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+   const h=rows.findIndex(r=>r.some(c=>String(c).trim()==='등록번호')&&r.some(c=>String(c).trim()==='청구기호'));if(h<0)continue;
+   const H=rows[h].map(c=>String(c).trim()),col=n=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
+   const ci={reg:col(['등록번호']),call:col(['청구기호']),room:col(['자료실','자료실명']),status:col(['자료상태','상태']),title:col(['서명','표제','자료명','도서명'])};
+   const g=(r,i)=>i>=0?String(r[i]??'').trim():'';
+   for(const r of rows.slice(h+1)){const regRaw=g(r,ci.reg),reg=normReg(regRaw);if(!reg)continue;
+    const row={};H.forEach((k,i)=>{row[k||'열'+(i+1)]=r[i]??''});
+    items[reg]?upd++:add++;items[reg]={reg,regRaw,call:g(r,ci.call),room:g(r,ci.room),status:g(r,ci.status),title:g(r,ci.title),row};}}}
+ collectMeta();invalidate();await DB.set('items',items);await saveSettings();
+ alert(`추가 ${add}건, 갱신 ${upd}건\n설정 탭에서 별치기호-자료실 연결을 확인하세요.`);}
+function exportSorted(){
+ const all=Object.values(items);if(!all.length)return alert('업로드된 목록이 없습니다');
+ const rowOf=(it,i)=>({정렬순서:i+1,...(it.row||{등록번호:RG(it),청구기호:it.call,자료실:it.room,자료상태:it.status,서명:it.title})});
+ const wb=XLSX.utils.book_new(),used=new Set(['전체']);
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([...all].sort(cmpRoomItem).map(rowOf)),'전체');
+ for(const r of [...new Set(all.map(i=>i.room))].sort()){
+  let n=(r||'자료실없음').replace(/[\\/?*\[\]:]/g,'_').slice(0,28);while(used.has(n))n+='_';used.add(n);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(all.filter(i=>i.room===r).sort(cmpItem).map(rowOf)),n);}
+ XLSX.writeFile(wb,`청구기호순목록_${today()}.xlsx`);}
+async function clearItems(){if(!confirm('업로드한 목록 전체를 삭제할까요? (작업 기록은 유지됩니다)'))return;
+ items={};pcache.clear();invalidate();await DB.set('items',items);renderAll();}
+
+/* ---------- 출력/백업 ---------- */
+function exportXlsx(){const wb=XLSX.utils.book_new(),log=[];
+ for(const s of sessions)for(const r of s.scans){const it=items[r.reg];
+  log.push({작업:s.name,점검자료실:s.room,시각:new Date(r.time).toLocaleString(),등록번호:it?RG(it):r.raw||r.reg,청구기호:it?.call||'',서명:it?.title||'',목록자료실:it?.room||'',자료상태:it?.status||'',결과:isMis(r)?'오배열':{ok:'정상',warn:'확인',err:'오류'}[r.level],내용:r.msgs.map(m=>m.t+': '+m.d).join(' / ')});}
+ const miss=[];for(const rm of new Set(sessions.map(s=>s.room)))for(const it of missing(rm))miss.push({자료실:rm,등록번호:RG(it),청구기호:it.call,서명:it.title,자료상태:it.status});
+ const sh=a=>XLSX.utils.json_to_sheet(a.length?a:[{안내:'해당 없음'}]);
+ XLSX.utils.book_append_sheet(wb,sh(log),'스캔기록');
+ XLSX.utils.book_append_sheet(wb,sh(log.filter(x=>x.결과!=='정상')),'오류목록');
+ XLSX.utils.book_append_sheet(wb,sh(miss),'분실의심');
+ XLSX.writeFile(wb,`장서점검결과_${today()}.xlsx`);}
+function backup(){dl(new Blob([JSON.stringify({items,settings,sessions})],{type:'application/json'}),`장서점검백업_${today()}.json`);}
+async function restore(f){if(!confirm('현재 데이터를 백업 파일로 덮어쓸까요?'))return;
+ const d=JSON.parse(await f.text());items=d.items||{};settings={...defSettings(),...d.settings};sessions=d.sessions||[];curId=null;
+ migrate();pcache.clear();invalidate();await DB.set('items',items);await DB.set('settings',settings);save();renderAll();alert('복원했습니다');}
+
+/* ---------- 데이터 초기화 ---------- */
+async function resetAll(){
+ const w=$('rsWork').checked,i=$('rsItems').checked,st=$('rsSet').checked;
+ if(!w&&!i&&!st)return alert('초기화할 항목을 선택하세요');
+ const names=[w&&'작업기록',i&&'목록',st&&'설정'].filter(Boolean).join(', ');
+ if(!confirm(`[${names}]을(를) 모두 삭제합니다.\n삭제한 내용은 되돌릴 수 없습니다.\n\n먼저 백업 파일을 저장하셨나요?`))return;
+ if(prompt('정말 초기화하려면 아래 칸에 "초기화"라고 입력하세요')!=='초기화')return alert('초기화를 취소했습니다');
+ if(w){sessions=[];curId=null;await DB.set('sessions',sessions);await DB.set('curId',curId);}
+ if(i){items={};pcache.clear();await DB.set('items',items);}
+ if(st){settings=defSettings();if(Object.keys(items).length)collectMeta();}
+ else if(i)settings.statuses=[];
+ invalidate();await DB.set('settings',settings);
+ renderAll();showTab('work');alert(`[${names}] 초기화를 완료했습니다`);}
+
+/* ---------- 초기화 ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+$('scan').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
+ const go=()=>{const v=$('scan').value;$('scan').value='';scan(v);};
+ if(e.isComposing||e.keyCode===229)$('scan').addEventListener('compositionend',()=>setTimeout(go),{once:true});else go();});
+document.addEventListener('keydown',e=>{const a=document.activeElement;
+ if(!$('check').classList.contains('on')||$('modal').style.display==='flex')return;
+ if(a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&a.type!=='checkbox')))return;
+ if(e.key.length===1||e.key==='Enter'||e.key==='Process')$('scan').focus();});
+$('sesSel').onchange=e=>{curId=e.target.value||null;save();renderCheck();};
+$('file').onchange=e=>{upload([...e.target.files]);e.target.value='';};
+$('restore').onchange=e=>{restore(e.target.files[0]);e.target.value='';};
+(async()=>{await DB.open();items=await DB.get('items')||{};settings={...defSettings(),...(await DB.get('settings')||{})};
+ sessions=await DB.get('sessions')||[];curId=await DB.get('curId')||null;
+ migrate();await DB.set('items',items);await DB.set('settings',settings);save();
+ renderAll();showTab(cur()?'check':'work');})();
+</script><a href="index.html" aria-label="사서업무 목록으로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 사서업무 목록</a>
+</body></html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 업무 매니저</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f2ee;--paper:#fffdfa;--ink:#39353d;--muted:#8d8590;--line:#e9e2e8;--accent:#8e79a8;--soft:#eee7f4;--pink:#f7e8eb;--shadow:0 8px 26px #4c3c5410}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column}
+header{width:100%;max-width:1600px;margin:0 auto;padding:14px 24px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand small{font-size:10px;letter-spacing:.16em;color:var(--muted)}.brand h1{font-size:23px;margin:4px 0 0;letter-spacing:-1px}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:11px;padding:9px 13px;background:var(--accent);color:#fff;font-weight:650;cursor:pointer}
+button.secondary{background:var(--soft);color:#61536f}button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}button.danger{background:#f8e8e9;color:#a65360}
+.carpe{background:none;color:var(--accent);font-family:"Great Vibes","Snell Roundhand","Segoe Script",cursive;font-size:38px;font-weight:400;padding:0 6px;line-height:1;transition:transform .25s}
+.carpe:hover{transform:rotate(-4deg) scale(1.06)}
+.shell{flex:1;min-height:0;width:100%;max-width:1600px;margin:0 auto;padding:0 24px 20px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px}
+aside,.panel{background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}
+aside{padding:16px;overflow:auto}
+.nav{display:grid;gap:6px;margin:10px 0 16px}.nav button{text-align:left;background:transparent;color:#655d69;font-weight:500}.nav button.active{background:var(--soft);color:#59476d}
+.rule{padding:12px;border-radius:13px;background:#faf7fb;color:#726979;font-size:11px;line-height:1.8}.rule b{color:#554760}
+main{min-width:0;min-height:0;overflow:auto}.view{display:none}.view.active{display:block}.panel{padding:18px}
+#calendarView.active{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;height:100%}
+.calpanel{display:flex;flex-direction:column;min-height:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.toolbar h2{margin:0;font-size:19px}
+.monthnav{display:flex;align-items:center;gap:7px}.monthnav strong{min-width:116px;text-align:center}
+.calendar{flex:1;min-height:0;margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--rows,5),minmax(0,1fr))}
+.dow{background:#faf7fb;text-align:center;padding:7px 3px;color:var(--muted);font-size:11px}.dow:first-child{color:#bd7880}.dow:nth-child(7){color:#7891ad}
+.day{min-width:0;min-height:0;overflow:hidden;padding:5px 6px;border-top:1px solid var(--line);border-right:1px solid var(--line);background:#fffdfa;cursor:pointer;user-select:none}
+.day:nth-child(7n){border-right:0}.day:hover{filter:brightness(.98)}
+.day.holiday{background:rgba(226,92,104,.09)}.day.other{opacity:.45}
+.day.selected{box-shadow:inset 0 0 0 2px var(--accent)}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:3px}
+.date{font-size:12px;font-weight:750;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+.day.sun .date,.day.holiday .date{color:#c46e78}.day.sat .date{color:#7891ad}
+.day.today .date{background:var(--accent);color:#fff;border-radius:50%}
+.day.cc .date,.day.cc .ev{color:inherit}.day.ul .date{text-decoration:underline}
+.star{color:#d9a400;font-size:11px;margin-right:1px}
+.daytag{font-size:9px;color:#b56d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evs{margin-top:3px;display:grid;gap:2px}
+.ev{font-size:10.5px;padding:2px 5px;border-radius:5px;background:var(--soft);color:#5d4d6e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev:hover{outline:1px solid var(--accent)}
+.ev.done{text-decoration:line-through;opacity:.5}.ul{text-decoration:underline;text-underline-offset:2px}.more{font-size:9px;color:var(--muted)}
+.key{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chip{background:#faf7fb;border-radius:11px;padding:8px;text-align:center}.chip span{font-size:10px;color:var(--muted)}.chip b{display:block;font-size:18px;margin-top:2px}
+.sidehead h2{margin:0;font-size:21px}.sidehead .hint{margin-top:3px}
+.checks{display:grid;gap:7px}.sec{font-size:12px;font-weight:700;color:#716a75;margin-top:4px}
+.check{display:flex;gap:9px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fff;font-size:13.5px;cursor:pointer;font-weight:500;color:var(--ink)}
+.check input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.check.start{background:#f5f8fc}.check.late{background:#fdf2f3}.check.done .ctext{text-decoration:line-through;color:#aaa}
+.check small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+.deco{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toggles{display:flex;gap:14px;font-size:12px;align-items:center;margin-top:8px}
+.toggles label{display:flex;gap:5px;align-items:center;font-weight:500}
+.hint{font-size:11px;color:var(--muted);line-height:1.65}
+.list{display:grid;gap:9px;margin-top:13px}
+.taskcard{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.taskcard input{width:16px;height:16px;margin-top:3px;accent-color:var(--accent)}.taskcard .info{flex:1;min-width:0}
+.taskcard .name{font-weight:650;font-size:13px}.taskcard .meta{font-size:10px;color:var(--muted);margin-top:4px}.taskcard.done .name{text-decoration:line-through;color:#aaa}
+.pill{display:inline-block;padding:3px 6px;border-radius:20px;background:var(--soft);font-size:9px;color:#695b77;margin-left:4px}
+form{display:grid;gap:11px}.field{display:grid;gap:5px}label{font-size:11px;font-weight:650;color:#716a75}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;color:var(--ink)}input[type=checkbox]{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.weekselect{margin-top:13px}.holidaylist{display:grid;gap:7px;margin-top:10px}
+.exportbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px;border-radius:12px;background:#faf7fb}.exportbar input{width:auto}
+dialog{border:0;border-radius:18px;padding:22px;width:min(540px,92vw);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #3a304440}
+dialog::backdrop{background:#3a30442e}
+.toast{position:fixed;right:24px;bottom:24px;max-width:340px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.5;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:none}
+@media(max-width:900px){body{display:block;height:auto}.shell{display:block;padding:0 3vw 25px}aside{margin-bottom:14px}.nav{grid-template-columns:repeat(2,1fr)}main{overflow:visible}#calendarView.active{grid-template-columns:1fr;height:auto}.calendar{height:560px;flex:none}.grid2{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand"><small>PERSONAL WORK MANAGER</small><h1>나의 업무 매니저 ✿</h1></div><button id="todayBtn" class="carpe" title="오늘로 이동">Carpe Diem</button></header>
+<div class="shell">
+<aside><b>메뉴</b><nav class="nav">
+<button class="active" data-view="calendarView">▦ 일정</button>
+<button data-view="listView">☷ 전체 업무 목록</button>
+<button data-view="workView">⚙ 근무일·휴일 설정</button>
+<button data-view="styleView">✿ 꾸미기</button></nav>
+<div class="rule"><b>사용 방법</b><br>날짜 클릭 → 오른쪽에 상세<br>빈 곳 더블클릭 → 업무 등록<br>업무 더블클릭 → 업무 수정</div>
+<div class="rule" style="margin-top:10px"><b>근무 규칙</b><br>월~금 기본 근무<br>첫째·셋째 월요일 휴관<br>기준 주말부터 4주마다 토·일 근무<br><b>공휴일은 항상 휴일 우선</b></div>
+<div class="rule" style="margin-top:10px"><b>저장 방식</b><br>변경 내용은 브라우저에 자동 저장됩니다. 다른 PC로 옮기거나 보관할 때 파일 백업을 이용하세요.</div>
+<div style="display:grid;gap:7px;margin-top:10px"><button id="saveDataFile">업무 파일 백업</button><label class="ghost" style="padding:9px 13px;border:1px solid var(--line);border-radius:11px;text-align:center;cursor:pointer">업무 파일 불러오기<input type="file" id="loadDataFile" accept="application/json,.json" hidden></label><button class="danger" id="resetAll">초기화</button><span id="fileStatus" class="hint">아직 파일을 불러오지 않았습니다.</span></div></aside>
+<main>
+<section id="calendarView" class="view active">
+ <div class="panel calpanel">
+  <div class="toolbar"><h2>일정</h2><div class="monthnav"><button class="secondary" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="secondary" id="nextMonth">›</button></div></div>
+  <div class="calendar" id="calendar"></div>
+  <div class="key"><span>클릭: 오른쪽에 상세 보기</span><span>빈 곳 더블클릭: 업무 등록</span><span>업무 더블클릭: 수정</span><span>🔴 휴일</span><span>★ 중요 표시</span></div>
+ </div>
+ <div class="panel side">
+  <div class="chips"><div class="chip"><span>오늘 할 일</span><b id="todayTasks">0</b></div><div class="chip"><span>오늘 미완료</span><b id="todayOpen">0</b></div><div class="chip"><span>기한 초과</span><b id="late">0</b></div></div>
+  <div class="sidehead"><h2 id="sideTitle"></h2><div class="hint" id="sideSub"></div></div>
+  <div id="sideList" class="checks"></div>
+  <button class="secondary" id="sideAdd">＋ 이 날짜에 업무 등록</button>
+  <div><div class="sec">이 날짜 꾸미기</div>
+   <div class="deco" style="margin-top:7px">
+    <div class="field"><label>배경색</label><select id="dsBg"><option value="">없음</option><option value="#fff4c2">노랑</option><option value="#fde2e6">분홍</option><option value="#dfeefc">하늘</option><option value="#e1f3e5">초록</option><option value="#ece3f7">보라</option><option value="#ffe7d1">주황</option></select></div>
+    <div class="field"><label>글자색</label><select id="dsColor"><option value="">기본</option><option value="#c0392b">빨강</option><option value="#2563a8">파랑</option><option value="#2e7d4f">초록</option><option value="#d9730d">주황</option><option value="#7b4fa8">보라</option><option value="#222222">검정</option></select></div>
+   </div>
+   <div class="toggles"><label><input type="checkbox" id="dsUl">밑줄</label><label><input type="checkbox" id="dsStar">★ 별표</label></div>
+  </div>
+ </div>
+</section>
+<section id="listView" class="view panel">
+ <div class="toolbar"><h2>전체 업무 목록 <span class="hint">(마감일순)</span></h2><select id="filter" style="width:auto"><option value="all">전체</option><option value="open">미완료</option><option value="done">완료</option><option value="late">기한 초과</option></select></div>
+ <div class="exportbar"><label>기간(마감일)</label><input type="date" id="fromDate"> ~ <input type="date" id="toDate"><button class="secondary" id="thisMonth">이번 달</button><button class="ghost" id="clearRange">전체 기간</button><button id="exportBtn">엑셀로 내보내기</button></div>
+ <div id="allTasks" class="list"></div>
+</section>
+<section id="workView" class="view panel"><h2 style="margin-top:0">근무일 및 휴일 설정</h2><p class="hint">기준 주말의 주차를 선택하면 해당 토·일을 시작으로 4주(28일)마다 근무 주말이 반복됩니다. 공휴일은 항상 휴일 우선입니다.</p>
+<div class="toolbar"><button class="secondary" id="workPrev">‹</button><b id="workMonth"></b><button class="secondary" id="workNext">›</button></div>
+<div class="field weekselect"><label>4주 주기 기준 주말 선택</label><select id="weekSelect"></select></div><div id="weekInfo" class="rule" style="margin-top:10px"></div>
+<h3 style="font-size:15px;margin-top:22px">개별 날짜 예외 설정</h3>
+<div class="grid2"><div class="field"><label>변경할 날짜</label><input id="overrideDate" type="date"></div><div class="field"><label>해당 날짜 상태</label><select id="overrideType"><option value="work">근무일로 지정</option><option value="off">휴일로 지정</option></select></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="addOverride">예외 적용</button><button class="secondary" id="clearOverride">선택 날짜 예외 해제</button></div>
+<div id="overrideList" class="holidaylist"></div>
+<h3 style="font-size:15px;margin-top:22px">공휴일 관리</h3>
+<div class="grid2"><div class="field"><label>날짜</label><input id="holidayDate" type="date"></div><div class="field"><label>공휴일 이름</label><input id="holidayName" placeholder="예: 설날"></div></div><button id="addHoliday" style="margin-top:9px">공휴일 추가</button><div id="holidayList" class="holidaylist"></div></section>
+<section id="styleView" class="view panel"><h2 style="margin-top:0">꾸미기</h2><div class="grid2"><div class="field"><label>글자 크기</label><input id="fontSize" type="range" min="13" max="19" value="15"></div><div class="field"><label>글자 색상</label><input id="fontColor" type="color" value="#39353d"></div><div class="field"><label>배경 색상</label><input id="bgColor" type="color" value="#f5f2ee"></div><div class="field"><label>포인트 색상</label><input id="accentColor" type="color" value="#8e79a8"></div></div><div style="margin-top:17px"><label>테마</label><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><button class="secondary" data-theme="lavender">라벤더</button><button class="secondary" data-theme="rose">로즈</button><button class="secondary" data-theme="mint">민트</button><button class="secondary" data-theme="cream">크림</button></div></div></section>
+</main></div>
+
+<dialog id="taskDialog"><h2 id="dlgTitle" style="margin:0 0 14px;font-size:19px">업무 등록</h2><form id="taskForm">
+<div class="field"><label>업무명 *</label><input id="name" required placeholder="예: 월간 실적 보고서 작성"></div>
+<div class="field"><label>메모</label><textarea id="desc" rows="2"></textarea></div>
+<div class="grid2">
+<div class="field"><label>마감일 *</label><input id="due" type="date" required></div>
+<div class="field"><label>소요 기간 (근무일)</label><input id="duration" type="number" min="1" value="1" required></div>
+<div class="field"><label>반복 주기</label><select id="repeat"><option value="none">반복 없음 (수시 업무)</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매월</option><option value="quarterly">분기별</option><option value="halfyear">반기별</option><option value="yearly">매년</option></select></div>
+<div class="field"><label>휴일과 겹칠 때</label><select id="move"><option value="next">다음 근무일로 이동</option><option value="previous">이전 근무일로 이동</option><option value="keep">원래 날짜 유지</option></select></div>
+<div class="field"><label>우선순위</label><select id="priority"><option>보통</option><option>높음</option><option>낮음</option></select></div>
+<div class="field"><label>글자색</label><select id="tColor"><option value="">기본</option><option value="#c0392b">빨강</option><option value="#2563a8">파랑</option><option value="#2e7d4f">초록</option><option value="#d9730d">주황</option><option value="#7b4fa8">보라</option></select></div>
+</div>
+<div class="toggles"><label><input type="checkbox" id="tStar">★ 중요(별표)</label><label><input type="checkbox" id="tUl">밑줄</label></div>
+<p class="hint" style="margin:0">시작일은 마감일과 소요 기간으로 근무일을 역산해 계산되며, 달력에는 표시되지 않고 오른쪽 알림에만 나타납니다. 반복 업무의 마감일은 첫 회차 기준이며, 수정 시 모든 회차에 반영됩니다.</p>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="ghost" id="cancelTask">취소</button><button type="submit" id="submitTask">업무 저장</button></div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dt=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{let x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+const firstMon=(y,m)=>1+((8-new Date(y,m,1).getDay())%7);
+let month=new Date(today.getFullYear(),today.getMonth(),1), selected=fmt(today), workMonth=new Date(today.getFullYear(),today.getMonth(),1), editId=null;
+let templates=[], completions={}, weekendAnchor='', holidayMap={}, dayOverrides={}, dayStyles={};
+function weekStart(d){let x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x}
+function isWorkday(d){
+ let k=fmt(d);
+ if(holidayMap[k]) return false;
+ if(dayOverrides[k]) return dayOverrides[k]==='work';
+ let wd=d.getDay();
+ if(wd===0||wd===6){if(!weekendAnchor)return false;let sat=wd===6?d:addDays(d,-1),diff=Math.round((sat-dt(weekendAnchor))/86400000);return diff>=0&&diff%28===0}
+ if(wd===1){let f=firstMon(d.getFullYear(),d.getMonth());if(d.getDate()===f||d.getDate()===f+14)return false}
+ return true;
+}
+function shiftWorkday(d,dir){let x=new Date(d),n=0;while(!isWorkday(x)&&n++<370)x=addDays(x,dir);return x}
+function subtractWorkdays(d,count){let x=new Date(d),n=1;while(n<count){x=addDays(x,-1);if(isWorkday(x))n++}return x}
+function occurrenceDue(t,i){let b=dt(t.due),r=t.repeat,d;
+ if(r==='daily'){d=new Date(b);let n=0;while(n<i){d=addDays(d,1);if(isWorkday(d))n++}}
+ else if(r==='weekly')d=addDays(b,i*7);
+ else if(r==='monthly')d=new Date(b.getFullYear(),b.getMonth()+i,b.getDate());
+ else if(r==='quarterly')d=new Date(b.getFullYear(),b.getMonth()+i*3,b.getDate());
+ else if(r==='halfyear')d=new Date(b.getFullYear(),b.getMonth()+i*6,b.getDate());
+ else if(r==='yearly')d=new Date(b.getFullYear()+i,b.getMonth(),b.getDate());
+ else d=b;
+ if(r!=='daily'&&t.move!=='keep')d=shiftWorkday(d,t.move==='previous'?-1:1);return d}
+function occurrenceStart(t,due){return subtractWorkdays(due,Math.max(1,Number(t.duration)||1))}
+function instancesBetween(from,to){let out=[];for(let t of templates){
+ if(t.repeat==='none'){let d=dt(t.due),s=occurrenceStart(t,d);if(s<=to&&d>=from)out.push(makeInstance(t,0,s,d));continue}
+ for(let idx=0;idx<=500;idx++){let due=occurrenceDue(t,idx);if(due>to&&idx>0)break;let s=occurrenceStart(t,due);if(due>=from&&s<=to)out.push(makeInstance(t,idx,s,due))}
+}return out}
+function makeInstance(t,i,s,d){let id=t.id+'#'+i,c=completions[id];return {...t,instanceId:id,index:i,start:fmt(s),due:fmt(d),done:!!c,doneAt:typeof c==='string'?c:''}}
+function allInstances(){return instancesBetween(new Date(today.getFullYear()-1,0,1),new Date(today.getFullYear()+3,11,31))}
+function save(){localStorage.setItem('wm_data',JSON.stringify(currentData()));render()}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const repeatName={none:'수시',daily:'매일',weekly:'매주',monthly:'매월',quarterly:'분기',halfyear:'반기',yearly:'매년'};
+function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3500)}
+function setDone(id,v){if(v)completions[id]=fmt(new Date());else delete completions[id];save()}
+function nameHTML(t){return `${t.star?'<span class="star">★</span>':''}<span class="${t.underline?'ul':''}" style="${t.color?'color:'+t.color:''}">${esc(t.name)}</span>`}
+
+function renderCalendar(){
+ let y=month.getFullYear(),m=month.getMonth();$('monthTitle').textContent=`${y}년 ${m+1}월`;
+ let start=weekStart(new Date(y,m,1)),last=new Date(y,m+1,0),rows=Math.ceil((Math.round((last-start)/864e5)+1)/7);
+ let inst=instancesBetween(start,addDays(start,rows*7)),tk=fmt(today);
+ let html=['일','월','화','수','목','금','토'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<rows*7;i++){
+  let d=addDays(start,i),k=fmt(d),wd=d.getDay(),hol=holidayMap[k],work=isWorkday(d),st=dayStyles[k]||{},ev=inst.filter(t=>t.due===k),cls=['day'];
+  if(d.getMonth()!==m)cls.push('other');if(k===tk)cls.push('today');if(!work)cls.push('holiday');if(wd===0)cls.push('sun');if(wd===6)cls.push('sat');if(k===selected)cls.push('selected');if(st.color)cls.push('cc');if(st.underline)cls.push('ul');
+  let tag=hol||(!work?'휴일':(wd===0||wd===6?'근무':''));
+  let css=(st.bg?`background:${st.bg};`:'')+(st.color?`color:${st.color};`:'');
+  html+=`<div class="${cls.join(' ')}" data-date="${k}" style="${css}"><div class="dayhead"><span>${st.star?'<span class="star">★</span>':''}<span class="date">${d.getDate()}</span></span><span class="daytag">${esc(tag)}</span></div><div class="evs">${ev.slice(0,3).map(t=>`<div class="ev ${t.done?'done':''}" data-id="${esc(t.id)}" title="${esc(t.name)} (더블클릭: 수정)">${nameHTML(t)}</div>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3}개</div>`:''}</div></div>`;
+ }
+ $('calendar').style.setProperty('--rows',rows);$('calendar').innerHTML=html;
+}
+function checkHTML(t,label,cls){return `<label class="check ${cls} ${t.done?'done':''}"><input type="checkbox" data-check="${esc(t.instanceId)}" ${t.done?'checked':''}><span class="ctext">${nameHTML(t)}(${label})${t.desc?`<small>${esc(t.desc)}</small>`:''}</span></label>`}
+function renderSide(){
+ let d=dt(selected),k=selected,tk=fmt(today),isT=k===tk;
+ $('sideTitle').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
+ $('sideSub').textContent=(isT?'오늘 · ':'')+(holidayMap[k]||(isWorkday(d)?'근무일':'휴일'));
+ let items=[];instancesBetween(d,d).forEach(t=>{if(t.due===k)items.push(checkHTML(t,'마감',''));else if(t.start===k)items.push(checkHTML(t,'시작','start'))});
+ let html=items.length?`<div class="sec">${isT?'오늘 할 일 · 알림':'이 날의 업무'}</div>`+items.join(''):'<div class="hint" style="padding:14px 4px">등록된 업무가 없습니다.<br>달력의 날짜를 더블클릭해 업무를 등록하세요.</div>';
+ if(isT){let late=allInstances().filter(t=>!t.done&&t.due<tk).sort((a,b)=>a.due.localeCompare(b.due));if(late.length)html+='<div class="sec">⚠ 기한 초과</div>'+late.map(t=>checkHTML(t,'마감 '+t.due.slice(5).replace('-','/'),'late')).join('')}
+ $('sideList').innerHTML=html;
+ let st=dayStyles[k]||{};$('dsBg').value=st.bg||'';$('dsColor').value=st.color||'';$('dsUl').checked=!!st.underline;$('dsStar').checked=!!st.star;
+}
+function renderStats(){let a=allInstances(),tk=fmt(today),todays=a.filter(t=>t.start<=tk&&t.due>=tk);
+ $('todayTasks').textContent=todays.length;$('todayOpen').textContent=todays.filter(t=>!t.done).length;$('late').textContent=a.filter(t=>!t.done&&t.due<tk).length}
+function listData(){let f=$('filter').value,from=$('fromDate').value,to=$('toDate').value,tk=fmt(today);
+ let a=(from&&to)?instancesBetween(dt(from),dt(to)):allInstances();
+ return a.filter(t=>(!from||t.due>=from)&&(!to||t.due<=to)&&(f==='all'||f==='open'&&!t.done||f==='done'&&t.done||f==='late'&&!t.done&&t.due<tk)).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name))}
+function renderList(){let arr=listData();
+ $('allTasks').innerHTML=arr.length?arr.map(t=>`<div class="taskcard ${t.done?'done':''}"><input type="checkbox" data-check="${esc(t.instanceId)}" ${t.done?'checked':''}><div class="info"><div class="name">${nameHTML(t)} <span class="pill">${repeatName[t.repeat]}</span></div><div class="meta">마감 ${t.due} · 시작 ${t.start} · ${t.duration}근무일 · ${t.priority}${t.doneAt?' · 완료 '+t.doneAt:''}</div>${t.desc?`<div class="meta">${esc(t.desc)}</div>`:''}</div><button class="ghost" data-remove="${esc(t.id)}" style="padding:5px 8px;font-size:10px">삭제</button></div>`).join(''):'<div class="hint" style="padding:20px;text-align:center">표시할 업무가 없습니다.</div>'}
+function renderWork(){
+ let y=workMonth.getFullYear(),m=workMonth.getMonth(),mk=mkey(workMonth);$('workMonth').textContent=`${y}년 ${m+1}월`;
+ let first=weekStart(new Date(y,m,1)),last=new Date(y,m+1,0),opts=[];
+ for(let d=new Date(first);d<=last;d=addDays(d,7)){let sat=addDays(d,6),sun=addDays(sat,1);if(sat.getMonth()===m||sun.getMonth()===m){let w=Math.floor((sat.getDate()-1)/7)+1;opts.push({v:fmt(sat),label:`${w}주차 기준 (${sat.getMonth()+1}/${sat.getDate()} 토 ~ ${sun.getMonth()+1}/${sun.getDate()} 일)`})}}
+ $('weekSelect').innerHTML='<option value="">기준 주말 선택 안 함</option>'+opts.map(o=>`<option value="${o.v}">${o.label}</option>`).join('');
+ $('weekSelect').value=opts.some(o=>o.v===weekendAnchor)?weekendAnchor:'';
+ $('weekInfo').textContent=weekendAnchor?`기준 주말 ${weekendAnchor}부터 28일마다 토·일이 근무일입니다.`:'4주 주기의 기준 주말이 설정되지 않았습니다.';
+ let hol=Object.entries(holidayMap).filter(([k])=>k.startsWith(mk)).sort();
+ $('holidayList').innerHTML=hol.length?hol.map(([k,n])=>`<div class="taskcard"><div class="info"><b>${k}</b> · ${esc(n)}</div><button class="danger" data-hdel="${k}">삭제</button></div>`).join(''):'<div class="hint">등록된 공휴일이 없습니다.</div>';
+ $('holidayList').querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{delete holidayMap[b.dataset.hdel];save();toast(`${b.dataset.hdel} 공휴일을 삭제했습니다.`)});
+ let ov=Object.entries(dayOverrides).filter(([k])=>k.startsWith(mk)).sort();
+ $('overrideList').innerHTML=ov.length?ov.map(([k,v])=>`<div class="taskcard"><div class="info"><b>${k}</b> · ${v==='work'?'근무일':'휴일'}</div><button class="danger" data-odel="${k}">해제</button></div>`).join(''):'<div class="hint">이번 달에 지정된 예외가 없습니다.</div>';
+ $('overrideList').querySelectorAll('[data-odel]').forEach(b=>b.onclick=()=>{delete dayOverrides[b.dataset.odel];save();toast(`✓ ${b.dataset.odel} 예외를 해제했습니다.`)});
+}
+function render(){renderCalendar();renderSide();renderStats();renderList();renderWork()}
+
+/* 이벤트 */
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(b.dataset.view).classList.add('active')});
+document.addEventListener('change',e=>{let c=e.target.closest('[data-check]');if(c)setDone(c.dataset.check,c.checked)});
+$('allTasks').onclick=e=>{let b=e.target.closest('[data-remove]');if(!b)return;if(confirm('이 업무의 반복 규칙과 모든 회차를 삭제할까요?')){let id=b.dataset.remove;templates=templates.filter(t=>t.id!==id);Object.keys(completions).forEach(k=>{if(k.startsWith(id+'#'))delete completions[k]});save()}};
+$('calendar').onclick=e=>{let c=e.target.closest('.day');if(!c)return;selected=c.dataset.date;$('calendar').querySelectorAll('.day.selected').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');renderSide()};
+$('calendar').ondblclick=e=>{let ev=e.target.closest('.ev');if(ev)return openModal(null,ev.dataset.id);let c=e.target.closest('.day');if(c)openModal(c.dataset.date)};
+$('todayBtn').onclick=()=>{month=new Date(today.getFullYear(),today.getMonth(),1);selected=fmt(today);document.querySelector('[data-view="calendarView"]').click();renderCalendar();renderSide()};
+$('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
+$('sideAdd').onclick=()=>openModal(selected);
+function updDay(){let s={bg:$('dsBg').value,color:$('dsColor').value,underline:$('dsUl').checked,star:$('dsStar').checked};if(!s.bg&&!s.color&&!s.underline&&!s.star)delete dayStyles[selected];else dayStyles[selected]=s;save()}
+['dsBg','dsColor','dsUl','dsStar'].forEach(id=>$(id).addEventListener('change',updDay));
+function openModal(k,id){
+ editId=id||null;$('taskForm').reset();
+ if(editId){let t=templates.find(x=>x.id===editId);if(!t)return;
+  $('dlgTitle').textContent='업무 수정';$('submitTask').textContent='수정 저장';
+  $('name').value=t.name;$('desc').value=t.desc||'';$('due').value=t.due;$('duration').value=t.duration||1;$('repeat').value=t.repeat||'none';$('move').value=t.move||'next';$('priority').value=t.priority||'보통';$('tColor').value=t.color||'';$('tStar').checked=!!t.star;$('tUl').checked=!!t.underline;
+ }else{$('dlgTitle').textContent='업무 등록';$('submitTask').textContent='업무 저장';$('duration').value=1;$('due').value=k}
+ $('taskDialog').showModal();$('name').focus()}
+$('cancelTask').onclick=()=>$('taskDialog').close();
+$('taskForm').onsubmit=e=>{e.preventDefault();let d=$('due').value;if(!d)return alert('마감일을 입력해 주세요.');
+ let data={name:$('name').value.trim(),desc:$('desc').value,due:d,duration:+$('duration').value,repeat:$('repeat').value,move:$('move').value,priority:$('priority').value,color:$('tColor').value,star:$('tStar').checked,underline:$('tUl').checked};
+ if(editId){Object.assign(templates.find(x=>x.id===editId),data)}else templates.push({id:Date.now().toString(),...data});
+ $('taskDialog').close();save();toast(`'${data.name}' 업무를 ${editId?'수정':'등록'}했습니다.`);editId=null};
+$('filter').onchange=renderList;$('fromDate').onchange=renderList;$('toDate').onchange=renderList;
+$('thisMonth').onclick=()=>{$('fromDate').value=fmt(new Date(today.getFullYear(),today.getMonth(),1));$('toDate').value=fmt(new Date(today.getFullYear(),today.getMonth()+1,0));renderList()};
+$('clearRange').onclick=()=>{$('fromDate').value='';$('toDate').value='';renderList()};
+$('exportBtn').onclick=()=>{let arr=listData();if(!arr.length)return alert('내보낼 업무가 없습니다.');let tk=fmt(today);
+ let head=['마감일','시작일','업무명','반복','소요(근무일)','우선순위','중요','상태','완료일','메모'];
+ let rows=arr.map(t=>[t.due,t.start,t.name,repeatName[t.repeat],t.duration,t.priority,t.star?'★':'',t.done?'완료':(t.due<tk?'기한 초과':'미완료'),t.doneAt,t.desc||'']);
+ let csv='\ufeff'+[head,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+ let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download=`업무목록_${$('fromDate').value||'전체'}~${$('toDate').value||'전체'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('workPrev').onclick=()=>{workMonth.setMonth(workMonth.getMonth()-1);renderWork()};$('workNext').onclick=()=>{workMonth.setMonth(workMonth.getMonth()+1);renderWork()};
+$('weekSelect').onchange=()=>{weekendAnchor=$('weekSelect').value;save();toast(weekendAnchor?`✓ 기준 주말을 ${weekendAnchor}로 설정했습니다.`:'기준 주말 설정을 해제했습니다.')};
+$('addOverride').onclick=()=>{let d=$('overrideDate').value,v=$('overrideType').value;if(!d)return alert('변경할 날짜를 선택해 주세요.');dayOverrides[d]=v;save();toast(`✓ ${d} 날짜를 ${v==='work'?'근무일':'휴일'}로 적용했습니다.`)};
+$('clearOverride').onclick=()=>{let d=$('overrideDate').value;if(!d)return alert('예외를 해제할 날짜를 선택해 주세요.');if(!dayOverrides[d])return toast(`${d} 날짜에는 지정된 예외가 없습니다.`);delete dayOverrides[d];save();toast(`✓ ${d} 예외를 해제했습니다.`)};
+$('addHoliday').onclick=()=>{let d=$('holidayDate').value,n=$('holidayName').value.trim();if(!d||!n)return alert('날짜와 공휴일 이름을 입력해 주세요.');holidayMap[d]=n;$('holidayDate').value='';$('holidayName').value='';save();toast(`✓ ${d} '${n}' 공휴일을 추가했습니다.`)};
+function styleApply(){let r=document.documentElement.style;r.setProperty('--bg',$('bgColor').value);r.setProperty('--ink',$('fontColor').value);r.setProperty('--accent',$('accentColor').value);document.body.style.fontSize=$('fontSize').value+'px';localStorage.setItem('wd_style',JSON.stringify({bg:$('bgColor').value,ink:$('fontColor').value,accent:$('accentColor').value,size:$('fontSize').value}))}
+['fontSize','fontColor','bgColor','accentColor'].forEach(id=>$(id).oninput=styleApply);
+document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{let t={lavender:['#f5f2ee','#39353d','#8e79a8'],rose:['#fbf1f2','#493b40','#c17f91'],mint:['#eff5f0','#35443c','#719783'],cream:['#f7f2e6','#494237','#b08e59']}[b.dataset.theme];[$('bgColor').value,$('fontColor').value,$('accentColor').value]=t;styleApply()});
+let sty=JSON.parse(localStorage.getItem('wd_style')||'null');if(sty){$('bgColor').value=sty.bg;$('fontColor').value=sty.ink;$('accentColor').value=sty.accent;$('fontSize').value=sty.size;styleApply()}
+function currentData(){return {format:'my-work-diary',version:4,templates,completions,weekendAnchor,holidayMap,dayOverrides,dayStyles}}
+$('saveDataFile').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(currentData(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`my-work-manager-backup_${fmt(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('fileStatus').textContent='업무 파일을 백업했습니다.';toast('✓ 업무 파일을 백업했습니다.')};
+$('resetAll').onclick=()=>{if(!confirm('모든 업무와 설정을 삭제하고 초기 상태로 되돌릴까요?\n백업하지 않은 내용은 복구할 수 없습니다.'))return;
+ templates=[];completions={};weekendAnchor='';holidayMap={};dayOverrides={};dayStyles={};
+ selected=fmt(today);month=new Date(today.getFullYear(),today.getMonth(),1);
+ $('fileStatus').textContent='초기화되었습니다.';save();toast('✓ 초기화가 완료되었습니다.')};
+$('loadDataFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
+ try{let d=JSON.parse(await f.text());if(!d||!Array.isArray(d.templates))throw 0;
+  templates=d.templates;completions=d.completions||{};weekendAnchor=d.weekendAnchor||(Object.values(d.weekendMap||{}).find(Boolean)||'');
+  holidayMap=d.holidayMap||{};dayOverrides=d.dayOverrides||{};dayStyles=d.dayStyles||{};
+  $('fileStatus').textContent=`불러온 파일: ${f.name}`;save();
+  let tk=fmt(today),starts=instancesBetween(today,today).filter(t=>t.start===tk&&t.due!==tk&&!t.done);
+  toast(starts.length?`🔔 오늘 시작할 업무: ${starts.map(t=>t.name).join(', ')}`:'업무 파일을 불러왔습니다.');
+ }catch(err){alert('올바른 업무 파일이 아닙니다.')}
+ e.target.value=''};
+let saved=JSON.parse(localStorage.getItem('wm_data')||'null');
+if(saved&&Array.isArray(saved.templates)){templates=saved.templates;completions=saved.completions||{};weekendAnchor=saved.weekendAnchor||'';holidayMap=saved.holidayMap||{};dayOverrides=saved.dayOverrides||{};dayStyles=saved.dayStyles||{};$('fileStatus').textContent='자동 저장된 데이터를 불러왔습니다.'}
+render();
+</script><a href="index.html" aria-label="사서업무 목록으로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 사서업무 목록</a>
+</body></html>
