@@ -92,7 +92,7 @@
         }
         table.form-table { border-collapse:collapse; table-layout:fixed; width:100%; height:260mm; font-size:9.4pt; }
         table.form-table th, table.form-table td { padding:7px 5px; line-height:1.4; overflow-wrap:anywhere; }
-        table.form-table .identity-row th, table.form-table .identity-row td { height:15.9mm; }
+        table.form-table .identity-row th, table.form-table .identity-row td { height:9mm; }
         table.form-table tr:nth-child(2) th, table.form-table tr:nth-child(2) td,
         table.form-table tr:nth-child(3) th, table.form-table tr:nth-child(3) td { height:10.3mm; }
         table.form-table tr:nth-child(4) th, table.form-table tr:nth-child(4) td,
@@ -173,6 +173,13 @@
         }
 
         @media print {
+            body:has(#section-group:not(.hidden)) #section-single,
+            body:has(#section-group:not(.hidden)) #section-settings,
+            body:has(#section-single:not(.hidden)) #section-group,
+            body:has(#section-single:not(.hidden)) #section-settings,
+            section.hidden { display:none !important; }
+            #section-group > :not(#groupFormsContainer) { display:none !important; }
+            #groupFormsContainer > .official-form-wrapper + .official-form-wrapper { break-before:page; }
             @page {
                 size: A4 portrait;
                 margin: 8mm;
@@ -209,6 +216,17 @@
             table.form-table th, table.form-table td { padding:6px 4px !important; }
             .official-title-main { margin-bottom:6px !important; }
         }
+    /* 내용에 맞춘 행 높이 및 남는 공간의 균등 배분 */
+    table.form-table.adaptive-rows { height:auto !important; }
+    table.form-table.adaptive-rows tr > th,
+    table.form-table.adaptive-rows tr > td { height:auto !important; min-height:0 !important; }
+    table.form-table.adaptive-rows .identity-row > th,
+    table.form-table.adaptive-rows .identity-row > td { padding:1.4em 4px !important; line-height:1.4 !important; }
+    table.form-table.adaptive-rows.multi-identity .identity-row > th,
+    table.form-table.adaptive-rows.multi-identity .identity-row > td { padding-block:1.4em !important; }
+    table.form-table.adaptive-rows .footer-block-row td { height:var(--footer-height) !important; box-sizing:border-box; }
+    .personal-expense-row td,.personal-expense-row th{font-size:8pt;line-height:1.3;padding:3px 4px!important;}
+    .personal-expense-row td.money{white-space:nowrap;}
     .route-menu summary{list-style:none}.route-menu summary::-webkit-details-marker{display:none}.route-preview{line-height:1.6;overflow-wrap:anywhere}
 </style>
 <style id="shared-shell-design">
@@ -1344,12 +1362,12 @@
         function buildAllowanceRemark(unit, days, amount, people = 1) {
             const d = Math.max(0, Number(days) || 0);
             const count = Math.max(1, Number(people) || 1);
-            if (d < 2) return '';
+            if (d < 2 && count === 1) return '';
             const base = Math.round((Number(unit) || 0) * d * count);
             const actual = Math.floor(Number(amount) || 0);
-            const head = `${fmt(unit)}원 × ${d}일${count > 1 ? ` × ${count}명` : ''}`;
+            const head = `${fmt(unit)}원${d > 1 ? ` × ${d}일` : ''}${count > 1 ? ` X ${count}명` : ''}`;
             const deduction = Math.max(0, base - actual);
-            return deduction > 0 ? `${head} - 공제 ${fmt(deduction)}원 = ${fmt(actual)}원` : `${head} = ${fmt(actual)}원`;
+            return deduction > 0 ? `${head} - 공제 ${fmt(deduction)}원 = ${fmt(actual)}원` : (count > 1 && d === 1 ? head : `${head} = ${fmt(actual)}원`);
         }
 
         function calcCarFare(km, price, eff, toll) {
@@ -1367,6 +1385,13 @@
             return { y, m, d };
         }
 
+        function formatTripDate(dateStr) {
+            if (!dateStr) return '';
+            const { y, m, d } = formatDateParts(dateStr);
+            const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(Number(y), Number(m) - 1, Number(d))).getUTCDay()];
+            return `${y}년 ${m}월 ${d}일 (${weekday})`;
+        }
+
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -1381,7 +1406,6 @@
 
         function buildOfficialFormHTML(data, isPageBreak = false) {
             const st = formatDateParts(data.startDate);
-            const en = formatDateParts(data.endDate);
             const issue = formatDateParts(new Date().toLocaleDateString('sv-SE'));
             const fareRows = [...(data.fareRows || [{
                 date: st.m && st.d ? `${st.m}.${st.d}` : '',
@@ -1394,10 +1418,19 @@
             const otherFareItems = (data.otherFareItems || []).filter(x => Number(x.amount) > 0);
             const otherFareTotal = otherFareItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
             if (otherFareTotal > 0) fareRows.push({ isOtherFare: true, date: '기타운임', amount: otherFareTotal, breakdown: otherFareItems.map(x => `${x.label} ${fmt(x.amount)}원`).join(' + ') });
+            if (!fareRows.length) fareRows.push({date:'',transport:'',origin:'',dest:'',grade:'',amount:0});
+            const personal = data.personalExpenses || [];
+            const personalHtml = personal.map(({member,exp}, i) => `<tr class="personal-expense-row">
+                ${i === 0 ? `<th rowspan="${personal.length}">개인별 신청액</th>` : ''}
+                <td class="editable-cell" contenteditable="true">${escapeHtml(member.name || '(성명 미입력)')}</td>
+                <td colspan="4" class="editable-cell" contenteditable="true">일비 ${fmt(exp.dailyAmount)}원 + 식비 ${fmt(exp.mealAmount)}원 + 숙박비 ${fmt(exp.lodgingPayable)}원 + 운임비 ${fmt(exp.fareAmount)}원</td>
+                <td class="editable-cell money" contenteditable="true">(${fmt(exp.dailyAmount + exp.mealAmount + exp.lodgingPayable + exp.fareAmount)}원)</td>
+            </tr>`).join('');
             const fareCount = fareRows.length;
             const fareRowHeight = fareCount <= 4 ? '20mm' : '18mm';
-            const footerHeight = `${Math.max(24, 88 - Math.max(0, fareCount - 1) * (fareCount <= 4 ? 10 : 7))}mm`;
-            const fareTableClass = fareCount >= 5 ? 'fare-dense' : '';
+            const footerHeight = `${Math.max(24, 88 - personal.length * 9 - Math.max(0, fareCount - 1) * (fareCount <= 4 ? 10 : 7))}mm`;
+            const multiIdentity = [data.org, data.rank, data.name].some(v => String(v || '').includes('\n'));
+            const fareTableClass = `adaptive-rows ${multiIdentity ? 'multi-identity' : ''} ${fareCount + personal.length >= 5 ? 'fare-dense' : ''}`;
             const faresHtml = fareRows.map(row => row.isOtherFare ? `
                 <tr class="fare-data-row other-fare-row">
                     <td class="editable-cell" contenteditable="true">기타운임</td>
@@ -1431,7 +1464,7 @@
                     </tr>
                     <tr>
                         <th rowspan="2" class="schedule-label">출장<br>일정</th><th>일　시</th>
-                        <td colspan="5" class="editable-cell" contenteditable="true">${st.y}년 ${st.m}월 ${st.d}일 ~ ${en.y}년 ${en.m}월 ${en.d}일</td>
+                        <td colspan="5" class="editable-cell" contenteditable="true">${formatTripDate(data.startDate)}${data.endDate && data.endDate !== data.startDate ? ` ~ ${formatTripDate(data.endDate)}` : ''}</td>
                     </tr>
                     <tr><th>출장지</th><td colspan="5" class="editable-cell" contenteditable="true">${escapeHtml(data.routeSummary || data.dest || '')}</td></tr>
                     <tr>
@@ -1452,6 +1485,7 @@
                         <th>일　자</th><th>교통편</th><th>출발지</th><th>도착지</th><th>등　급</th><th>금　액</th>
                     </tr>
                     ${faresHtml}
+                    ${personalHtml}
                     <tr class="fare-total-row"><th colspan="6">신청액</th><td class="editable-cell money" contenteditable="true">${fmt(data.fareApplyAmount ?? Math.floor(fareTotal / 10) * 10)}원</td></tr>
                     <tr class="footer-block-row"><td colspan="7">
                         <div class="editable-cell official-legal" contenteditable="true">｢공무원여비규정｣ 제16조 제1항․제2항에 의하여 관계서류를 첨부하여 위와 같이 여비의 정산을 신청합니다.</div>
@@ -1898,18 +1932,25 @@
                     const outboundFare = calcCarFare(km, fuelPrice, fuelEff, oneWayExtras.reduce((s,x)=>s+x.amount,0));
                     const rows = buildCarFareRows({date:fareStartDate,returnDate:fareEndDate,label:`자가용(${fuelLabel})`,origin,dest,via,km,roundTrip,returnOrigin,returnDest,returnKm,returnVia,price:fuelPrice,eff:fuelEff,extras:groupExtras.items,segmentKms:groupCoords.segmentKms,returnSegmentKms:groupCoords.returnSegmentKms});
                     rows.forEach(r=>{ r.grade = vehiclePeople ? `탑승: ${vehiclePeople}` : ''; });
+                    const target = exp.fareAmount - groupExtras.total;
+                    const difference = target - rows.reduce((sum,r)=>sum+r.amount,0);
+                    if (driver.customFare !== '' && driver.customFare != null && Number.isFinite(Number(driver.customFare))) {
+                        return [{date:fareStartDate,transport:`자가용(${fuelLabel})`,origin,dest,grade:vehiclePeople ? `탑승: ${vehiclePeople}` : '',amount:target}];
+                    }
+                    if (difference && rows.length) rows[rows.length-1].amount += difference;
                     return rows;
                 });
                 const dailyTotal = expenses.reduce((sum, x) => sum + x.exp.dailyAmount, 0);
                 const mealTotal = expenses.reduce((sum, x) => sum + x.exp.mealAmount, 0);
                 const lodgingTotal = expenses.reduce((sum, x) => sum + x.exp.lodgingPayable, 0);
-                const fareTotal = fareRows.reduce((sum, x) => sum + x.amount, 0) + groupExtras.total;
+                const fareTotal = expenses.reduce((sum, x) => sum + x.exp.fareAmount, 0);
                 const days = calcTripDays(startDate, endDate);
                 const lodgingCapTotal = expenses.reduce((sum, x) => sum + x.exp.lodgingCap, 0);
                 const totalAmount = dailyTotal + mealTotal + lodgingTotal + fareTotal;
                 container.innerHTML = buildOfficialFormHTML({
+                    personalExpenses: selected.length > 1 ? expenses : [],
                     org, rank: ranks, name: names, applicantName: selected[0].name || '',
-                    startDate, endDate, days, origin, dest, fareRows, otherFareItems: groupExtras.items,
+                    startDate, endDate, days, origin, dest, fareRows, otherFareItems: drivers.length ? groupExtras.items.map(x=>({...x,amount:x.amount*drivers.length})) : [],
                     transportLabel: '', grade: '', fareAmount: fareTotal,
                     dailyAmount: dailyTotal, mealAmount: mealTotal,
                     dailyRemark: buildAllowanceRemark(appSettings.dailyAllowance, days, dailyTotal, selected.length),
@@ -1931,6 +1972,7 @@
                     const backFare = roundTrip ? calcCarFare(returnKm, groupFuelPrice, groupFuelEff, backExtras.reduce((s,x)=>s+x.amount,0)) : null;
                     const memberFareRows = m.includeFare ? buildCarFareRows({date:fareStartDate,returnDate:fareEndDate,label:`자가용(${fuelLabel})`,origin,dest,via,km,roundTrip,returnOrigin,returnDest,returnKm,returnVia,price:groupFuelPrice,eff:groupFuelEff,extras:groupExtras.items,segmentKms:groupCoords.segmentKms,returnSegmentKms:groupCoords.returnSegmentKms}) : [];
                     return buildOfficialFormHTML({
+                        personalExpenses: selected.length > 1 ? [{member:m,exp}] : [],
                         org, rank: m.rank, name: m.name, applicantName: m.name,
                         startDate, endDate, days: exp.days, origin, dest, fareRows: memberFareRows, otherFareItems: m.includeFare ? groupExtras.items : [],
                         grade: m.includeFare && passengers.length ? `탑승: ${passengers.join(', ')}` : '',
@@ -1949,8 +1991,40 @@
         }
 
         function printGroupForms() {
+            if (!groupMembers.some(m => m.checked)) { showToast("출력할 인원을 체크해 주세요."); return; }
             window.print();
         }
+
+        function balanceOfficialTables() {
+            document.querySelectorAll('table.adaptive-rows').forEach(table => {
+                if (!table.getClientRects().length || !table.offsetWidth) return;
+                const rows = Array.from(table.rows);
+                rows.forEach(row => { row.style.height = ''; });
+                const flexible = rows.filter(row => !row.classList.contains('identity-row') && !row.classList.contains('footer-block-row'));
+                const target = 260 * 96 / 25.4;
+                const extra = Math.max(0, target - table.getBoundingClientRect().height);
+                if (!flexible.length || extra < 1) return;
+                const heights = flexible.map(row => row.getBoundingClientRect().height);
+                flexible.forEach((row, i) => { row.style.height = `${heights[i] + extra / flexible.length}px`; });
+            });
+        }
+        let balanceFrame = 0;
+        function scheduleOfficialBalance() {
+            cancelAnimationFrame(balanceFrame);
+            balanceFrame = requestAnimationFrame(balanceOfficialTables);
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            const observer = new MutationObserver(scheduleOfficialBalance);
+            ['singleFormContainer', 'groupFormsContainer'].forEach(id => {
+                observer.observe(document.getElementById(id), {childList:true, subtree:true, characterData:true});
+            });
+            scheduleOfficialBalance();
+            if (document.fonts) document.fonts.ready.then(scheduleOfficialBalance);
+        });
+        window.addEventListener('resize', scheduleOfficialBalance);
+        window.addEventListener('beforeprint', balanceOfficialTables);
+        window.addEventListener('afterprint', scheduleOfficialBalance);
+        window.matchMedia('print').addEventListener('change', e => { if (e.matches) balanceOfficialTables(); else scheduleOfficialBalance(); });
     </script>
 </body>
 </html>
