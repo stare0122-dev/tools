@@ -267,7 +267,7 @@
         <!-- 간단 사용법 안내 -->
         <div class="mt-3 pastel-card rounded-2xl px-4 py-3 text-xs text-purple-900/90 flex flex-wrap items-center gap-x-5 gap-y-1">
             <span class="font-bold text-pink-600">💡 사용법:</span>
-            <span>① 출발지·도착지 입력 후 <b>[검색]</b>(안 되면 도로명/지번 주소로 검색 후 후보 클릭 → 명칭 자동 반영)</span>
+            <span>① 출발지·도착지 입력 후 <b>[검색]</b>(안 되면 도로명/지번 주소로 검색 후 후보 클릭 → 명칭 자동 반영, 선택 후 이름 수정 가능·다른 위치는 다시 검색)</span>
             <span>② <b>[경로별 도로 km 계산]</b>으로 자가용 거리 자동 산출(철도·버스는 거리 대신 <b>등급</b> 선택)</span>
             <span>③ 우측 <b>서식 미리보기</b>는 글자를 직접 클릭해 수정 가능하며, <b>[정산 신청서 인쇄]</b>로 출력합니다.</span>
         </div>
@@ -420,7 +420,7 @@
                         <label class="block text-xs font-bold text-purple-800 mb-1">출발지 (장소명·주소)</label>
                         <div class="flex gap-1.5">
                             <input type="text" id="sOrigin" placeholder="장소명 또는 주소 입력"
-                                   oninput="singleCoords.origin = null; singleCoords.segmentKms=null; singleCoords.returnSegmentKms=null; renderSingleForm()"
+                                   oninput="updateEndpointLabel('single', 'origin')"
                                    class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
                             <button type="button" onclick="searchPlaceFor('single', 'origin')"
                                     class="px-3 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
@@ -433,7 +433,7 @@
                         <label class="block text-xs font-bold text-purple-800 mb-1">도착지 (장소명·주소)</label>
                         <div class="flex gap-1.5">
                             <input type="text" id="sDest" placeholder="장소명 또는 주소 입력"
-                                   oninput="singleCoords.dest = null; singleCoords.segmentKms=null; singleCoords.returnSegmentKms=null; renderSingleForm()"
+                                   oninput="updateEndpointLabel('single', 'dest')"
                                    class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
                             <button type="button" onclick="searchPlaceFor('single', 'dest')"
                                     class="px-3 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
@@ -446,40 +446,6 @@
 
                 <!-- 교통편 · 경로별 도로 km 계산 · 등급 선택 -->
                 <div class="p-3.5 rounded-2xl bg-pink-50/80 border border-pink-100 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-pink-900">🚗 교통편 및 경로별 도로 km 계산</span>
-                        <button type="button" id="sCalcKmBtn" onclick="calcDrivingKmFor('single')"
-                                class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
-                            경로별 도로 km 계산
-                        </button>
-                    </div>
-                    <div id="sRouteInfo" class="text-[11px] text-purple-800 bg-white/80 rounded-xl px-3 py-2 border border-pink-100">
-                        출발지와 도착지를 검색해 선택하거나 [경로별 도로 km 계산]을 누르면 도로 거리(km)가 입력됩니다.
-                    </div>
-                    <div class="p-3 rounded-xl bg-white/80 border border-pink-100 space-y-2">
-                        <details class="route-menu" open>
-                          <summary class="cursor-pointer text-xs font-bold text-purple-900">＋ 경로 추가</summary>
-                          <div class="pt-2 space-y-2">
-                            <label class="flex items-center gap-2 text-xs font-bold text-pink-900"><input type="checkbox" id="sRoundTrip" checked onchange="toggleRoundTrip('single')"> 왕복 경로 추가</label>
-                            <div class="text-[11px] font-semibold text-purple-800">출발 경로 경유지 (최대 3개)</div>
-                            <div id="sViaList" class="space-y-1"></div>
-                            <button type="button" onclick="addRouteVia('single','out')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 출발 경유지 추가</button>
-                            <div id="sReturnFields" class="hidden space-y-2 border-t border-pink-100 pt-2">
-                              <div class="text-[11px] font-semibold text-purple-800">복귀 경로</div>
-                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <label class="text-[11px] font-semibold">복귀 출발지<input id="sReturnOrigin" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
-                                <label class="text-[11px] font-semibold">복귀 도착지<input id="sReturnDest" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
-                                <label class="text-[11px] font-semibold">복귀 거리(km)<input id="sReturnKm" type="number" min="0" step="0.01" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
-                              </div>
-                              <div class="text-[11px] font-semibold text-purple-800">복귀 경로 경유지 (최대 3개)</div>
-                              <div id="sReturnViaList" class="space-y-1"></div>
-                              <button type="button" onclick="addRouteVia('single','back')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 복귀 경유지 추가</button>
-                            </div>
-                          </div>
-                        </details>
-                        <div id="sRoutePreview" class="route-preview text-[11px] text-purple-800 bg-purple-50 rounded-lg p-2">출발지 → 도착지</div>
-                    </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
                             <label class="block text-[11px] font-semibold text-pink-900 mb-1">교통편</label>
@@ -547,6 +513,40 @@
                         <input type="number" id="sPublicFare" value="0" min="0" step="100" oninput="renderSingleForm()"
                                class="w-full px-3 py-2 rounded-xl pastel-input text-xs font-bold text-right">
                     </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-pink-900">🚗 교통편 및 경로별 도로 km 계산</span>
+                        <button type="button" id="sCalcKmBtn" onclick="calcDrivingKmFor('single')"
+                                class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
+                            경로별 도로 km 계산
+                        </button>
+                    </div>
+                    <div id="sRouteInfo" class="text-[11px] text-purple-800 bg-white/80 rounded-xl px-3 py-2 border border-pink-100">
+                        출발지와 도착지를 검색해 선택하거나 [경로별 도로 km 계산]을 누르면 도로 거리(km)가 입력됩니다.
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/80 border border-pink-100 space-y-2">
+                        <details class="route-menu" open>
+                          <summary class="cursor-pointer text-xs font-bold text-purple-900">＋ 경로 추가</summary>
+                          <div class="pt-2 space-y-2">
+                            <label class="flex items-center gap-2 text-xs font-bold text-pink-900"><input type="checkbox" id="sRoundTrip" checked onchange="toggleRoundTrip('single')"> 왕복 경로 추가</label>
+                            <div class="text-[11px] font-semibold text-purple-800">출발 경로 경유지 (최대 3개)</div>
+                            <div id="sViaList" class="space-y-1"></div>
+                            <button type="button" onclick="addRouteVia('single','out')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 출발 경유지 추가</button>
+                            <div id="sReturnFields" class="hidden space-y-2 border-t border-pink-100 pt-2">
+                              <div class="text-[11px] font-semibold text-purple-800">복귀 경로</div>
+                              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <label class="text-[11px] font-semibold">복귀 출발지<input id="sReturnOrigin" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="this.dataset.custom = this.value ? '1' : '0'; renderSingleForm()"></label>
+                                <label class="text-[11px] font-semibold">복귀 도착지<input id="sReturnDest" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="this.dataset.custom = this.value ? '1' : '0'; renderSingleForm()"></label>
+                                <label class="text-[11px] font-semibold">복귀 거리(km)<input id="sReturnKm" type="number" min="0" step="0.01" class="w-full px-2.5 py-1.5 rounded-lg pastel-input text-xs" oninput="renderSingleForm()"></label>
+                              </div>
+                              <div class="text-[11px] font-semibold text-purple-800">복귀 경로 경유지 (최대 3개)</div>
+                              <div id="sReturnViaList" class="space-y-1"></div>
+                              <button type="button" onclick="addRouteVia('single','back')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 복귀 경유지 추가</button>
+                            </div>
+                          </div>
+                        </details>
+                        <div id="sRoutePreview" class="route-preview text-[11px] text-purple-800 bg-purple-50 rounded-lg p-2">출발지 → 도착지</div>
+                    </div>
+
                 </div>
 
                 <!-- 숙박비 · 식비 · 정산/결재 정보 -->
@@ -680,7 +680,7 @@
                     <label class="block text-xs font-bold text-purple-800 mb-1">출발지 (장소명·주소)</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="gOrigin" placeholder="장소명 또는 주소 입력"
-                               oninput="groupCoords.origin = null; groupCoords.segmentKms=null; groupCoords.returnSegmentKms=null; renderGroupForms()"
+                               oninput="updateEndpointLabel('group', 'origin')"
                                class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
                         <button type="button" onclick="searchPlaceFor('group', 'origin')"
                                 class="px-2.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
@@ -693,7 +693,7 @@
                     <label class="block text-xs font-bold text-purple-800 mb-1">도착지 (장소명·주소)</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="gDest" placeholder="장소명 또는 주소 입력"
-                               oninput="groupCoords.dest = null; groupCoords.segmentKms=null; groupCoords.returnSegmentKms=null; renderGroupForms()"
+                               oninput="updateEndpointLabel('group', 'dest')"
                                class="flex-1 min-w-0 px-3 py-2 rounded-xl pastel-input text-sm">
                         <button type="button" onclick="searchPlaceFor('group', 'dest')"
                                 class="px-2.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold shrink-0 transition">
@@ -705,30 +705,6 @@
                 </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-white border border-pink-100 space-y-2">
-              <details class="route-menu" open>
-                <summary class="cursor-pointer text-xs font-bold text-purple-900">＋ 경로 추가</summary>
-                <div class="pt-2 space-y-2">
-                  <label class="flex items-center gap-2 text-xs font-bold text-pink-900"><input type="checkbox" id="gRoundTrip" checked onchange="toggleRoundTrip('group')"> 왕복 경로 추가</label>
-                  <div class="text-[11px] font-semibold text-purple-800">출발 경로 경유지 (최대 3개)</div>
-                  <div id="gViaList" class="space-y-1"></div>
-                  <button type="button" onclick="addRouteVia('group','out')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 출발 경유지 추가</button>
-                  <div id="gReturnFields" class="hidden space-y-2 border-t border-pink-100 pt-2">
-                    <div class="text-[11px] font-semibold text-purple-800">복귀 경로</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <label class="text-[11px] font-semibold">복귀 출발지<input id="gReturnOrigin" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="renderGroupForms()"></label>
-                      <label class="text-[11px] font-semibold">복귀 도착지<input id="gReturnDest" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="renderGroupForms()"></label>
-                      <label class="text-[11px] font-semibold">복귀 거리(km)<input id="gReturnKm" type="number" min="0" step="0.01" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="onGroupSharedInput()"></label>
-                    </div>
-                    <div class="text-[11px] font-semibold text-purple-800">복귀 경로 경유지 (최대 3개)</div>
-                    <div id="gReturnViaList" class="space-y-1"></div>
-                    <button type="button" onclick="addRouteVia('group','back')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 복귀 경유지 추가</button>
-                  </div>
-                </div>
-              </details>
-              <div id="gRoutePreview" class="route-preview text-[11px] text-purple-800 bg-purple-50 rounded-lg p-2">출발지 → 도착지</div>
-              <div class="text-[11px] text-purple-700">왕복만 선택하면 출발지↔도착지 경로가 자동 반전됩니다.</div>
-            </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <label class="text-[10px]">하이패스(원)<input id="gHiPass" type="number" value="0" min="0" oninput="onGroupSharedInput()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label>
                     <label class="text-[10px]">주차비(원)<input id="gParking" type="number" value="0" min="0" oninput="onGroupSharedInput()" class="w-full px-2 py-1 rounded-lg pastel-input text-xs text-right"></label>
@@ -737,13 +713,7 @@
                 </div>
             </div>
             <div class="p-3.5 rounded-2xl bg-pink-50/70 border border-pink-100 space-y-2.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-                    <div>
-                        <button type="button" onclick="calcDrivingKmFor('group')"
-                                class="w-full py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
-                            경로별 도로 km 계산
-                        </button>
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                     <div>
                         <label class="block text-[11px] font-bold text-pink-900 mb-1">도로 거리 (km)</label>
                         <input type="number" id="gDistanceKm" value="0" min="0" step="0.01" oninput="onGroupSharedInput()"
@@ -771,6 +741,36 @@
                     </div>
                 </div>
                 <div id="gOpinetNotice" class="opinet-notice hidden" role="status"></div>
+                    <div>
+                        <button type="button" onclick="calcDrivingKmFor('group')"
+                                class="w-full py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">
+                            경로별 도로 km 계산
+                        </button>
+                    </div>
+            <div class="p-3 rounded-xl bg-white border border-pink-100 space-y-2">
+              <details class="route-menu" open>
+                <summary class="cursor-pointer text-xs font-bold text-purple-900">＋ 경로 추가</summary>
+                <div class="pt-2 space-y-2">
+                  <label class="flex items-center gap-2 text-xs font-bold text-pink-900"><input type="checkbox" id="gRoundTrip" checked onchange="toggleRoundTrip('group')"> 왕복 경로 추가</label>
+                  <div class="text-[11px] font-semibold text-purple-800">출발 경로 경유지 (최대 3개)</div>
+                  <div id="gViaList" class="space-y-1"></div>
+                  <button type="button" onclick="addRouteVia('group','out')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 출발 경유지 추가</button>
+                  <div id="gReturnFields" class="hidden space-y-2 border-t border-pink-100 pt-2">
+                    <div class="text-[11px] font-semibold text-purple-800">복귀 경로</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <label class="text-[11px] font-semibold">복귀 출발지<input id="gReturnOrigin" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="this.dataset.custom = this.value ? '1' : '0'; renderGroupForms()"></label>
+                      <label class="text-[11px] font-semibold">복귀 도착지<input id="gReturnDest" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="this.dataset.custom = this.value ? '1' : '0'; renderGroupForms()"></label>
+                      <label class="text-[11px] font-semibold">복귀 거리(km)<input id="gReturnKm" type="number" min="0" step="0.01" class="w-full px-2 py-1.5 rounded-lg pastel-input text-xs" oninput="onGroupSharedInput()"></label>
+                    </div>
+                    <div class="text-[11px] font-semibold text-purple-800">복귀 경로 경유지 (최대 3개)</div>
+                    <div id="gReturnViaList" class="space-y-1"></div>
+                    <button type="button" onclick="addRouteVia('group','back')" class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">＋ 복귀 경유지 추가</button>
+                  </div>
+                </div>
+              </details>
+              <div id="gRoutePreview" class="route-preview text-[11px] text-purple-800 bg-purple-50 rounded-lg p-2">출발지 → 도착지</div>
+              <div class="text-[11px] text-purple-700">왕복만 선택하면 출발지↔도착지 경로가 자동 반전됩니다.</div>
+            </div>
                 <div id="gRouteInfo" class="text-[11px] text-purple-800">
                     출발지·도착지 검색 후 [경로별 도로 km 계산]을 누르면 도로 거리(km)가 반영됩니다.
                 </div>
@@ -1078,18 +1078,31 @@
             return area ? `${name} (${area})` : (value || name);
         }
         function buildScheduleRouteSummary(origin, dest, outVia, backVia, originCoord, destCoord, mode, isRoundTrip = false) {
-            const normalize = value => String(value || '').replace(/\s*\([^)]*\)\s*/g, '').replace(/\s+/g, '').toLowerCase();
-            const out = (outVia || []).filter(Boolean);
-            const backSet = new Set((backVia || []).filter(Boolean).map(normalize));
-            const common = isRoundTrip ? out.filter(v => backSet.has(normalize(v))) : out;
-            const outMeta = getRouteViaMeta(mode, 'out');
-            const points = [officialPlaceLabel(origin, originCoord)];
-            common.forEach(v => {
-                const idx = out.findIndex(x => normalize(x) === normalize(v));
-                points.push(officialPlaceLabel(v, outMeta[idx] || null));
-            });
-            points.push(officialPlaceLabel(dest, destCoord));
-            return points.filter(Boolean).join(' → ');
+            return officialPlaceLabel(dest, destCoord);
+        }
+
+        function syncReturnLabels(mode) {
+            const p = mode === 'single' ? 's' : 'g';
+            for (const [back, out] of [['ReturnOrigin', 'Dest'], ['ReturnDest', 'Origin']]) {
+                const el = document.getElementById(p + back);
+                if (el.dataset.custom !== '1') el.value = document.getElementById(p + out).value;
+            }
+        }
+
+        function updateEndpointLabel(mode, target) {
+            const refs = getModeRefs(mode);
+            const value = document.getElementById(target === 'origin' ? refs.originInputId : refs.destInputId).value.trim();
+            const coord = refs.coords[target];
+            if (!value) {
+                refs.coords[target] = null;
+                refs.coords.segmentKms = null;
+                refs.coords.returnSegmentKms = null;
+            } else if (coord) {
+                coord.label = value;
+                coord.displayName = value.replace(/\s*\([^)]*\)\s*/g, '').trim();
+            }
+            syncReturnLabels(mode);
+            refs.onUpdated();
         }
 
         async function fetchOsrmDriving(originCoord, destCoord) {
@@ -1420,7 +1433,7 @@
                         <th rowspan="2" class="schedule-label">출장<br>일정</th><th>일　시</th>
                         <td colspan="5" class="editable-cell" contenteditable="true">${st.y}년 ${st.m}월 ${st.d}일 ~ ${en.y}년 ${en.m}월 ${en.d}일</td>
                     </tr>
-                    <tr><th>출장지</th><td colspan="5" class="editable-cell" contenteditable="true">${escapeHtml(data.routeSummary || ((data.origin || data.dest) ? `${data.origin || ''} → ${data.dest || ''}` : ''))}</td></tr>
+                    <tr><th>출장지</th><td colspan="5" class="editable-cell" contenteditable="true">${escapeHtml(data.routeSummary || data.dest || '')}</td></tr>
                     <tr>
                         <th>일　비</th><th>신청액</th><td colspan="3" class="editable-cell money" contenteditable="true">${fmt(data.dailyAmount)}원</td>
                         <th>비　고</th><td class="editable-cell" contenteditable="true">${lineHtml(data.dailyRemark || '')}</td>
@@ -1607,6 +1620,7 @@
             const otherCosts = getSingleOtherCosts();
             const toll = otherCosts.total;
             const roundTrip = document.getElementById('sRoundTrip').checked;
+            syncReturnLabels('single');
             const returnOrigin = document.getElementById('sReturnOrigin').value || dest;
             const returnDest = document.getElementById('sReturnDest').value || origin;
             const returnKm = roundTrip ? (parseFloat(document.getElementById('sReturnKm').value) || km) : 0;
@@ -1838,6 +1852,7 @@
             const dest = document.getElementById('gDest').value;
             const km = parseFloat(document.getElementById('gDistanceKm').value) || 0;
             const roundTrip = document.getElementById('gRoundTrip').checked;
+            syncReturnLabels('group');
             const returnOrigin = document.getElementById('gReturnOrigin').value || dest;
             const returnDest = document.getElementById('gReturnDest').value || origin;
             const returnKm = roundTrip ? (parseFloat(document.getElementById('gReturnKm').value) || km) : 0;
