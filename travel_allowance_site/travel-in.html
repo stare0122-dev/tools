@@ -129,17 +129,17 @@ function autoRegisterEmployees(){
 
 function calculate(){
  const manual=new Set(records.filter(x=>x.manual).map(x=>x.id)), overrides=new Map(records.map(x=>[x.id,x.budgetOverride]));
- let out=rawRows.map((r,i)=>{let rawName=clean(getv(r,'성명')),name=rawName.replace(/\s*\([^)]*\)\s*$/,''),posFull=String(getv(r,'소속/직급','직급')??'').replace(/_x000D_/g,'\n').replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean).join('\n'),position=posFull.replace(/\n/g,' '),period=clean(getv(r,'출장기간')),date=parseDate(period),mins=parseDuration(getv(r,'총출장시간'));if(mins===null)mins=parseDuration(period);if(mins===null)mins=durationPeriod(period);let category=clean(getv(r,'구분')),vehicle=clean(getv(r,'공무용차량')),reason='',calc=0;
- if(category.includes('근무지외'))reason='근무지외 출장';else if(!category.includes('근무지내'))reason='출장구분 확인 필요';else if(mins===null)reason='출장시간 확인 필요';else if(vehicle.includes('사용')&&!vehicle.includes('미사용'))calc=mins>=240?10000:0;else calc=mins>=240?20000:(mins>=60?10000:0);
+ let out=rawRows.map((r,i)=>{let rawName=clean(getv(r,'성명')),name=rawName.replace(/\s*\([^)]*\)\s*$/,''),posFull=String(getv(r,'소속/직급','직급')??'').replace(/_x000D_/g,'\n').replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(Boolean).join('\n'),position=posFull.replace(/\n/g,' '),period=clean(getv(r,'출장기간')),date=parseDate(period),rawDur=clean(getv(r,'총출장시간')),isDay1=/^1\s*일$/.test(rawDur),mins=parseDuration(rawDur);if(mins===null)mins=parseDuration(period);if(mins===null)mins=durationPeriod(period);let category=clean(getv(r,'구분')),vehicle=clean(getv(r,'공무용차량')),reason='',calc=0;
+ if(category.includes('근무지외'))reason='근무지외 출장';else if(!category.includes('근무지내'))reason='출장구분 확인 필요';else if(isDay1)calc=20000;else if(mins===null)reason='출장시간 확인 필요';else if(vehicle.includes('사용')&&!vehicle.includes('미사용'))calc=mins>=240?10000:0;else calc=mins>=240?20000:(mins>=60?10000:0);
  if(calc===0&&!reason)reason='지급 기준 미달';
- let emp=findEmp(rawName,name);return{id:i,rawName,name,position,posFull,date,period,minutes:mins,category,vehicle,grade:clean(getv(r,'등급')),place:clean(getv(r,'출장지')),purpose:clean(getv(r,'출장목적')),budget:overrides.get(i)||emp.budget||'미지정',budgetOverride:overrides.get(i)||'',calc,pay:0,included:false,reason,manual:manual.has(i)}});
+ let emp=findEmp(rawName,name);return{id:i,rawName,name,position,posFull,date,period,minutes:mins,isDay1,category,vehicle,grade:clean(getv(r,'등급')),place:clean(getv(r,'출장지')),purpose:clean(getv(r,'출장목적')),budget:overrides.get(i)||emp.budget||'미지정',budgetOverride:overrides.get(i)||'',calc,pay:0,included:false,reason,manual:manual.has(i)}});
  let groups={};out.forEach(x=>{if(x.calc>=10000&&x.category.includes('근무지내')&&!x.category.includes('근무지외')&&x.date)(groups[x.rawName+'|'+x.date]??=[]).push(x)});
  Object.values(groups).forEach(items=>{items.sort((a,b)=>b.calc-a.calc||a.period.localeCompare(b.period));let remaining=20000;items.forEach(x=>{if(x.manual){x.reason='담당자 수동 제외';return}if(x.calc<=remaining){x.pay=x.calc;x.included=true;x.reason='지급 대상';remaining-=x.calc}else x.reason='일일 지급 한도 초과'})});
  out.forEach(x=>{if(x.manual){x.pay=0;x.included=false;x.reason='담당자 수동 제외'}if(!x.name){x.pay=0;x.included=false;x.reason='성명 누락'}});records=out;render();persist()
 }
 function render(){
  $('count').textContent=records.length;$('paycount').textContent=records.filter(x=>x.included).length;$('total').textContent=money(records.reduce((a,x)=>a+x.pay,0));
- $('records').innerHTML=records.map(x=>`<tr data-id="${x.id}" class="${x.included?'':'unpaid'} ${selected===x.id?'sel':''}"><td><input type="radio" name="sel" ${selected===x.id?'checked':''}></td><td>${esc(x.date)}</td><td>${esc(x.rawName)}</td><td>${esc(x.position)}</td><td>${esc(x.period)}</td><td>${x.minutes===null?'':Math.floor(x.minutes/60)+'시간'+x.minutes%60+'분'}</td><td>${esc(x.vehicle)}</td><td>${esc(x.budget)}</td><td>${money(x.calc)}</td><td>${money(x.pay)}</td><td>${esc(x.reason)}</td></tr>`).join('');
+ $('records').innerHTML=records.map(x=>`<tr data-id="${x.id}" class="${x.included?'':'unpaid'} ${selected===x.id?'sel':''}"><td><input type="radio" name="sel" ${selected===x.id?'checked':''}></td><td>${esc(x.date)}</td><td>${esc(x.rawName)}</td><td>${esc(x.position)}</td><td>${esc(x.period)}</td><td>${x.isDay1?'1일':(x.minutes===null?'':Math.floor(x.minutes/60)+'시간'+x.minutes%60+'분')}</td><td>${esc(x.vehicle)}</td><td>${esc(x.budget)}</td><td>${money(x.calc)}</td><td>${money(x.pay)}</td><td>${esc(x.reason)}</td></tr>`).join('');
  $('records').querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{selected=+tr.dataset.id;render()});fillBudgetSelects();renderEmployees();renderBudgets();renderAnnual()
 }
 function fillBudgetSelects(){let list=Object.keys(db.budgets[$('year').value]||{});['override','ebudget'].forEach(id=>$(id).innerHTML=list.map(x=>`<option>${esc(x)}</option>`).join(''))}
@@ -236,7 +236,7 @@ function makeWorkbook(sheets){
 
 /* ===== 출력 시트 구성 ===== */
 const sum=(a,k)=>a.reduce((s,x)=>s+(x[k]||0),0);
-const dur=m=>m==null?'':(m>=60?Math.floor(m/60)+'시간':'')+(m%60||m<60?m%60+'분':'');
+const dur=x=>x?.isDay1?'1일':(x?.minutes==null?'':(x.minutes>=60?Math.floor(x.minutes/60)+'시간':'')+(x.minutes%60||x.minutes<60?x.minutes%60+'분':''));
 const fmtPeriod=s=>{s=String(s||'').replace(/_x000D_/g,'').replace(/\r/g,'');return s.includes('\n')?s:s.replace(/\s*~\s*/,' ~\n')};
 function subRow(n,vals,cs=ST.sc,ns=ST.sn){return Array.from({length:n},(_,i)=>cell(vals[i]??'',typeof vals[i]==='number'?ns:cs))}
 function groupPeople(list){const m=new Map();list.forEach(x=>{const k=x.rawName||x.name;if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m.values()]}
@@ -250,8 +250,8 @@ function buildAll(y,m){
  rows.push(['순번','소속/직급','성명','출장기간','총출장시간','구분','공무용차량','출장지','출장목적','여비등급','청구액','지급액','예산목','처리 결과'].map(h=>cell(h,ST.head)));
  let no=0,tc=0,tp=0,tn=0;
  groupPeople(records).forEach(g=>{
-  g.forEach(x=>{const t=!x.included?'r':(x.minutes>=240?'y':''),C=t?ST[t+'c']:ST.c,L=t?ST[t+'l']:ST.l,N=t?ST[t+'n']:ST.n;
-   rows.push([cell(++no,C),cell(x.position,L),cell(x.rawName,C),cell(x.period,C),cell(dur(x.minutes),C),cell(x.category,C),cell(x.vehicle,C),cell(x.place,L),cell(x.purpose,L),cell(x.grade,C),cell(x.calc,N),cell(x.pay,N),cell(x.budget,C),cell(x.reason,C)])});
+  g.forEach(x=>{const t=!x.included?'r':((x.isDay1||x.minutes>=240)?'y':''),C=t?ST[t+'c']:ST.c,L=t?ST[t+'l']:ST.l,N=t?ST[t+'n']:ST.n;
+   rows.push([cell(++no,C),cell(x.position,L),cell(x.rawName,C),cell(x.period,C),cell(dur(x),C),cell(x.category,C),cell(x.vehicle,C),cell(x.place,L),cell(x.purpose,L),cell(x.grade,C),cell(x.calc,N),cell(x.pay,N),cell(x.budget,C),cell(x.reason,C)])});
   const cg=g.filter(x=>x.calc>0),sc=sum(g,'calc'),sp=sum(g,'pay'),r=rows.length+1;tc+=sc;tp+=sp;tn+=cg.length;
   rows.push(subRow(14,{0:'소            계',7:`${cg.length} 건  ( ${new Set(cg.map(x=>x.date)).size}일 )`,10:sc,11:sp}));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
  });
@@ -284,7 +284,7 @@ function buildDetail(name,cat,group,y,m){
  rows.push(H.map(h=>cell(h,ST.head)));
  let no=0;
  groupPeople(group).forEach(g=>{
-  g.forEach(x=>{rows.push([cell(++no,ST.c),cell(x.posFull||x.position,ST.c),cell(x.rawName,ST.c),cell(fmtPeriod(x.period),ST.small),cell(dur(x.minutes),ST.cs),cell(x.category,ST.c),cell(x.vehicle,ST.c),cell(x.place,ST.c),cell(x.purpose,ST.c),cell(x.grade,ST.c),cell(x.pay,ST.n)]);heights[rows.length-1]=30});
+  g.forEach(x=>{rows.push([cell(++no,ST.c),cell(x.posFull||x.position,ST.c),cell(x.rawName,ST.c),cell(fmtPeriod(x.period),ST.small),cell(dur(x),ST.cs),cell(x.category,ST.c),cell(x.vehicle,ST.c),cell(x.place,ST.c),cell(x.purpose,ST.c),cell(x.grade,ST.c),cell(x.pay,ST.n)]);heights[rows.length-1]=30});
   const r=rows.length+1;rows.push(subRow(11,{0:'소            계',7:`${g.length} 건  ( ${new Set(g.map(x=>x.date)).size}일 )`,10:sum(g,'pay')},ST.bc,ST.bn));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
  });
  const r=rows.length+1;rows.push(subRow(11,{0:'합            계',7:`${group.length} 건`,10:sum(group,'pay')},ST.bc,ST.bn));merges.push(`A${r}:G${r}`,`H${r}:J${r}`);
