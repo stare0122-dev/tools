@@ -59,8 +59,9 @@ function parse(b,add){
  }
  if(p>=b.length)throw Error()
  while(p<b.length){
-   const end=p+num(p,5),base=p+num(p+12,5)
-   if(!(end<=b.length&&base>=p+25&&base<end&&(base-p-25)%12===0&&b[base-1]===30&&b[end-1]===29))throw Error()
+   // UTF-8 변환 후 리더의 길이가 달라질 수 있어 실제 레코드 종료 문자를 사용한다.
+   const end=b.indexOf(29,p)+1,base=p+num(p+12,5)
+   if(!(end>p&&base>=p+25&&base<end&&(base-p-25)%12===0&&b[base-1]===30&&b[end-1]===29))throw Error()
    let value=''
    for(let i=p+24;i<base-1;i+=12){
      if(ascii(i,3)!=='001')continue
