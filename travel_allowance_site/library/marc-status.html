@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>제어번호별 배가상태 추출</title>
+<style>
+:root{--ink:#232b38;--muted:#647185;--border:#dfe5ed;--paper:#fff;--bg:#f3f6fa;--blue:#355e91;--green:#256c50;--greenbg:#e8f5ed;--red:#a03b43;--redbg:#fcebed;--amber:#966218;--amberbg:#fff3d9;--grey:#596678;--greybg:#edf1f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕",system-ui,sans-serif;font-size:14px;line-height:1.55}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1320px;padding:32px 26px 48px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}h1{font-size:28px;margin:0 0 3px;letter-spacing:-1.1px}p{margin:0}.sub{color:var(--muted);font-size:13px}.private{color:var(--green);font-size:12px;background:var(--greenbg);border-radius:24px;padding:8px 12px;white-space:nowrap}
+.card{background:var(--paper);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 12px #1c355409;padding:20px}.upload{display:grid;grid-template-columns:1fr 1fr;gap:14px}.filebox{display:block;background:#f9fbfd;border:1px dashed #b6c6d9;border-radius:11px;padding:17px;cursor:pointer;min-width:0}.filebox:hover,.filebox:focus-within{border-color:var(--blue);background:#eef4fc}.filebox strong{display:block;font-size:15px;margin-bottom:3px}.file-name{color:var(--muted);font-size:12px;overflow-wrap:anywhere;min-height:20px}.filebox input{display:block;width:100%;margin-top:11px;font-size:12px}.filebox input::file-selector-button{border:1px solid #ccd6e3;background:white;color:var(--blue);padding:7px 11px;border-radius:7px;margin-right:10px;cursor:pointer}
+.actions{display:flex;align-items:center;gap:10px;margin-top:17px;flex-wrap:wrap}.primary,.secondary{border-radius:8px;padding:10px 17px;font-weight:700;border:1px solid transparent}.primary{color:#fff;background:var(--blue)}.primary:hover:not(:disabled){background:#284b77}.secondary{color:#405675;background:white;border-color:#d3dce6}.secondary:hover:not(:disabled){background:#f1f5fa}.progress{width:100%;height:7px;border-radius:20px;overflow:hidden;background:#e6ecf3;display:none;margin-top:15px}.progress div{height:100%;width:0;background:#5b84ba;transition:width .12s}.message{min-height:22px;color:var(--muted);margin-top:10px;font-size:13px}.message.error{color:#a32538;font-weight:700}.message.done{color:var(--green)}
+#results{margin-top:20px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:15px}.stat{display:flex;flex-direction:column;text-align:left;align-items:flex-start;justify-content:space-between;min-height:100px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink)}.stat .label{font-size:12px;font-weight:700}.stat .number{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-1px}.stat .unit{font-size:12px;font-weight:500;margin-left:4px;color:var(--muted)}.stat[data-kind="0"] .number{color:var(--green)}.stat[data-kind="1"] .number{color:var(--red)}.stat[data-kind="2"] .number{color:var(--amber)}.stat[data-kind="3"] .number{color:var(--grey)}.stat.active{border:2px solid var(--blue);padding:13px;background:#f0f5fc;box-shadow:0 0 0 2px #dce7f5}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:12px;margin:0 0 13px}.meta b{color:var(--ink)}.warning{background:#fff6df;color:#76511e;border:1px solid #f2dca9;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:13px;white-space:pre-wrap;overflow-wrap:anywhere}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar h2{margin:0;font-size:17px}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.search{border:1px solid #cfd9e5;border-radius:8px;background:#fff;padding:9px 11px;width:260px;max-width:100%;color:var(--ink)}.search:focus{outline:2px solid #b4c9e3;outline-offset:1px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:9px}table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}thead th{font-size:12px;letter-spacing:-.15px;color:#506077;background:#f2f5f9;text-align:left;position:sticky;top:0}th,td{padding:11px 13px;vertical-align:top;border-bottom:1px solid #e8edf3}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcfe}td:first-child{font-weight:700;white-space:nowrap}td.title{max-width:350px;overflow-wrap:anywhere}.tag{display:inline-block;font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px;white-space:nowrap}.k0{background:var(--greenbg);color:var(--green)}.k1{background:var(--redbg);color:var(--red)}.k2{background:var(--amberbg);color:var(--amber)}.k3{background:var(--greybg);color:var(--grey)}.count-line{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}.reg-list{display:flex;flex-direction:column;gap:5px}.reg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.4}.reg code{font-family:Consolas,monospace;font-size:12px;font-weight:600;color:#24364b;min-width:125px}.state{font-size:11px;border-radius:5px;padding:3px 6px;font-weight:700;max-width:380px;overflow-wrap:anywhere}.empty{text-align:center!important;padding:38px!important;color:var(--muted);font-weight:400!important}.pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;flex-wrap:wrap;color:var(--muted);font-size:12px}.pager button{padding:6px 10px}.rules{margin-top:14px;color:var(--muted);font-size:12px}.rules summary{cursor:pointer;font-weight:700}.rules ul{margin:7px 0 0;padding-left:22px}.hidden,[hidden]{display:none!important}
+@media(max-width:820px){main{padding:20px 13px}.upload{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stat:first-child{grid-column:span 2;min-height:80px}.private{display:none}h1{font-size:23px}.card{padding:15px}.toolbar{align-items:flex-start}.search{width:100%}.controls{width:100%}}
+@media print{body{background:white}main{padding:0}.top{margin-bottom:8px}.private,.input-card,.controls,.pager,.rules{display:none!important}.card{padding:0;border:0;box-shadow:none}.table-wrap{overflow:visible;border:0}table{min-width:0}thead th{position:static}.stat{min-height:60px;box-shadow:none}.stat .number{font-size:20px}tr{break-inside:avoid}}
+
+/* 눈감아 사서업무 공통 디자인 */
+:root{
+  --ink:#65566b;--muted:#89788e;--border:#e9dfeb;--paper:#fff;
+  --blue:#a18042;--green:#42795f;--greenbg:#e8f5ee;
+  --red:#ac5c71;--redbg:#fbe8ee;--amber:#957336;--amberbg:#fff1d1;
+  --grey:#82758e;--greybg:#efeaf5;
+}
+body{min-height:100vh;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;
+  background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%);
+  background-attachment:fixed;color:var(--ink)}
+main{max-width:1380px;padding:28px 20px 48px}
+.top{display:block;max-width:980px;margin:0 auto 30px;text-align:center}
+.backwrap{text-align:left}
+.back{display:inline-block;text-decoration:none;color:#725b78;background:#fff;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700}
+.back:hover{background:#fff7e8}
+.brand{display:flex;justify-content:center;margin:10px 0 8px}
+.brand-icon{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#fffbee,#fff3d6);box-shadow:0 8px 22px #cdb7d733;color:#c0a36b}
+.brand-icon svg{width:32px;height:32px}
+h1{margin:0;font-size:clamp(23px,4vw,34px);letter-spacing:-1px;color:#725b78;text-align:center}
+.sub{text-align:center;color:#95839a;font-size:13px;margin:8px 0 0}
+.card{border:1px solid #fff;border-radius:30px;padding:26px;box-shadow:0 12px 30px rgba(183,155,190,.16)}
+.input-card{max-width:980px;margin:0 auto;background:linear-gradient(145deg,#fffbee,#fff3d6)}
+.upload{gap:16px}
+.filebox{background:#ffffffa6;border:1px dashed #d8c59c;border-radius:20px;padding:20px}
+.filebox:hover,.filebox:focus-within{border-color:#bca15e;background:#fffdf8}
+.filebox strong{color:#6c5972;font-size:16px}
+.file-name{color:#927f98}
+.filebox input{color:#78677e}
+.filebox input::file-selector-button{border:none;background:#fff;color:#987e48;padding:8px 13px;border-radius:999px;font-weight:700}
+.primary,.secondary{border:1px solid #fff;border-radius:999px;padding:10px 17px}
+.primary{background:#a18349;color:#fff}
+.primary:hover:not(:disabled){background:#8e713a}
+.secondary{color:#927e58;background:#fff;border-color:#ede4d4}
+.secondary:hover:not(:disabled){background:#fff9e9}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c6ac73;outline-offset:3px}
+.private{margin-left:auto;background:#fff9eb;color:#958053;padding:7px 11px;border-radius:999px;font-size:11px}
+.progress{background:#f0e5c9}
+.progress div{background:linear-gradient(90deg,#d6ba81,#bf9c59)}
+.message{margin-bottom:0;color:#927f98}
+.message.done{color:var(--green)}
+#results{max-width:1260px;margin:24px auto 0}
+.stats{gap:14px;margin-bottom:18px}
+.stat{border-radius:20px;border:1px solid #fff;box-shadow:0 8px 20px rgba(183,155,190,.12);padding:16px;min-height:105px;color:#6c5972;background:linear-gradient(145deg,#f7f3ff,#eee8fa);transition:.15s}
+.stat[data-kind="0"]{background:linear-gradient(145deg,#f3fbf3,#e5f3e8)}
+.stat[data-kind="1"]{background:linear-gradient(145deg,#fff5f8,#f8e8f0)}
+.stat[data-kind="2"]{background:linear-gradient(145deg,#fffbee,#fff3d6)}
+.stat[data-kind="3"]{background:linear-gradient(145deg,#f1f8ff,#e5f0fc)}
+.stat[data-kind="-1"] .number{color:#8b79a9}
+.stat[data-kind="3"] .number{color:#6a88a8}
+.stat.active{border:2px solid #bba1cd;padding:15px;box-shadow:0 0 0 2px #efdfef,0 8px 20px rgba(183,155,190,.12)}
+.stat:hover{transform:translateY(-2px)}
+.stat .label{font-size:12px;line-height:1.5}
+.meta{margin-bottom:16px;color:#89788e}
+.warning{border-color:#ead6a2;border-radius:14px;background:#fff9e9}
+.toolbar h2{color:#725b78;font-size:18px}
+.search{border-color:#e6dce9;border-radius:999px;color:#65566b;background:#fff}
+.search:focus{outline:2px solid #d8c5a5;outline-offset:1px}
+.table-wrap{border-color:#ece6ef;border-radius:16px}
+thead th{background:#f8f3fb;color:#806b8b}
+th,td{border-color:#f0eaf2}
+tbody tr:hover{background:#fffaf1}
+.tag,.state{border-radius:999px}
+.reg code{color:#6c5972}
+.rules{max-width:980px;margin:16px auto 0;color:#89788e}
+.rules summary{color:#8d7956}
+.footnote{text-align:center;color:#a191a5;font-size:11px;margin:22px 0 0}
+@media(max-width:820px){main{padding:18px 14px 32px}.top{margin-bottom:22px}.card{padding:17px;border-radius:22px}.filebox{padding:16px}.stats{gap:10px}.stat{min-height:90px;padding:13px}.stat.active{padding:12px}.stat:first-child{min-height:80px}.private{display:block;margin-left:0}.search{width:100%}.toolbar .controls{width:100%}.pager .controls{width:auto}.actions{gap:8px}.filebox input{font-size:12px}}
+@media print{body{background:white}.top .backwrap,.brand,.private,.footnote{display:none!important}.stat,.card{box-shadow:none}.card{border:0;padding:0}.top{margin-bottom:10px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="backwrap"><a class="back" href="index.html">← 사서업무</a></div><div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h4m-4 4h4m-4 4h4m3-8 1.5 1.5L19 7m-4 7 3 3m0-3-3 3"/></svg></div></div><h1>제어번호별 배가상태 추출</h1><p class="sub">MARC 등록번호와 소장자료관리 목록을 대조하여 제어번호별 자료상태를 확인하세요.</p></header>
+<section class="card input-card" aria-label="파일 선택">
+<div class="upload">
+<label class="filebox"><strong>소장자료관리 엑셀</strong><span class="file-name">등록번호와 자료상태가 포함된 전체 목록 (.xlsx)</span><input id="excel" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+<label class="filebox"><strong>MARC 파일</strong><span class="file-name">대조할 MARC 레코드 (.mrc)</span><input id="marc" type="file" accept=".mrc,.marc,application/marc"></label>
+</div>
+<div class="actions"><button class="primary" id="run" disabled>대조 시작</button><button class="secondary" id="reset">초기화</button><span class="private">PC 내에서만 처리 · 서버 전송 없음</span></div>
+<div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
+<p class="message" id="message" role="status" aria-live="polite">두 파일을 선택해 주세요.</p>
+</section>
+<section id="results" hidden>
+<div class="stats" id="stats" aria-label="분류 필터"></div>
+<div class="meta" id="meta"></div>
+<div class="warning" id="warnings" hidden></div>
+<div class="card">
+<div class="toolbar"><h2 id="viewTitle">전체 제어번호</h2><div class="controls"><input class="search" type="search" id="search" placeholder="제어번호 · 등록번호 · 서명 검색" aria-label="검색"><button class="secondary" id="exportFiltered">현재 목록 CSV 저장</button><button class="secondary" id="exportAll">전체 CSV 저장</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>제어번호 (001)</th><th>서명</th><th>구분</th><th>등록번호 (049) / 자료상태</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="pager"><span id="pageInfo"></span><div class="controls"><button id="prev" class="secondary">이전</button><button id="next" class="secondary">다음</button></div></div>
+</div></section>
+<details class="rules"><summary>분류 기준</summary><ul><li>모두 소장자료: 해당 제어번호의 모든 등록번호가 <b>배가자료(소장자료)</b>인 경우 (1권 포함)</li><li>모두 제적자료: 모든 등록번호가 <b>제적자료</b>인 경우 (1권 포함)</li><li>소장·제적 혼재: 소장자료와 제적자료가 같은 제어번호 아래 공존하고, 그 밖의 상태가 없는 경우</li><li>기타 상태 / 확인 필요: 관외대출·재정리·분실 등 다른 자료상태, 미일치, 공란, 제어번호·등록번호 누락 또는 상충 상태가 포함된 경우. 실제 상태를 그대로 표시합니다.</li><li>등록번호 앞에 붙은 0은 비교할 때만 무시합니다. 원본 MARC 및 엑셀은 수정하지 않습니다.</li></ul></details>
+<p class="footnote">눈감아 · 사서업무 도구</p></main><script>
+'use strict';
+const STATUS_LIVE='배가자료(소장자료)', STATUS_REMOVED='제적자료';
+const TYPES=['모두 소장자료','모두 제적자료','소장·제적 혼재','기타 상태 / 확인 필요'];
+const normalize=s=>{const m=String(s??'').trim().toUpperCase().match(/^([A-Z]+)\s*0*(\d+)$/);return m?m[1]+m[2]:''};
+const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
+function parseMARC(buf) {
+ let input,encoding='UTF-8';
+ try{input=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){encoding='EUC-KR';input=new TextDecoder('euc-kr',{fatal:true}).decode(buf)}
+ const groups=new Map(), warnings=[];let totalRecords=0, badRecords=0;
+ for(let chunk of input.split('\x1d')){
+  chunk=chunk.replace(/^[\r\n\s\uFEFF]+|[\r\n]+$/g,'');if(!chunk)continue;
+  totalRecords++;
+  const parts=chunk.split('\x1e'),directory=parts.shift();
+  if(!directory||directory.length<24||!/^\d{5}/.test(directory)||(directory.length-24)%12!==0){
+   warnings.push('레코드 '+totalRecords+': 리더/디렉터리를 읽지 못했습니다.');badRecords++;continue;
+  }
+  const tags=[];for(let i=24;i<directory.length;i+=12) tags.push(directory.slice(i,i+3));
+  if(parts.at(-1)==='')parts.pop();
+  if(tags.length!==parts.length){warnings.push('레코드 '+totalRecords+': 필드 수 불일치.');badRecords++;continue;}
+  let control='',title='',regs=new Map();
+  for(let j=0;j<tags.length;j++){
+   const tag=tags[j],val=parts[j];
+   if(tag==='001')control=clean(val);
+   if(tag==='245') title=clean(val.split('\x1f').slice(1).filter(x=>['a','b','n','p'].includes(x[0])).map(x=>x.slice(1)).join(' '));
+   if(tag==='049')for(const p of val.split('\x1f').slice(1))if(p[0]==='l'){
+    const raw=clean(p.slice(1)),key=normalize(raw);if(raw)regs.set(key||'!'+raw,{raw,key});
+   }
+  }
+  const id=control?'C:'+control:'R:'+totalRecords;
+  if(!groups.has(id))groups.set(id,{control,title,regs:new Map(),records:0});
+  const g=groups.get(id);g.records++;if(!g.title)g.title=title;for(const [k,v] of regs)g.regs.set(k,v);
+ }
+ if(!totalRecords||!groups.size)throw Error('읽을 수 있는 MARC 레코드가 없습니다. 001·049 필드가 포함된 .mrc 파일인지 확인해 주세요.');
+ return {groups:[...groups.values()],totalRecords,badRecords,warnings,encoding};
+}
+function unzipDirectory(buf) {
+ const bytes=new Uint8Array(buf),v=new DataView(buf);let end=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===bytes.length){end=i;break}
+ if(end<0)throw Error('정상적인 XLSX 파일이 아닙니다. .xlsx 형식으로 저장해 주세요.');
+ const count=v.getUint16(end+10,true);let pos=v.getUint32(end+16,true);const entries=new Map();
+ if(count===65535||pos===4294967295)throw Error('ZIP64 형식은 지원하지 않습니다.');
+ for(let i=0;i<count;i++){
+  if(v.getUint32(pos,true)!==0x02014b50)throw Error('XLSX 내부 ZIP 구조 오류');
+  const flags=v.getUint16(pos+8,true),method=v.getUint16(pos+10,true),size=v.getUint32(pos+20,true),uncompressed=v.getUint32(pos+24,true),nl=v.getUint16(pos+28,true),xl=v.getUint16(pos+30,true),cl=v.getUint16(pos+32,true),offset=v.getUint32(pos+42,true);
+  const name=new TextDecoder().decode(bytes.subarray(pos+46,pos+46+nl));
+  entries.set(name,{name,flags,method,size,uncompressed,offset});pos+=46+nl+xl+cl;
+ }
+ function stream(name){
+  const e=entries.get(name);if(!e)throw Error('XLSX 내부 파일 누락: '+name);
+  if(e.flags&1)throw Error('암호화된 XLSX 파일은 지원하지 않습니다.');
+  const p=e.offset;if(v.getUint32(p,true)!==0x04034b50)throw Error('XLSX 내부 ZIP 헤더 오류');
+  const start=p+30+v.getUint16(p+26,true)+v.getUint16(p+28,true);
+  if(start+e.size>bytes.length)throw Error('XLSX 내부 데이터가 잘렸습니다.');
+  const st=new Blob([bytes.subarray(start,start+e.size)]).stream();
+  if(e.method===0)return st;
+  if(e.method===8){try{return st.pipeThrough(new DecompressionStream('deflate-raw'))}catch(e){throw Error('최신 Chrome 또는 Edge에서 실행해 주세요. ZIP 압축 해제를 지원하지 않는 브라우저입니다.')}}
+  throw Error('지원하지 않는 XLSX 압축 방식입니다.');
+ }
+ return {entries,stream};
+}
+const xmlDecode=s=>String(s??'').replace(/&(#[xX][0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g,(_,v)=>{
+ if(v[0]==='#'){const n=v[1].toLowerCase()==='x'?parseInt(v.slice(2),16):Number(v.slice(1));return Number.isFinite(n)&&n>=0&&n<=0x10ffff?String.fromCodePoint(n):'�'}
+ return {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[v]
+});
+const unescapeExcel=s=>s.replace(/_x([0-9a-fA-F]{4})_/g,(_,n)=>String.fromCharCode(parseInt(n,16)));
+function xtext(s){return unescapeExcel([...s.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(x=>xmlDecode(x[1])).join(''));}
+function attr(s,k){const m=s.match(new RegExp('(?:^|\\s)'+k+'="([^"]*)"'));return m?xmlDecode(m[1]):''}
+function valueOf(cell,shared){
+ if(!cell)return '';
+ const x=cell.indexOf('>'),head=cell.slice(0,x+1),t=attr(head,'t');
+ if(t==='inlineStr')return xtext(cell);
+ const v=cell.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/);
+ if(!v)return '';
+ return t==='s'?(shared[Number(v[1])]??''):unescapeExcel(xmlDecode(v[1]));
+}
+function cellAt(row,col){
+ // Exact column, not BA when looking for B; handle empty self-closing cells.
+ const re=new RegExp('<c(?=\\s)[^>]*\\br="'+col+'[0-9]+"[^>]*(?:\\/>|>[\\s\\S]*?<\\/c>)');
+ // RegExp greedy attributes could swallow slash; explicitly test opening and slice.
+ const m=new RegExp('<c(?=\\s)[^>]*\\br="'+col+'[0-9]+"[^>]*>').exec(row);
+ if(!m)return '';if(m[0].endsWith('/>'))return m[0];
+ const end=row.indexOf('</c>',m.index+m[0].length);return end<0?'':row.slice(m.index,end+4);
+}
+function headerCols(row,shared){
+ const cols={};
+ for(const m of row.matchAll(/<c(?=\s)[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g)){
+  const col=attr(m[0].slice(0,m[0].indexOf('>')+1),'r').match(/^[A-Z]+/)?.[0];if(!col)continue;
+  const v=clean(valueOf(m[0],shared)).replace(/\s/g,'');
+  if(v==='등록번호')cols.reg=col;
+  if(['자료상태','배가상태','상태'].includes(v))cols.status=col;
+ }
+ return cols.reg&&cols.status?cols:null;
+}
+async function xmlElements(stream,tag,fn,progress=()=>{},total=0){
+ const reader=stream.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+ let buffer='',read=0,ticks=0;
+ const startRe=new RegExp('<'+tag+'(?=\\s|>|/)'),close='</'+tag+'>';
+ function run(final=false){
+  let cursor=0;
+  while(cursor<buffer.length){
+   const m=startRe.exec(buffer.slice(cursor));
+   if(!m){cursor=final?buffer.length:Math.max(cursor,buffer.length-(tag.length+2));break}
+   const st=cursor+m.index,endOpen=buffer.indexOf('>',st);
+   if(endOpen<0){cursor=st;break}
+   if(buffer[endOpen-1]==='/'){fn(buffer.slice(st,endOpen+1));cursor=endOpen+1;continue}
+   const end=buffer.indexOf(close,endOpen+1);
+   if(end<0){cursor=st;break}
+   fn(buffer.slice(st,end+close.length));cursor=end+close.length;
+  }
+  buffer=buffer.slice(cursor);
+  if(final&&startRe.test(buffer))throw Error('XLSX XML이 완전하지 않습니다.');
+ }
+ try{
+  while(true){const {value,done}=await reader.read();if(done)break;read+=value.byteLength;buffer+=decoder.decode(value,{stream:true});run();
+   if(++ticks%20===0){progress(read,total);await new Promise(r=>setTimeout(r,0))}
+  }
+  buffer+=decoder.decode();run(true);progress(read,total);
+ }finally{reader.releaseLock()}
+}
+async function readExcel(buf,wanted,onProgress=()=>{}){
+ const zip=unzipDirectory(buf),shared=[],matches=new Map();let rows=0,validSheets=0,matchedRows=0,matchedDuplicates=0;
+ if(zip.entries.has('xl/sharedStrings.xml')){
+  onProgress('공유 문자열 읽는 중',0,1);
+  await xmlElements(zip.stream('xl/sharedStrings.xml'),'si',s=>shared.push(xtext(s)),(r,t)=>onProgress('공유 문자열 읽는 중',r,t),zip.entries.get('xl/sharedStrings.xml').uncompressed);
+ }
+ const sheets=[...zip.entries.keys()].filter(n=>/^xl\/worksheets\/[^/]+\.xml$/i.test(n)).sort();
+ if(!sheets.length)throw Error('XLSX에 워크시트가 없습니다.');
+ for(let i=0;i<sheets.length;i++){
+  const name=sheets[i];let cols=null;const len=zip.entries.get(name).uncompressed;
+  onProgress('엑셀 '+(i+1)+'/'+sheets.length+' 워크시트 읽는 중',0,len);
+  await xmlElements(zip.stream(name),'row',row=>{
+   if(!cols){cols=headerCols(row,shared);if(cols){validSheets++;}return;}
+   const raw=valueOf(cellAt(row,cols.reg),shared),key=normalize(raw);
+   if(!key)return;
+   rows++;
+   if(!wanted.has(key))return;
+   const status=clean(valueOf(cellAt(row,cols.status),shared));matchedRows++;
+   if(!matches.has(key))matches.set(key,new Set());else matchedDuplicates++;
+   matches.get(key).add(status);
+  },(r,t)=>onProgress('엑셀 '+(i+1)+'/'+sheets.length+' 워크시트 읽는 중',r,t),len);
+ }
+ if(!validSheets)throw Error('엑셀에서 등록번호와 자료상태(또는 배가상태) 열을 찾지 못했습니다.');
+ return {matches,rows,validSheets,matchedRows,matchedDuplicates};
+}
+function classify(marc,excel){
+ return marc.groups.map(g=>{
+  const items=[...g.regs.values()].map(reg=>{
+   const statuses=reg.key?excel.matches.get(reg.key):null;
+   let status,kind;
+   if(!reg.key){status='등록번호 형식 확인';kind='unknown'}
+   else if(!statuses){status='엑셀 미일치';kind='unknown'}
+   else if(statuses.size>1){status='상태 충돌: '+[...statuses].map(x=>x||'(공란)').join(' / ');kind='unknown'}
+   else {status=[...statuses][0]||'자료상태 공란';kind=status===STATUS_LIVE?'live':status===STATUS_REMOVED?'removed':'unknown'}
+   return {...reg,status,kind};
+  });
+  const n=items.length,live=items.filter(x=>x.kind==='live').length,removed=items.filter(x=>x.kind==='removed').length,other=n-live-removed;
+  const type=(!g.control||!n||other)?3:live===n?0:removed===n?1:2;
+  return {...g,items,n,live,removed,other,type};
+ });
+}
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let result=[],filtered=[],active=-1,page=0,busy=false;const PAGE=50;
+function msg(s,kind=''){$('message').textContent=s;$('message').className='message '+kind;}
+function progress(p){$('progress').style.display='block';$('progressFill').style.width=p+'%';$('progress').setAttribute('aria-valuenow',Math.round(p));}
+function checkFiles(){const both=$('excel').files.length&&$('marc').files.length;$('run').disabled=busy||!both;if(!busy)msg(both?'준비됐습니다. 대조 시작을 눌러 주세요.':'두 파일을 선택해 주세요.');}
+function clearResults(){result=[];filtered=[];page=0;active=-1;$('results').hidden=true;$('search').value='';$('warnings').hidden=true;}
+for(const id of ['excel','marc'])$(id).addEventListener('change',()=>{clearResults();checkFiles();});
+$('reset').addEventListener('click',()=>{if(busy)return;$('excel').value='';$('marc').value='';clearResults();$('progress').style.display='none';checkFiles();});
+function disable(b){busy=b;for(const id of ['excel','marc','reset'])$(id).disabled=b;$('run').disabled=b||!$('excel').files.length||!$('marc').files.length;}
+$('run').addEventListener('click',async()=>{
+ if(busy)return;clearResults();disable(true);progress(2);msg('MARC 파일을 읽는 중…');const start=performance.now();
+ try{
+  const marc=parseMARC(await $('marc').files[0].arrayBuffer());
+  const wanted=new Set(marc.groups.flatMap(g=>[...g.regs.values()].map(x=>x.key).filter(Boolean)));
+  if(!wanted.size)throw Error('MARC 049 ▼l 등록번호를 찾지 못했습니다.');
+  progress(8);msg('소장자료관리 엑셀을 읽는 중…');
+  const x=await readExcel(await $('excel').files[0].arrayBuffer(),wanted,(label,read,total)=>{let pct=total?Math.min(100,Math.round(read/total*100)):0;msg(label+' · '+pct+'%');progress(8+Math.min(88,88*pct/100));});
+  result=classify(marc,x);progress(100);active=-1;page=0;
+  const n=result.reduce((s,g)=>s+g.n,0),missing=result.reduce((s,g)=>s+g.items.filter(x=>x.status==='엑셀 미일치').length,0);
+  $('meta').innerHTML='MARC 레코드 <b>'+fmt(marc.totalRecords)+'건</b> <span>등록번호 '+fmt(n)+'건 (고유 '+fmt(wanted.size)+'개)</span><span>엑셀 목록 '+fmt(x.rows)+'행</span><span>일치 '+fmt(x.matches.size)+' / '+fmt(wanted.size)+'개</span><span>미일치 '+fmt(missing)+'건</span><span>'+escapeHTML(marc.encoding)+'</span>';
+  const warnings=[...marc.warnings];
+  if(x.matchedDuplicates)warnings.push('대조 대상 엑셀의 중복 등록번호 행 '+fmt(x.matchedDuplicates)+'건: 상태가 동일하면 합치고 서로 다르면 확인 필요로 표시했습니다.');
+  if(marc.badRecords)warnings.unshift('읽지 못한 MARC 레코드 '+fmt(marc.badRecords)+'건은 결과에 포함되지 않았습니다.');
+  if(warnings.length){$('warnings').textContent=warnings.slice(0,20).join('\n')+(warnings.length>20?'\n외 '+(warnings.length-20)+'건':'');$('warnings').hidden=false;}
+  $('results').hidden=false;renderStats();applyFilters();msg('대조 완료 · '+fmt(result.length)+'개 제어번호 그룹 · '+((performance.now()-start)/1000).toFixed(1)+'초','done');
+ }catch(e){console.error(e);msg('오류: '+(e?.message||e),'error');$('progress').style.display='none';}
+ finally{disable(false);}
+});
+function renderStats(){
+ $('stats').innerHTML=[-1,0,1,2,3].map(k=>'<button class="stat '+(k===active?'active':'')+'" type="button" data-kind="'+k+'" aria-pressed="'+(k===active)+'"><span class="label">'+(k===-1?'전체 제어번호':TYPES[k])+'</span><span class="number">'+fmt(k===-1?result.length:result.filter(g=>g.type===k).length)+'<span class="unit">건</span></span></button>').join('');
+ for(const b of $('stats').querySelectorAll('button'))b.onclick=()=>{active=Number(b.dataset.kind);page=0;renderStats();applyFilters();};
+}
+function applyFilters(){
+ const q=$('search').value.trim().toLowerCase(),rq=normalize(q);
+ filtered=result.filter(g=>(active===-1||g.type===active)&&(!q||g.control.toLowerCase().includes(q)||g.title.toLowerCase().includes(q)||g.items.some(i=>i.raw.toLowerCase().includes(q)||i.key.toLowerCase().includes(q)||(rq&&i.key===rq)||i.status.toLowerCase().includes(q))));
+ page=Math.min(page,Math.max(0,Math.ceil(filtered.length/PAGE)-1));renderPage();
+}
+function renderPage(){
+ $('viewTitle').textContent=(active===-1?'전체 제어번호':TYPES[active])+' · '+fmt(filtered.length)+'건';
+ $('tbody').innerHTML=filtered.length?filtered.slice(page*PAGE,(page+1)*PAGE).map(g=>{
+  const reg=g.items.length?g.items.map(i=>'<div class="reg"><code>'+escapeHTML(i.raw)+'</code><span class="state '+(i.kind==='live'?'k0':i.kind==='removed'?'k1':'k3')+'">'+escapeHTML(i.status)+'</span></div>').join(''):'<span class="state k3">등록번호 없음</span>';
+  return '<tr><td>'+escapeHTML(g.control||'(제어번호 없음)')+'</td><td class="title">'+escapeHTML(g.title||'—')+'</td><td><span class="tag k'+g.type+'">'+TYPES[g.type]+'</span><div class="count-line">소장 '+g.live+' · 제적 '+g.removed+' · 기타 '+g.other+'</div></td><td><div class="reg-list">'+reg+'</div></td></tr>';
+ }).join(''):'<tr><td colspan="4" class="empty">조건에 맞는 결과가 없습니다.</td></tr>';
+ $('pageInfo').textContent=filtered.length?'총 '+fmt(filtered.length)+'건 중 '+fmt(page*PAGE+1)+'–'+fmt(Math.min((page+1)*PAGE,filtered.length))+'건':'0건';
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*PAGE>=filtered.length;$('exportFiltered').disabled=filtered.length===0;$('exportAll').disabled=result.length===0;
+}
+$('search').addEventListener('input',()=>{page=0;applyFilters();});$('prev').onclick=()=>{page--;renderPage();};$('next').onclick=()=>{page++;renderPage();};
+function csvCell(v){v=String(v??'');if(/^[\s]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+function exportCSV(gs,kind){
+ const rows=[['제어번호','서명','분류','등록번호','자료상태','소장 등록번호 수','제적 등록번호 수','기타 등록번호 수']];
+ for(const g of gs)for(const i of g.items.length?g.items:[{raw:'',status:'등록번호 없음'}])rows.push([g.control,g.title,TYPES[g.type],i.raw,i.status,g.live,g.removed,g.other]);
+ const data='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ const now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('');
+ a.href=url;a.download='MARC_제어번호별_배가상태_'+kind+'_'+day+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('exportFiltered').onclick=()=>exportCSV(filtered,active===-1?'현재목록':TYPES[active].replace(/[ /]+/g,'_'));
+$('exportAll').onclick=()=>exportCSV(result,'전체');checkFiles();
+
+</script></body></html>
