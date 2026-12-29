@@ -1,0 +1,114 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MARC 제어번호 추출기 | 눈감아</title><style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#65566b;
+background:linear-gradient(135deg,#fff7fb 0%,#f6f1ff 55%,#f0fbf6 100%)}
+.shell{max-width:1380px;margin:0 auto;padding:28px 20px 48px}
+.brand{display:flex;justify-content:center;margin:10px 0 8px}
+.brand-icon{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:28px;
+background:linear-gradient(135deg,#f8dbe8,#e5dcf8,#d9f0e6);box-shadow:0 8px 22px #cdb7d733}
+h1{margin:0;font-size:clamp(23px,4vw,34px);letter-spacing:-1px;color:#725b78;text-align:center}
+.subtitle{text-align:center;color:#95839a;font-size:13px;margin:8px 0 30px}
+
+.shell{max-width:850px}
+a,button{font:inherit;font-size:14px;color:#725b78;background:white;border:none;border-radius:24px;padding:11px 17px;text-decoration:none;font-weight:bold;cursor:pointer}
+svg{width:32px;color:#558b7b}
+section{background:#ffffffdb;border:1px solid white;box-shadow:0 12px 30px #b79bbe29;border-radius:26px;padding:24px}
+#drop{width:100%;display:grid;justify-items:center;gap:9px;background:#f1faf6;border:2px dashed #abd4c5;color:#406f61;font-size:17px;padding:26px}
+#drop:hover,#drop.over{background:#dff4ed}
+small,p{font-size:13px;font-weight:400;color:#796981;line-height:1.6;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:18px}
+textarea{width:100%;height:210px;border-radius:15px;background:#fbfaff;border:1px solid #e2dceb;padding:15px;font:15px/1.65 monospace;color:#54485e;resize:vertical}
+label{font-size:14px}
+#save{background:#785f90;color:white}
+button:disabled{opacity:.45;cursor:default}
+footer{text-align:center;margin:20px;color:#86798e;font-size:12px}
+@media(max-width:550px){.shell,section{padding:16px}#save{width:100%}}
+</style></head><body><main class="shell"><a href="index.html">← 사서업무</a>
+<div class="brand"><div class="brand-icon"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h11l4 4v6M4 3v18h8M8 8h4M8 12h5M18 15v7m-3-3 3 3 3-3"/></svg></span></div></div>
+<h1>MARC 제어번호 추출기</h1><p class="subtitle">001 필드의 제어번호를 원본 순서대로 한 줄에 하나씩 저장합니다.</p>
+<section><input type="file" multiple hidden id="files">
+<button id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>MARC 파일 선택 또는 끌어놓기<small>ISO 2709 · MARC 텍스트 · 여러 파일 선택 가능</small></button>
+<p id="status" role="status">파일을 선택하면 자동으로 추출합니다.</p>
+<div class="row"><h2>추출 결과 <span id="count">0</span>건</h2><label><input type="checkbox" id="unique"> 중복 제거</label></div>
+<textarea readonly aria-label="제어번호 목록" placeholder="추출한 제어번호가 여기에 표시됩니다."></textarea>
+<div class="row" style="margin-top:14px"><button id="reset">초기화</button><button id="save" disabled>TXT 다운로드 ↓</button></div></section>
+<footer>파일은 이 브라우저에서만 처리됩니다.</footer></main><script>
+const $=s=>document.querySelector(s), drop=$('#drop'), files=$('#files'), save=$('#save')
+let ids=[],run=0
+function decode(bytes){
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}
+ catch{return new TextDecoder('euc-kr').decode(bytes)}
+}
+function parse(b,add){
+ const ascii=(i,n)=>String.fromCharCode(...b.subarray(i,i+n))
+ const num=(i,n)=>/^\d+$/.test(ascii(i,n))?Number(ascii(i,n)):NaN
+ let p=ascii(0,3)==='ï»¿'?3:0
+ const skip=()=>{while([10,13,32,9].includes(b[p]))p++}
+ skip()
+ if(!b.includes(30)&&!b.includes(29)&&!Number.isFinite(num(p,5))){
+   let seen=false,leader=false,has=false
+   for(const line of decode(b).split(/\r\n?|\n/)){
+     if(/^\s*=?LDR\s/i.test(line)){if(leader&&!has)add('');leader=seen=true;has=false}
+     const m=line.match(/^\s*=?001(?:[ \t]+|$)(.*)$/)
+     if(m){add(m[1]);seen=has=true}
+   }
+   if(leader&&!has)add('')
+   if(!seen)throw Error()
+   return
+ }
+ if(p>=b.length)throw Error()
+ while(p<b.length){
+   const end=p+num(p,5),base=p+num(p+12,5)
+   if(!(end<=b.length&&base>=p+25&&base<end&&(base-p-25)%12===0&&b[base-1]===30&&b[end-1]===29))throw Error()
+   let value=''
+   for(let i=p+24;i<base-1;i+=12){
+     if(ascii(i,3)!=='001')continue
+     const start=base+num(i+7,5),stop=start+num(i+3,4)-1
+     if(!(stop>=start&&stop<end&&b[stop]===30))throw Error()
+     value=decode(b.subarray(start,stop))
+     break
+   }
+   add(value)
+   p=end;skip()
+ }
+}
+function render(){
+ const list=$('#unique').checked?[...new Set(ids)]:ids
+ $('textarea').value=list.join('\n')
+ $('#count').textContent=list.length.toLocaleString()
+ save.disabled=!list.length
+}
+async function read(list){
+ const token=++run
+ ids=[];render()
+ let missing=0,errors=[]
+ $('#status').textContent='파일을 읽고 있습니다…'
+ for(const file of list){
+   try{
+     const bytes=new Uint8Array(await file.arrayBuffer())
+     if(token!==run)return
+     parse(bytes,v=>{
+       v=v.trim()
+       if(!v||/[\x00-\x1f�]/.test(v))missing++
+       else ids.push(v)
+     })
+   }catch{errors.push(file.name)}
+ }
+ if(token!==run)return
+ $('#status').textContent=(list.length===1?list[0].name:list.length+'개 파일')+' · 추출 '+ids.length+'건 · 누락 '+missing+'건'+(errors.length?' · 형식 오류로 일부 또는 전체를 읽지 못했습니다 — '+errors.join(', '):'')
+ render()
+}
+drop.onclick=()=>files.click()
+files.onchange=()=>{if(files.files.length)read([...files.files]);files.value=''}
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
+drop.ondragleave=()=>drop.classList.remove('over')
+drop.ondrop=e=>{e.preventDefault();drop.ondragleave();if(e.dataTransfer.files.length)read([...e.dataTransfer.files])}
+$('#unique').onchange=render
+$('#reset').onclick=()=>{run++;ids=[];$('#unique').checked=false;render();$('#status').textContent='파일을 선택하면 자동으로 추출합니다.'}
+save.onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([$('textarea').value.replaceAll('\n','\r\n')],{type:'text/plain;charset=utf-8'}))
+ a.download='제어번호.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+</script></body></html>
