@@ -67,9 +67,53 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(540px,92vw);background
 dialog::backdrop{background:#3a30442e}
 .toast{position:fixed;right:24px;bottom:24px;max-width:340px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.5;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:none}
 @media(max-width:900px){body{display:block;height:auto}.shell{display:block;padding:0 3vw 25px}aside{margin-bottom:14px}.nav{grid-template-columns:repeat(2,1fr)}main{overflow:visible}#calendarView.active{grid-template-columns:1fr;height:auto}.calendar{height:560px;flex:none}.grid2{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+#wmBar,.wmRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#wmBar{max-width:1552px;width:calc(100% - 48px);margin:0 auto 12px;background:var(--paper);padding:9px 14px;border-radius:13px;border:1px solid var(--line);font-size:13px}
+#wmBar button,.wmRow button{font-size:12px;padding:7px 11px}
+#wmUser,.wmRow b{overflow-wrap:anywhere}
+#wmState,.wmRow h2,.wmRow b{flex:1}
+#wmState{font-size:12px;min-width:140px}
+#wmDialog{width:min(400px,92vw)}
+#wmAdmin{width:min(760px,95vw);max-height:86dvh;overflow:auto}
+#wmNew{grid-template-columns:1fr 1fr auto}
+.wmRow{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+#wmLogs{font-size:13px;line-height:2}
+#wmErr,#wmFeedback,#wmState.problem{color:#ac4150}
+#wmBar button:disabled{opacity:.6}
+@media(max-width:650px){#wmNew{grid-template-columns:1fr}#wmBar{width:94%;padding:10px}.wmRow b{flex-basis:100%}#wmBar input,dialog input{font-size:16px}.brand h1{font-size:18px}}
 </style></head>
 <body>
 <header><div class="brand"><small>PERSONAL WORK MANAGER</small><h1>나의 업무 매니저 ✿</h1></div><button id="todayBtn" class="carpe" title="오늘로 이동">Carpe Diem</button></header>
+<div id="wmBar">
+ <b id="wmUser">이 기기</b><span id="wmState" role="status">저장 방식 확인 중…</span>
+
+ <button id="wmRetry" hidden>저장 재시도</button><button id="wmReload" hidden>서버 자료 다시 열기</button>
+ <button id="wmMembers" hidden>회원 관리</button>
+ <button id="wmLogin" disabled>로그인 · 동기화</button><button id="wmExit" class="ghost" hidden>로그아웃</button>
+</div>
+<dialog id="wmDialog"><form id="wmForm">
+ <h2>업무 동기화</h2>
+ <div class="rule">로그인하면 이 브라우저에서 작성한 업무가 내 계정으로 자동 이전됩니다. 공용 기기에서는 본인의 자료인지 먼저 확인하세요. 기관의 외부 저장 기준을 준수하세요.</div>
+ <label class="field">아이디<input id="wmId" autocomplete="username" required maxlength="32"></label>
+ <label class="field">비밀번호<input id="wmPw" type="password" autocomplete="current-password" required maxlength="256"></label>
+ <div role="alert" id="wmErr"></div>
+ <button id="wmEnter">로그인</button><button class="ghost" type="button" onclick="$('wmDialog').close()">취소</button>
+</form></dialog>
+<dialog id="wmAdmin">
+ <div class="wmRow"><h2>회원 관리</h2><button class="ghost" onclick="$('wmAdmin').close()">닫기</button></div>
+ <form id="wmNew">
+ <input aria-label="새 회원 아이디" placeholder="회원 아이디" maxlength="32" required autocomplete="off" id="wmNewId">
+ <input aria-label="새 회원 비밀번호" type="password" placeholder="비밀번호" autocomplete="new-password" id="wmNewPw" required maxlength="256">
+ <button>회원 추가</button></form>
+ <p id="wmFeedback" role="status"></p><div id="wmRows"></div>
+ <h3>최근 로그인 · 최대 30건</h3><div id="wmLogs"></div>
+</dialog>
+<dialog id="wmReset"><form id="wmResetForm"><b id="wmResetTitle"></b>
+<input id="wmResetPw" type="password" placeholder="새 비밀번호" autocomplete="new-password" required maxlength="256">
+<button>비밀번호 변경 및 기존 접속 해제</button><button type="button" class="ghost" onclick="$('wmReset').close()">취소</button>
+</form></dialog>
+
 <div class="shell">
 <aside><b>메뉴</b><nav class="nav">
 <button class="active" data-view="calendarView">▦ 일정</button>
@@ -78,7 +122,7 @@ dialog::backdrop{background:#3a30442e}
 <button data-view="styleView">✿ 꾸미기</button></nav>
 <div class="rule"><b>사용 방법</b><br>날짜 클릭 → 오른쪽에 상세<br>빈 곳 더블클릭 → 업무 등록<br>업무 더블클릭 → 업무 수정</div>
 <div class="rule" style="margin-top:10px"><b>근무 규칙</b><br>월~금 기본 근무<br>첫째·셋째 월요일 휴관<br>기준 주말부터 4주마다 토·일 근무<br><b>공휴일은 항상 휴일 우선</b></div>
-<div class="rule" style="margin-top:10px"><b>저장 방식</b><br>변경 내용은 브라우저에 자동 저장됩니다. 다른 PC로 옮기거나 보관할 때 파일 백업을 이용하세요.</div>
+<div class="rule" style="margin-top:10px"><b>저장 방식</b><br><span id="storageNote">로그인 전에는 이 기기에만 저장합니다. 로그인하면 기기에서 작성한 업무를 계정에 자동으로 합칩니다.</span></div>
 <div style="display:grid;gap:7px;margin-top:10px"><button id="saveDataFile">업무 파일 백업</button><label class="ghost" style="padding:9px 13px;border:1px solid var(--line);border-radius:11px;text-align:center;cursor:pointer">업무 파일 불러오기<input type="file" id="loadDataFile" accept="application/json,.json" hidden></label><button class="danger" id="resetAll">초기화</button><span id="fileStatus" class="hint">아직 파일을 불러오지 않았습니다.</span></div></aside>
 <main>
 <section id="calendarView" class="view active">
@@ -123,7 +167,7 @@ dialog::backdrop{background:#3a30442e}
 <div class="field"><label>메모</label><textarea id="desc" rows="2"></textarea></div>
 <div class="grid2">
 <div class="field"><label>마감일 *</label><input id="due" type="date" required></div>
-<div class="field"><label>소요 기간 (근무일)</label><input id="duration" type="number" min="1" value="1" required></div>
+<div class="field"><label>소요 기간 (근무일)</label><input id="duration" max="10000" type="number" min="1" value="1" required></div>
 <div class="field"><label>반복 주기</label><select id="repeat"><option value="none">반복 없음 (수시 업무)</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매월</option><option value="quarterly">분기별</option><option value="halfyear">반기별</option><option value="yearly">매년</option></select></div>
 <div class="field"><label>휴일과 겹칠 때</label><select id="move"><option value="next">다음 근무일로 이동</option><option value="previous">이전 근무일로 이동</option><option value="keep">원래 날짜 유지</option></select></div>
 <div class="field"><label>우선순위</label><select id="priority"><option>보통</option><option>높음</option><option>낮음</option></select></div>
@@ -180,13 +224,13 @@ function instancesBetween(from,to){let out=[];for(let t of templates){
 }return out}
 function makeInstance(t,i,s,d){let id=t.id+'#'+i,c=completions[id];return {...t,instanceId:id,index:i,start:fmt(s),due:fmt(d),done:!!c,doneAt:typeof c==='string'?c:''}}
 function allInstances(){return instancesBetween(new Date(today.getFullYear()-1,0,1),new Date(today.getFullYear()+3,11,31))}
-function save(){localStorage.setItem('wm_data',JSON.stringify(currentData()));render();syncVisible()}
+function save(){persist();render();syncVisible()}
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const repeatName={none:'수시',daily:'매일',weekly:'매주',monthly:'매월',quarterly:'분기',halfyear:'반기',yearly:'매년'};
 function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3500)}
 function setDone(id,v){if(v)completions[id]=fmt(new Date());else delete completions[id];save()}
-function nameHTML(t){return `${t.star?'<span class="star">★</span>':''}<span class="${t.underline?'ul':''}" style="${t.color?'color:'+t.color:''}">${esc(t.name)}</span>`}
+function nameHTML(t){return `${t.star?'<span class="star">★</span>':''}<span class="${t.underline?'ul':''}" style="${t.color?'color:'+esc(t.color):''}">${esc(t.name)}</span>`}
 
 function renderCalendar(){
  let y=month.getFullYear(),m=month.getMonth();$('monthTitle').textContent=`${y}년 ${m+1}월`;
@@ -198,7 +242,7 @@ function renderCalendar(){
   if(d.getMonth()!==m)cls.push('other');if(k===tk)cls.push('today');if(!work)cls.push('holiday');if(wd===0)cls.push('sun');if(wd===6)cls.push('sat');if(k===selected)cls.push('selected');if(st.color)cls.push('cc');if(st.underline)cls.push('ul');
   let tag=hol||(!work?'휴일':(wd===0||wd===6?'근무':''));
   let css=(st.bg?`background:${st.bg};`:'')+(st.color?`color:${st.color};`:'');
-  html+=`<div class="${cls.join(' ')}" data-date="${k}" style="${css}"><div class="dayhead"><span>${st.star?'<span class="star">★</span>':''}<span class="date">${d.getDate()}</span></span><span class="daytag">${esc(tag)}</span></div><div class="evs">${ev.slice(0,3).map(t=>`<div class="ev ${t.done?'done':''}" data-id="${esc(t.id)}" title="${esc(t.name)} (더블클릭: 수정)">${nameHTML(t)}</div>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3}개</div>`:''}</div></div>`;
+  html+=`<div class="${cls.join(' ')}" data-date="${k}" style="${esc(css)}"><div class="dayhead"><span>${st.star?'<span class="star">★</span>':''}<span class="date">${d.getDate()}</span></span><span class="daytag">${esc(tag)}</span></div><div class="evs">${ev.slice(0,3).map(t=>`<div class="ev ${t.done?'done':''}" data-id="${esc(t.id)}" title="${esc(t.name)} (더블클릭: 수정)">${nameHTML(t)}</div>`).join('')}${ev.length>3?`<div class="more">+${ev.length-3}개</div>`:''}</div></div>`;
  }
  $('calendar').style.setProperty('--rows',rows);$('calendar').innerHTML=html;
 }
@@ -219,7 +263,7 @@ function listData(){let f=$('filter').value,from=$('fromDate').value,to=$('toDat
  let a=(from&&to)?instancesBetween(dt(from),dt(to)):allInstances();
  return a.filter(t=>(!from||t.due>=from)&&(!to||t.due<=to)&&(f==='all'||f==='open'&&!t.done||f==='done'&&t.done||f==='late'&&!t.done&&t.due<tk)).sort((a,b)=>a.due.localeCompare(b.due)||a.name.localeCompare(b.name))}
 function renderList(){let arr=listData();
- $('allTasks').innerHTML=arr.length?arr.map(t=>`<div class="taskcard ${t.done?'done':''}"><input type="checkbox" data-check="${esc(t.instanceId)}" ${t.done?'checked':''}><div class="info"><div class="name">${nameHTML(t)} <span class="pill">${repeatName[t.repeat]}</span></div><div class="meta">마감 ${t.due} · 시작 ${t.start} · ${t.duration}근무일 · ${t.priority}${t.doneAt?' · 완료 '+t.doneAt:''}</div>${t.desc?`<div class="meta">${esc(t.desc)}</div>`:''}</div><button class="ghost" data-remove="${esc(t.id)}" style="padding:5px 8px;font-size:10px">삭제</button></div>`).join(''):'<div class="hint" style="padding:20px;text-align:center">표시할 업무가 없습니다.</div>'}
+ $('allTasks').innerHTML=arr.length?arr.map(t=>`<div class="taskcard ${t.done?'done':''}"><input type="checkbox" data-check="${esc(t.instanceId)}" ${t.done?'checked':''}><div class="info"><div class="name">${nameHTML(t)} <span class="pill">${repeatName[t.repeat]}</span></div><div class="meta">마감 ${t.due} · 시작 ${t.start} · ${esc(t.duration)}근무일 · ${esc(t.priority)}${t.doneAt?' · 완료 '+esc(t.doneAt):''}</div>${t.desc?`<div class="meta">${esc(t.desc)}</div>`:''}</div><button class="ghost" data-remove="${esc(t.id)}" style="padding:5px 8px;font-size:10px">삭제</button></div>`).join(''):'<div class="hint" style="padding:20px;text-align:center">표시할 업무가 없습니다.</div>'}
 function renderWork(){
  let y=workMonth.getFullYear(),m=workMonth.getMonth(),mk=mkey(workMonth);$('workMonth').textContent=`${y}년 ${m+1}월`;
  let first=weekStart(new Date(y,m,1)),last=new Date(y,m+1,0),opts=[];
@@ -284,7 +328,7 @@ $('resetAll').onclick=()=>{if(!confirm('모든 업무와 설정을 삭제하고 
  selected=fmt(today);month=new Date(today.getFullYear(),today.getMonth(),1);
  $('fileStatus').textContent='초기화되었습니다.';save();toast('✓ 초기화가 완료되었습니다.')};
 $('loadDataFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
- try{let d=JSON.parse(await f.text());if(!d||!Array.isArray(d.templates))throw 0;
+ try{let d=JSON.parse(await f.text());validDiary(d);if(!confirm('현재 업무와 설정을 파일 내용으로 교체할까요?'))return;
   templates=d.templates;completions=d.completions||{};weekendAnchor=d.weekendAnchor||(Object.values(d.weekendMap||{}).find(Boolean)||'');
   holidayMap=d.holidayMap||{};dayOverrides=d.dayOverrides||{};dayStyles=d.dayStyles||{};
   $('fileStatus').textContent=`불러온 파일: ${f.name}`;save();
@@ -292,9 +336,6 @@ $('loadDataFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;
   toast(starts.length?`🔔 오늘 시작할 업무: ${starts.map(t=>t.name).join(', ')}`:'업무 파일을 불러왔습니다.');
  }catch(err){alert('올바른 업무 파일이 아닙니다.')}
  e.target.value=''};
-let saved=JSON.parse(localStorage.getItem('wm_data')||'null');
-if(saved&&Array.isArray(saved.templates)){templates=saved.templates;completions=saved.completions||{};weekendAnchor=saved.weekendAnchor||'';holidayMap=saved.holidayMap||{};dayOverrides=saved.dayOverrides||{};dayStyles=saved.dayStyles||{};$('fileStatus').textContent='자동 저장된 데이터를 불러왔습니다.'}
 $('holidaySync').onclick=()=>syncYear(workMonth.getFullYear(),true);
-render();syncVisible();
-</script><a href="index.html" aria-label="사서업무 목록으로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 사서업무 목록</a>
+</script><script src="./work-sync.js"></script><a href="index.html" aria-label="사서업무 목록으로 돌아가기" style="position:fixed;right:12px;bottom:12px;z-index:1000;background:#fff;color:#725b78;border:1px solid #d8cce0;border-radius:999px;padding:8px 14px;font:600 12px/1.5 sans-serif;text-decoration:none;box-shadow:0 3px 12px #0002">← 사서업무 목록</a>
 </body></html>
